@@ -1,8 +1,8 @@
 # Veri kaynakları ve kontrollü politika koleksiyonu
 
-İnceleme tarihi: 3 Kasım 2026. Dış kaynaklardan yalnız aşağıdaki küçük IBM örneği indirilmiştir. Diğer kaynaklar erişim ve alan uygunluğu bakımından değerlendirilmiştir; indirilmiş veya entegre edilmiş gibi raporlanmaz.
+Güncelleme: 12 Aralık 2026. Ana kaynak IBM AMLSim'in yayımlanmış 20K örneğidir: 20.000 hesap, 120.558 işlem ve FinGuardSim kurallarıyla oluşturulan 100 pilot vaka. [Kaynak manifesti, alarm üretimi ve değerlendirme sınırları](amlsim-integration.md). Küçük IBM örneği de korunur. Diğer kaynaklar indirilmiş veya entegre edilmiş gibi raporlanmaz.
 
-## Kullanılan gerçek kaynak: IBM AMLSim örnek çıktıları
+## Korunan küçük kaynak örneği: IBM AMLSim
 
 Kaynak: [IBM/AMLSim, sabit commit 7338a4bcb1af9bcfea2201ad7daccfe2a4d569ca](https://github.com/IBM/AMLSim/tree/7338a4bcb1af9bcfea2201ad7daccfe2a4d569ca/sample/outputs). Araştırma atfı: Toyotaro Suzumura ve Hiroki Kanezashi, AMLSim. [Resmî README](https://github.com/IBM/AMLSim) kullanma/atıf bilgisini açıklar.
 
@@ -23,11 +23,11 @@ Bu legacy CSV'de para birimi yoktur. `XXX` adaptörde tek belirsiz nominal birim
 
 `start` günlerinin `2017-01-01 UTC + start gün` şeklinde takvimleştirilmesi açık adaptör bağlamıdır; kaynak [conf.json](https://github.com/IBM/AMLSim/blob/7338a4bcb1af9bcfea2201ad7daccfe2a4d569ca/conf.json) bu temel tarihi kullanır. Legacy örneğin kendi ayrıntılı zaman dilimi belgesi bulunmadığından eşleme özgün zaman gerçeği gibi sunulmaz. 2017 alarm tarihleri korunur; `reviewed_at=2026-11-03` geriye dönük araştırma incelemesidir. Böylece 2026'da yazılan rubrik 2017'de mevcutmuş gibi gösterilmez.
 
-Adaptör özgün veriyle uçtan uca mekanik incelemeyi destekler. Üç öneri için bağımsız referans etiketi bulunmadığından bu iki vaka kontrollü karar doğruluğu deneyinin paydasına katılmaz. Özgün escalation/SAR/fraud etiketleri `CLOSE/REVIEW/ESCALATE` referans kararlarına çevrilmez.
+Adaptör özgün veriyle uçtan uca mekanik incelemeyi destekler. Dört öneri için bağımsız referans etiketi bulunmadığından bu iki vaka kontrollü karar doğruluğu deneyinin paydasına katılmaz. Özgün escalation/SAR/fraud etiketleri karar önerilerine çevrilmez.
 
 ## Kontrollü test vakaları
 
-`data/cases.json` altı elle yazılmış, tamamen simüle edilmiş alarm, işlem ve varsa profil içerir. Harici benchmark iddiası taşımaz. Vaka kimlikleri nötrdür. Üç geliştirme ve üç test kimliği ile önceden dondurulmuş referans öneriler `data/evaluation_manifest.json` içindedir. Bu dosya yalnız deney değerlendirme aracında okunur; API/orchestrator/retrieval'e verilmez. [Yerel inceleme rubriği](review-rubric.md) etiketleme ölçütünü açıklar.
+`data/cases.json` sekiz elle yazılmış, tamamen simüle edilmiş alarm, işlem ve varsa profil içerir. Harici benchmark iddiası taşımaz. Vaka kimlikleri nötrdür. Dört geliştirme ve dört test kimliği ile dondurulmuş referans öneriler `data/evaluation_manifest.json` içindedir. Bu dosya yalnız deney değerlendirme aracında okunur; API/orchestrator/retrieval'e verilmez. [Yerel inceleme rubriği v2](review-rubric-v2.md) etiketleme ölçütünü açıklar.
 
 Geliştirme/test yapıları benzerdir. Bu ayrım yalnız mekanik deney protokolünü doğrular; bağımsız gerçek dünya genellemesi, model üstünlüğü veya analist zaman tasarrufu göstermez. Kontrollü demo sağlayıcısının sonuçları gerçek LLM kalitesi değildir.
 
@@ -44,6 +44,6 @@ Diğer kaynaklar için lisans, gerçek dosya başlıkları, var olan alarm eşle
 
 `data/policies.json`, iki kısa özgün Türkçe araştırmacı özeti ve yerel inceleme rubriğini içerir. Özetler [FATF Banking Sector RBA, Ekim 2014](https://www.fatf-gafi.org/content/dam/fatf-gafi/guidance/Risk-Based-Approach-Banking-Sector.pdf.coredownload.pdf) paragraf 59–60 ve 66–68'e bağlanır. Kaynak paragraf 8 rehberin bağlayıcı olmadığını açıklar. Yerel eşikler FATF'ye atfedilmez; ulusal bağlayıcı mevzuat koleksiyonu bulunduğu iddia edilmez. Tam FATF metni yeniden dağıtılmamıştır; özetler resmî çeviri değildir.
 
-Kaynak kimliği, bölüm, yargı alanı, kaynak türü, sürüm, URL ve `available_at` korunur. FATF kaynağında yalnız ay bilgisi bulunduğundan 2014 ay sonu ihtiyatlı availability sınırıdır. Yerel rubrik gerçek yazım tarihi olan 2026-11-03 ile etiketlidir. Retrieval bu tarihten sonraki bir kaynağı geçmiş vaka incelemesine getirmez. Metadata anahtar kelime araması tek kontrollü koleksiyonla sınırlıdır; serbest internet araştırması yoktur.
+Kaynak kimliği, bölüm, yargı alanı, kaynak türü, sürüm, URL ve `available_at` korunur. FATF kaynağında yalnız ay bilgisi bulunduğundan 2014 ay sonu ihtiyatlı availability sınırıdır. Güncel yerel rubrik 2026-12-12 tarihli v2 sürümüdür. Retrieval bu tarihten sonraki bir kaynağı geçmiş vaka incelemesine getirmez. Metadata anahtar kelime araması tek kontrollü koleksiyonla sınırlıdır; serbest internet araştırması yoktur.
 
 Bir kaynağın bulunması veya kimliğinin geçerli olması, iddiayı semantik olarak desteklediğini kanıtlamaz. Ayrı değerlendirme alanları kanıt/iddia ve kaynak/iddia doğruluğunu ölçmek için vardır; insan değerlendirmesi yapılmayan alanlar ölçülmüş gibi doldurulamaz.

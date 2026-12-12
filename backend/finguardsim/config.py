@@ -23,6 +23,7 @@ class Settings:
     gemini_input_price: str = ""
     gemini_output_price: str = ""
     default_provider: str = "demo"
+    primary_dataset: str = "IBM-AMLSim-20K"
     max_calls: int = 10
     max_output_tokens: int = 1800
     max_input_chars: int = 120000
@@ -53,6 +54,7 @@ class Settings:
                    gemini_input_price=os.getenv("GEMINI_INPUT_USD_PER_MILLION", ""),
                    gemini_output_price=os.getenv("GEMINI_OUTPUT_USD_PER_MILLION", ""),
                    default_provider=os.getenv("LLM_PROVIDER", "demo"),
+                   primary_dataset=os.getenv("PRIMARY_DATASET", cls.primary_dataset),
                    max_calls=int(os.getenv("LLM_MAX_CALLS", "10")),
                    max_output_tokens=int(os.getenv("LLM_MAX_OUTPUT_TOKENS", "1800")),
                    max_input_chars=int(os.getenv("LLM_MAX_INPUT_CHARS", "120000")),

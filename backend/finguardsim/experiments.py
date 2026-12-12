@@ -56,6 +56,8 @@ def read_manifest(path: Path, split: str) -> tuple[dict, list[str], dict[str, st
         raise ValueError("Development and test case lists must be disjoint")
     references = {}
     for case_id in case_ids:
+        if case_id not in manifest.get("references", {}):
+            raise ValueError(f"Missing independent reference decision for {case_id}; annotate before measuring accuracy")
         entry = manifest["references"][case_id]
         label = entry["recommendation"] if isinstance(entry, dict) else entry
         if label not in LABELS:

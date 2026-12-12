@@ -1,0 +1,2018 @@
+{
+  "dataset_id": "IBM-AMLSim-20K",
+  "mode": "mechanical integration; controlled demo, no live LLM",
+  "source_counts": {
+    "accounts": 20000,
+    "transactions": 120558
+  },
+  "pilot_cases": 100,
+  "attempted": 200,
+  "status_counts": {
+    "SUCCEEDED": 200
+  },
+  "four_outcome_accuracy": null,
+  "reference_status": "awaiting independent expert annotation",
+  "limitation": "Successful execution and valid references do not establish decision correctness.",
+  "runs": [
+    {
+      "case_id": "A20-001",
+      "variant": "B0",
+      "run_id": "243ad75b-1e7d-4d25-920a-bedb3fe6acea",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "SEND_TO_COMPLIANCE",
+      "duration_ms": 65.723,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-001",
+      "variant": "B3",
+      "run_id": "047ad329-8f89-48ed-aa6d-76cd1311a1ae",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "SEND_TO_COMPLIANCE",
+      "duration_ms": 155.303,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-002",
+      "variant": "B0",
+      "run_id": "ca524c7f-322a-4b5e-8650-940da65d0554",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 59.528,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-002",
+      "variant": "B3",
+      "run_id": "d37a902f-d798-44bc-9c84-8907f2953047",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 144.084,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-003",
+      "variant": "B0",
+      "run_id": "7066d079-e67d-45f1-ad2b-fd773dd8fced",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 70.815,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-003",
+      "variant": "B3",
+      "run_id": "f41f4417-5fb9-460d-90a3-6f261833cf34",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 176.291,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-004",
+      "variant": "B0",
+      "run_id": "cb7cfe24-763a-4fc9-99a7-1611ee4c28fc",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 92.216,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-004",
+      "variant": "B3",
+      "run_id": "b7cc0398-a4f2-4a4b-831a-e1d771ce5fc2",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 178.458,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-005",
+      "variant": "B0",
+      "run_id": "084f9e4c-39ba-473d-9d8e-4af039c9cbaa",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 71.077,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-005",
+      "variant": "B3",
+      "run_id": "1e2e6a1e-08b7-40a5-aea5-3f2b44f07b93",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 137.951,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-006",
+      "variant": "B0",
+      "run_id": "5cff2aae-d33c-4d5b-b06e-841f4f3f7685",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 61.248,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-006",
+      "variant": "B3",
+      "run_id": "5060fafb-27e6-4485-b4de-98435b35ba7d",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 138.426,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-007",
+      "variant": "B0",
+      "run_id": "5403a3f9-f605-4574-ba5e-2dcff20ef45f",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 63.825,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-007",
+      "variant": "B3",
+      "run_id": "4e59397a-d3cd-4e23-b818-0a23d0d0573c",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 145.083,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-008",
+      "variant": "B0",
+      "run_id": "28d48d7e-cc54-4668-aa9b-90f6365358c5",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 67.393,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-008",
+      "variant": "B3",
+      "run_id": "a216b2b7-bf8e-447c-99b3-62413c247888",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 147.789,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-009",
+      "variant": "B0",
+      "run_id": "cde37aa6-7ce3-4782-a029-d29d677ea3a4",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 59.15,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-009",
+      "variant": "B3",
+      "run_id": "c5918c46-27c5-4e93-a2f8-4d3b4edf6602",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 144.968,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-010",
+      "variant": "B0",
+      "run_id": "2de6f89f-bea4-47c9-802e-f0d6e5b0f82a",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 70.438,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-010",
+      "variant": "B3",
+      "run_id": "b676cc21-39bc-4ec5-8fea-9de64ccbd702",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 188.311,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-011",
+      "variant": "B0",
+      "run_id": "a46eccf9-9977-4b1d-9e7f-7bc81a6a8147",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 99.238,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-011",
+      "variant": "B3",
+      "run_id": "1cb6ea41-dc41-4324-ae5c-880f46224320",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 147.831,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-012",
+      "variant": "B0",
+      "run_id": "3a6f8c1e-f27c-4c68-8417-0429696fb31d",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 61.83,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-012",
+      "variant": "B3",
+      "run_id": "4b846933-85d6-4ee7-9204-2ce311756e1a",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 142.72,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-013",
+      "variant": "B0",
+      "run_id": "b108c60b-3a6f-4b85-ad60-07b742ffbfd3",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 69.354,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-013",
+      "variant": "B3",
+      "run_id": "24e031c2-46b9-46e7-91d7-0d878d1e4562",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 157.597,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-014",
+      "variant": "B0",
+      "run_id": "295e6e6e-9f83-4425-adde-1d348e3f9c9c",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 81.214,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-014",
+      "variant": "B3",
+      "run_id": "3eaa5212-31c2-44ad-af13-c4fbaea35248",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 141.208,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-015",
+      "variant": "B0",
+      "run_id": "769afe21-a68a-4ac2-96fb-14d14230a765",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 63.056,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-015",
+      "variant": "B3",
+      "run_id": "9b8497d6-940e-4f5f-882d-c42f13e7182a",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 144.706,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-016",
+      "variant": "B0",
+      "run_id": "e70137c7-529c-4f0b-bf56-5b679e8646f3",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 78.592,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-016",
+      "variant": "B3",
+      "run_id": "17ef9105-c6a3-4853-ad2d-3119d7dd02aa",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 165.574,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-017",
+      "variant": "B0",
+      "run_id": "37696e53-2e77-428b-ad8a-7e4a6ce41eba",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 86.147,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-017",
+      "variant": "B3",
+      "run_id": "659016dd-0a56-49bb-b1e1-9d352ec6bfbc",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 149.042,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-018",
+      "variant": "B0",
+      "run_id": "db5a0778-358c-4975-bafa-5c66c70bf5b6",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 57.448,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-018",
+      "variant": "B3",
+      "run_id": "c46a08b9-0701-479a-9636-09cc7f767fe9",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 131.802,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-019",
+      "variant": "B0",
+      "run_id": "60692e85-789c-41e3-ad29-82bdf421852f",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 60.439,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-019",
+      "variant": "B3",
+      "run_id": "82a234c0-cad3-4e91-b7df-d3fa7608e535",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 131.889,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-020",
+      "variant": "B0",
+      "run_id": "c70b1cda-9561-4dc7-bb29-99ca0357c0f1",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 63.4,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-020",
+      "variant": "B3",
+      "run_id": "bfd1504c-9091-47c5-b3c3-af6464cb764b",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 144.283,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-021",
+      "variant": "B0",
+      "run_id": "cb974ae6-7967-460d-9cd2-fad803bcf8d9",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 64.149,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-021",
+      "variant": "B3",
+      "run_id": "81390428-63de-491c-b753-e1232f7e9eeb",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 139.338,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-022",
+      "variant": "B0",
+      "run_id": "0e7e9fc1-a306-4568-86cb-b7873fc964a4",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 69.725,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-022",
+      "variant": "B3",
+      "run_id": "55937b5a-3ebe-48a4-9529-7bcd02357f31",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 154.979,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-023",
+      "variant": "B0",
+      "run_id": "1467b97f-7c67-4d8d-bbc0-e1913875c4b3",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "SEND_TO_COMPLIANCE",
+      "duration_ms": 69.516,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-023",
+      "variant": "B3",
+      "run_id": "ff6aa54c-5ce3-44ef-a0a5-4c9ea756afe8",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "SEND_TO_COMPLIANCE",
+      "duration_ms": 161.131,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-024",
+      "variant": "B0",
+      "run_id": "d3049bee-d0ea-4c46-93c7-9f7eed2d8f7a",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 78.53,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-024",
+      "variant": "B3",
+      "run_id": "f8105f56-9a8a-4799-9212-21c28e44ef98",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 148.971,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-025",
+      "variant": "B0",
+      "run_id": "fa8f1821-612e-45cc-bbe0-d127d3cced61",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 64.983,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-025",
+      "variant": "B3",
+      "run_id": "549b074c-6a12-4f61-87e3-f0e434e49eb3",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 141.276,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-026",
+      "variant": "B0",
+      "run_id": "d7dc1af9-a582-44f1-865e-6b1c5fa1bf25",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 62.144,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-026",
+      "variant": "B3",
+      "run_id": "1231dee3-8544-40bb-ad27-b7e950304962",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 143.278,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-027",
+      "variant": "B0",
+      "run_id": "b206c8af-8e61-4d0b-9167-2da5a4670f91",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 68.785,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-027",
+      "variant": "B3",
+      "run_id": "de9fe954-84f8-4a8b-8ab1-f6b10ddd6adb",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 150.519,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-028",
+      "variant": "B0",
+      "run_id": "4e178f84-e080-467e-b676-1e97bb3bef3d",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 76.32,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-028",
+      "variant": "B3",
+      "run_id": "5a0d4747-e6f8-48ed-9979-aa2f2d7dc05b",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 173.384,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-029",
+      "variant": "B0",
+      "run_id": "4c667792-668d-4b56-b558-5388cea50102",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 78.0,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-029",
+      "variant": "B3",
+      "run_id": "b0e3bdc3-c4ec-4d61-9537-dd52c66fdeb4",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 180.039,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-030",
+      "variant": "B0",
+      "run_id": "f48edad6-5e71-49f6-ba8c-8cdaf6d6b1a2",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 108.783,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-030",
+      "variant": "B3",
+      "run_id": "6fd661a3-800c-40a9-a7cf-0f2b8208aacd",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 163.623,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-031",
+      "variant": "B0",
+      "run_id": "24a98668-2fed-4d21-80b0-af319ae4699d",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 69.476,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-031",
+      "variant": "B3",
+      "run_id": "0055205e-b3c7-4e20-953c-4f60c65d5dac",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 147.356,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-032",
+      "variant": "B0",
+      "run_id": "140c086e-cc88-4f83-9679-c29754b38843",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 62.424,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-032",
+      "variant": "B3",
+      "run_id": "7f1dd2d2-bbf6-4d27-8c38-53699a74ea1d",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 138.327,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-033",
+      "variant": "B0",
+      "run_id": "a8939bbc-045c-40fd-a6b0-a0bec0849a7b",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 66.129,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-033",
+      "variant": "B3",
+      "run_id": "13efb2b2-53ee-4435-a7a8-3d9700153293",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 142.096,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-034",
+      "variant": "B0",
+      "run_id": "e970a4b4-9464-48ea-9ffc-f42d7ed5f14e",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 73.241,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-034",
+      "variant": "B3",
+      "run_id": "f4f18d51-5229-49b2-bd01-ebe025a4cdf1",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 159.011,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-035",
+      "variant": "B0",
+      "run_id": "cd53fc89-1506-4017-a0f1-60a45e93d099",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 69.679,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-035",
+      "variant": "B3",
+      "run_id": "d5b594a3-ce3f-4c2e-b9f7-64dea4de2eda",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 164.252,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-036",
+      "variant": "B0",
+      "run_id": "cd5967d5-8285-4cd7-b269-b8583c1f2e88",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 72.079,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-036",
+      "variant": "B3",
+      "run_id": "9b99c801-ae8a-44f9-837e-2c2d02537541",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 149.517,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-037",
+      "variant": "B0",
+      "run_id": "957571f7-a31d-4637-b084-0534607847dc",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "SEND_TO_COMPLIANCE",
+      "duration_ms": 64.919,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-037",
+      "variant": "B3",
+      "run_id": "5586fd2c-d4c1-4edd-9d68-9788f556fdfd",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "SEND_TO_COMPLIANCE",
+      "duration_ms": 140.574,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-038",
+      "variant": "B0",
+      "run_id": "baf59b3f-d071-4457-8998-4ab7a8956197",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 62.279,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-038",
+      "variant": "B3",
+      "run_id": "b88c872e-ee05-4715-a7d2-ac52b572b50e",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 135.131,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-039",
+      "variant": "B0",
+      "run_id": "fb509aef-befd-477e-b83a-4bb61f0246c5",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 63.497,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-039",
+      "variant": "B3",
+      "run_id": "b3517c9a-a095-4177-9345-9821b1eca8e8",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 152.091,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-040",
+      "variant": "B0",
+      "run_id": "c9a885a7-4f37-45c5-ac2b-b90e725ec8b9",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 68.499,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-040",
+      "variant": "B3",
+      "run_id": "1d1eee6e-6dac-4c9f-ab35-dddcafc5b8fe",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 172.088,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-041",
+      "variant": "B0",
+      "run_id": "c15d448c-e27b-45b9-be82-601626c8c951",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "SEND_TO_COMPLIANCE",
+      "duration_ms": 66.624,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-041",
+      "variant": "B3",
+      "run_id": "33cb65e0-555b-4b66-91d7-1da4f8a2e97e",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "SEND_TO_COMPLIANCE",
+      "duration_ms": 153.72,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-042",
+      "variant": "B0",
+      "run_id": "1213ed63-3737-4f3b-8fa1-5d6b18602246",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 73.031,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-042",
+      "variant": "B3",
+      "run_id": "a01e63a6-28a6-4cef-a901-4d0ee38523b6",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 160.415,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-043",
+      "variant": "B0",
+      "run_id": "ee7de962-790b-466c-8fe7-a41eab82d8b1",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 67.229,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-043",
+      "variant": "B3",
+      "run_id": "7ba3e799-e849-4f89-916a-c238db5301f1",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 150.941,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-044",
+      "variant": "B0",
+      "run_id": "a639548b-396a-477e-ba05-0a05712976e2",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 63.587,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-044",
+      "variant": "B3",
+      "run_id": "a2a99962-340f-4946-8791-af18fbd262bd",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 139.638,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-045",
+      "variant": "B0",
+      "run_id": "c787ae31-2796-4b09-9112-3c117e8cd23f",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 62.163,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-045",
+      "variant": "B3",
+      "run_id": "1b173cf3-4b2f-4bfe-9ff5-ccc3fa77fd5b",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 139.207,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-046",
+      "variant": "B0",
+      "run_id": "7b195b78-2206-459e-822f-495f28ee5da4",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 62.291,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-046",
+      "variant": "B3",
+      "run_id": "e8dc5ed1-f036-4a48-9536-723fb1146bef",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 158.944,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-047",
+      "variant": "B0",
+      "run_id": "f8a123f5-63c4-4c00-93fd-1eccb62c1db7",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 67.991,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-047",
+      "variant": "B3",
+      "run_id": "d9e9a281-9c72-420b-980c-3d9a73240d40",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 157.305,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-048",
+      "variant": "B0",
+      "run_id": "72e12ffc-8dd6-47bf-b791-6ef9e872cb44",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 70.733,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-048",
+      "variant": "B3",
+      "run_id": "bf4f6a37-1852-43ea-918b-583e920c0841",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 142.565,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-049",
+      "variant": "B0",
+      "run_id": "e96beda1-d023-4183-b47c-286ce98b6054",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 65.127,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-049",
+      "variant": "B3",
+      "run_id": "14b21987-97f9-442a-a1d2-3e31c54edf9a",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 138.837,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-050",
+      "variant": "B0",
+      "run_id": "d8bf86dd-a8d0-47c2-9be1-ce4e121c9be7",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "SEND_TO_COMPLIANCE",
+      "duration_ms": 62.447,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-050",
+      "variant": "B3",
+      "run_id": "98fd06e3-bb30-4264-856e-d40564813ecd",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "SEND_TO_COMPLIANCE",
+      "duration_ms": 141.236,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-051",
+      "variant": "B0",
+      "run_id": "7ae3c386-a9ee-4e27-a2e3-805084b8c8f8",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "SEND_TO_COMPLIANCE",
+      "duration_ms": 66.753,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-051",
+      "variant": "B3",
+      "run_id": "c987bc3f-feec-41f9-9909-a5c81b5a46e5",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "SEND_TO_COMPLIANCE",
+      "duration_ms": 152.358,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-052",
+      "variant": "B0",
+      "run_id": "42e9be69-09cd-44fb-8cb0-2ae08586fa61",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 66.878,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-052",
+      "variant": "B3",
+      "run_id": "370044b5-f6b4-4bf3-a437-7d2725683f77",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 157.429,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-053",
+      "variant": "B0",
+      "run_id": "bf2c5750-0907-4571-9b0a-9d5e1e394b38",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 74.042,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-053",
+      "variant": "B3",
+      "run_id": "bae8454f-f7f8-4342-9f64-7bfd0e927674",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 160.365,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-054",
+      "variant": "B0",
+      "run_id": "d61b8599-8205-4d9c-b3c4-efa96a32fcbc",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 69.997,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-054",
+      "variant": "B3",
+      "run_id": "ddb47ab2-ca1b-4d90-8055-0a3dd058f201",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 146.272,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-055",
+      "variant": "B0",
+      "run_id": "0cc518c5-4bfb-4c32-b198-22665ce889ce",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 65.402,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-055",
+      "variant": "B3",
+      "run_id": "a15515c7-8097-4f33-a094-308d37a2a410",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 153.82,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-056",
+      "variant": "B0",
+      "run_id": "1ad5a313-9825-4511-8842-4bc1bae903e3",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 67.106,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-056",
+      "variant": "B3",
+      "run_id": "055ef4e5-de00-4fe9-901b-1b0ef8a26267",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 145.74,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-057",
+      "variant": "B0",
+      "run_id": "44b221f3-0ef9-4e1c-90f4-27615153f699",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 62.571,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-057",
+      "variant": "B3",
+      "run_id": "c0e26da2-aa5c-4707-a3d1-544036d8bf28",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 137.586,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-058",
+      "variant": "B0",
+      "run_id": "90942453-06a2-4a3f-b8d2-527cd4e84a4d",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 63.117,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-058",
+      "variant": "B3",
+      "run_id": "7e487b0a-a89e-450b-a02e-7a8972fc8cae",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 141.977,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-059",
+      "variant": "B0",
+      "run_id": "0e126eee-009e-4e15-9cab-4c9c806c9464",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 73.728,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-059",
+      "variant": "B3",
+      "run_id": "6bb77f1f-b907-4287-b204-6a3cb3e31ad4",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 171.478,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-060",
+      "variant": "B0",
+      "run_id": "a04213b4-cb4e-44e0-9571-ec2b85bd1b47",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 72.686,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-060",
+      "variant": "B3",
+      "run_id": "e6cf8853-03e0-4c77-8a64-4b33262fdac6",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 161.857,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-061",
+      "variant": "B0",
+      "run_id": "d194fe2f-7dd1-4c77-907f-15e50ebd19cf",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 64.521,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-061",
+      "variant": "B3",
+      "run_id": "f60c8414-d33b-4f92-9afd-c2883e99025f",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 159.121,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-062",
+      "variant": "B0",
+      "run_id": "7dd620ea-58bc-4a67-9ef8-a9ca95c529ac",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 62.809,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-062",
+      "variant": "B3",
+      "run_id": "35b955ed-03ae-49b4-b740-d0f6f8813d12",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 138.616,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-063",
+      "variant": "B0",
+      "run_id": "0108ea8e-c1ac-46be-a823-e17a9e55b676",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 63.106,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-063",
+      "variant": "B3",
+      "run_id": "735ba3ef-e93b-4326-99ed-12c71232dcc5",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 138.762,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-064",
+      "variant": "B0",
+      "run_id": "f042a1b6-14b4-4f51-8721-d8d017dfec38",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "SEND_TO_COMPLIANCE",
+      "duration_ms": 61.489,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-064",
+      "variant": "B3",
+      "run_id": "01800251-49f6-44be-8565-0aceb7fb91a5",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "SEND_TO_COMPLIANCE",
+      "duration_ms": 139.105,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-065",
+      "variant": "B0",
+      "run_id": "076f001a-c6c8-413e-b812-7ff5e0b4ae68",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "SEND_TO_COMPLIANCE",
+      "duration_ms": 64.794,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-065",
+      "variant": "B3",
+      "run_id": "a6ceced4-8c2e-4469-bc26-0147c8018f28",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "SEND_TO_COMPLIANCE",
+      "duration_ms": 196.941,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-066",
+      "variant": "B0",
+      "run_id": "42e45a22-025e-405f-a4a6-39760ef41f80",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "SEND_TO_COMPLIANCE",
+      "duration_ms": 69.072,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-066",
+      "variant": "B3",
+      "run_id": "0231a391-d379-4df0-a916-3d34f84ae109",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "SEND_TO_COMPLIANCE",
+      "duration_ms": 155.219,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-067",
+      "variant": "B0",
+      "run_id": "9fd4c163-1087-4cea-947e-c3d7eef56f69",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "SEND_TO_COMPLIANCE",
+      "duration_ms": 64.314,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-067",
+      "variant": "B3",
+      "run_id": "045a64f3-aee2-4f9e-b8ba-2fbd6780e98c",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "SEND_TO_COMPLIANCE",
+      "duration_ms": 138.561,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-068",
+      "variant": "B0",
+      "run_id": "2ec6c131-a014-48a1-9487-2e58f9f1fa67",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 60.922,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-068",
+      "variant": "B3",
+      "run_id": "b9b230de-dc73-48f1-a6b9-dac5e4ef4efb",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 140.753,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-069",
+      "variant": "B0",
+      "run_id": "b92a0e09-828f-4e8e-858d-a890789ec235",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 63.351,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-069",
+      "variant": "B3",
+      "run_id": "4abe4ca4-6a44-4881-aa47-facc58f84b34",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 141.268,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-070",
+      "variant": "B0",
+      "run_id": "8a90f322-a8ad-4d13-ae26-1255e36498ef",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 64.847,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-070",
+      "variant": "B3",
+      "run_id": "ec7f512c-2ddb-4a96-828e-1bbd095f3a17",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 149.838,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-071",
+      "variant": "B0",
+      "run_id": "53231dea-14ac-43e6-aeca-8f1438b67a3f",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 62.894,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-071",
+      "variant": "B3",
+      "run_id": "61526533-15b6-44a6-9757-32b959f2b590",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 158.504,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-072",
+      "variant": "B0",
+      "run_id": "81782d50-ec59-40f7-ad5d-c756f8a47b82",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 74.48,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-072",
+      "variant": "B3",
+      "run_id": "f43f237f-3797-4d80-8c8b-e817c6a23960",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 169.587,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-073",
+      "variant": "B0",
+      "run_id": "1d1da9e3-a45b-4123-8e29-a903bea5d44a",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 71.153,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-073",
+      "variant": "B3",
+      "run_id": "8c165c7d-0a4d-4c74-883f-7ca165495ef4",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 148.793,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-074",
+      "variant": "B0",
+      "run_id": "5cac1c53-c821-4671-bc1c-1ea65b2b3d1a",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 68.61,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-074",
+      "variant": "B3",
+      "run_id": "f32395ba-9db1-4156-8d4c-4f6e3ef35666",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 148.108,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-075",
+      "variant": "B0",
+      "run_id": "d81be1f9-f415-4431-9818-8a0e68ee0b55",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 65.531,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-075",
+      "variant": "B3",
+      "run_id": "e6a5a213-2fd7-46bf-9f49-7d276f0869aa",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 138.137,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-076",
+      "variant": "B0",
+      "run_id": "e69f0885-5653-4d88-afed-dc24bec596ba",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 61.387,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-076",
+      "variant": "B3",
+      "run_id": "714502f9-2dbb-4ded-ad53-ca3ae601a8e9",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 136.399,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-077",
+      "variant": "B0",
+      "run_id": "a65e1134-a96f-434c-a9ee-1e75e862faa6",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 64.714,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-077",
+      "variant": "B3",
+      "run_id": "cd9039d9-1976-4515-87ce-b924d566bd4f",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 152.798,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-078",
+      "variant": "B0",
+      "run_id": "fa565a35-3703-49b5-b04c-a83f9397dded",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 72.436,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-078",
+      "variant": "B3",
+      "run_id": "55ddf9f2-4c82-42d8-8975-26e17adb8ce9",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 158.671,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-079",
+      "variant": "B0",
+      "run_id": "1474cac5-cdc6-465e-811f-d2c9413506f4",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 69.984,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-079",
+      "variant": "B3",
+      "run_id": "d6d54a23-d023-4edf-831c-bd3e5fec8bd7",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 152.096,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-080",
+      "variant": "B0",
+      "run_id": "9d5cfa34-9e75-4eba-b611-6b3f51380036",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 63.689,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-080",
+      "variant": "B3",
+      "run_id": "3a8e6506-0082-4cff-af8f-246aca160514",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 141.627,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-081",
+      "variant": "B0",
+      "run_id": "400fdb12-14cb-4da1-a173-3a9b7019e57f",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 66.041,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-081",
+      "variant": "B3",
+      "run_id": "f8c39275-7efa-468e-b047-df4f7b8a7538",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 143.26,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-082",
+      "variant": "B0",
+      "run_id": "ea9bb6c4-d427-4d98-b850-61de5ff7ffa5",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 64.028,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-082",
+      "variant": "B3",
+      "run_id": "94731043-4ad9-48b2-8f63-2d71ec5b7d0e",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 142.883,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-083",
+      "variant": "B0",
+      "run_id": "bc78e180-01df-4083-bb4b-8408c70e57df",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 62.315,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-083",
+      "variant": "B3",
+      "run_id": "b6163823-9c39-4db6-b16c-2adbeb06748a",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 135.879,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-084",
+      "variant": "B0",
+      "run_id": "fc28b0ce-0b42-41a3-bd9a-0c6c2d79305b",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 63.975,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-084",
+      "variant": "B3",
+      "run_id": "898a267b-342c-40ae-adb4-2132a23a43b7",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 212.329,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-085",
+      "variant": "B0",
+      "run_id": "aae663a1-5579-4e78-a6f4-11090dab3136",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 67.669,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-085",
+      "variant": "B3",
+      "run_id": "3dba6c1f-edbf-441c-a460-46e9d3abe766",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 151.152,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-086",
+      "variant": "B0",
+      "run_id": "d3e73524-7353-4f54-8db9-48e8d12bc18f",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 61.437,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-086",
+      "variant": "B3",
+      "run_id": "d7167a83-cfa7-43b2-a185-885fe0a913cb",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 150.103,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-087",
+      "variant": "B0",
+      "run_id": "f236705e-7361-4942-9f32-41f05c942a0c",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 62.137,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-087",
+      "variant": "B3",
+      "run_id": "c310be74-9bae-4482-9ff9-27d8476c34a3",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 135.126,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-088",
+      "variant": "B0",
+      "run_id": "b8a9fe3b-7351-4e61-afa4-b7f34ac2f667",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 62.798,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-088",
+      "variant": "B3",
+      "run_id": "081bf9e9-b90a-42aa-b9b5-d0e9ff5f7f73",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 145.542,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-089",
+      "variant": "B0",
+      "run_id": "2c6f9545-3be3-4b98-b557-721cd14a01d4",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 62.988,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-089",
+      "variant": "B3",
+      "run_id": "9d6d7690-90b8-448b-a955-78e5df694a9e",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 140.788,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-090",
+      "variant": "B0",
+      "run_id": "93af3d00-e4b1-462d-aff8-1562b4309517",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 63.768,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-090",
+      "variant": "B3",
+      "run_id": "8bb00c1d-6c46-4484-89c8-fd7a43608357",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 155.926,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-091",
+      "variant": "B0",
+      "run_id": "84012d00-5c15-417a-8720-690adfa7bf77",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 69.52,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-091",
+      "variant": "B3",
+      "run_id": "49025a03-7345-4c89-ab53-20e6d219bd96",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 152.887,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-092",
+      "variant": "B0",
+      "run_id": "1bc8e83c-f85b-4ff2-bbc7-a9b9761ab8e4",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 67.262,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-092",
+      "variant": "B3",
+      "run_id": "8e4bd18f-2373-444a-98b4-67c1e108025c",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 133.391,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-093",
+      "variant": "B0",
+      "run_id": "e8b2b3dc-6037-4f51-8eb5-ff4fbc1d2c83",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 61.785,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-093",
+      "variant": "B3",
+      "run_id": "5ef91a09-c730-4d45-ae85-361db0cbca6d",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 138.212,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-094",
+      "variant": "B0",
+      "run_id": "73fccff4-a04a-4f4c-a67f-7f6b1f18261e",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 59.59,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-094",
+      "variant": "B3",
+      "run_id": "0ca92cf7-f247-4fa8-b786-a1113fc6e2ce",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 136.552,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-095",
+      "variant": "B0",
+      "run_id": "12bce86e-bc52-4e62-ba39-8f1f96e10ce8",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 61.26,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-095",
+      "variant": "B3",
+      "run_id": "61bfc2f8-1870-4f7a-8af8-207de09e27ab",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 136.45,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-096",
+      "variant": "B0",
+      "run_id": "fa017aa0-a19f-470f-91cf-ebb165960ada",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "SEND_TO_COMPLIANCE",
+      "duration_ms": 62.531,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-096",
+      "variant": "B3",
+      "run_id": "055e168a-7c90-4e37-b1f3-57717c0f3e8f",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "SEND_TO_COMPLIANCE",
+      "duration_ms": 143.733,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-097",
+      "variant": "B0",
+      "run_id": "cc06c2ee-556c-46c0-b6c5-2016c68fae92",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 70.818,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-097",
+      "variant": "B3",
+      "run_id": "5d10946c-128a-4f51-bfed-c0024bbf91ec",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 151.047,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-098",
+      "variant": "B0",
+      "run_id": "e8087993-7818-4b50-9a7f-44d56e55dcb3",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "SEND_TO_COMPLIANCE",
+      "duration_ms": 70.537,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-098",
+      "variant": "B3",
+      "run_id": "34a17e82-86dd-4afe-9ca5-9aebc2984e07",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "SEND_TO_COMPLIANCE",
+      "duration_ms": 153.882,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-099",
+      "variant": "B0",
+      "run_id": "d188e3e4-dac9-4e76-8f54-c1eb75dc654a",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 60.376,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-099",
+      "variant": "B3",
+      "run_id": "199c066e-cca8-4e22-95ba-f23ba7248915",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 133.302,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-100",
+      "variant": "B0",
+      "run_id": "c9ace1e8-a0a7-4202-bf7d-2b8a43f9978c",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 61.686,
+      "llm_calls": 0
+    },
+    {
+      "case_id": "A20-100",
+      "variant": "B3",
+      "run_id": "c1153762-7110-48e7-93fc-3cc9d4fbd81a",
+      "status": "SUCCEEDED",
+      "error": null,
+      "recommendation": "FURTHER_REVIEW",
+      "duration_ms": 135.935,
+      "llm_calls": 0
+    }
+  ]
+}

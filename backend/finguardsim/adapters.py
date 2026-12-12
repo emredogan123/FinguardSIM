@@ -86,6 +86,10 @@ def load_cases(data_dir: Path) -> list[dict[str, Any]]:
         manifest = json.loads(native.read_text(encoding="utf-8-sig"))
         loader = load_amlsim_sample if manifest.get("format") == "legacy-sample" else load_amlsim
         cases.extend(loader(native.parent, manifest))
+    published = data_dir / "raw" / "amlsim-20k"
+    if (published / "manifest.json").exists():
+        from .amlsim import load_20k
+        cases.extend(load_20k(published))
     return cases
 
 

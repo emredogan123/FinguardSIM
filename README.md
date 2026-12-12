@@ -4,10 +4,12 @@ Güncel sürüm: **mimari v2**. [Karar eşlemesi ve yerel kullanım](docs/archit
 
 Vaka çalışma alanı, dört öneri, analist override, sabit karar snapshot’ı, ikinci inceleme, izleme ve yeniden açma akışları kalıcı kayıtlarla uygulanır. Sağ üstteki demo rolü seçimi üretim kimlik doğrulaması değildir.
 
+Varsayılan veri kaynağı **IBM AMLSim 20K**: yayımlanmış 20.000 sentetik hesap ve 120.558 işlemden, gözlenen işlemlere dayalı FinGuardSim kurallarıyla 100 pilot vaka oluşturulur. [Veri aktarımı ve sınırlar](docs/amlsim-integration.md). Kuyruktaki veri kaynağı seçimi küçük IBM örneğini ve kontrollü test vakalarını da açar.
+
 
 [Tarihsel v1 kullanım senaryoları (PDF)](output/pdf/FinGuardSim_Use_Cases.pdf) · [Mimari ve arayüz v2](docs/architecture-v2.md) · [V2 doğrulama](docs/validation-v2.md)
 
-![Dashboard v2](artifacts/dashboard-v2.jpg)
+![AMLSim dashboard](artifacts/dashboard-amlsim.jpg)
 
 Sentetik bir AML alarmını; işlem, müşteri profili, hesap ağı ve kontrollü politika kanıtlarıyla inceleyen yerel araştırma prototipi. Öneriler `CLOSE`, `MONITOR`, `FURTHER_REVIEW` veya `SEND_TO_COMPLIANCE`; teknik hatalar ayrı `FAILED` durumudur.
 

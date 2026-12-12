@@ -2,6 +2,8 @@
 
 Dayanak: kökteki `FinGuardSim_Guncellenmis_Sistem_ve_Dashboard_Tasarimi.md`. Kullanıcının bu belgeyi uygulama talebi, önceki üç önerili prototipin kapsamını genişletir.
 
+Ana veri kaynağı artık [IBM AMLSim 20K pilotudur](amlsim-integration.md). `amlsim.py` kaynak hash'lerini doğrular, gözlenen işlem kurallarıyla 100 vaka üretir ve açık kapsam sınırları uygular. KYC bilinmeyen kalır; fraud etiketleri ajanlardan ve dört sonuçlu referanslardan ayrıdır. Eski kontrollü deneyler ayrı veri kaynağıdır.
+
 ## Üç katman
 
 1. **Bilgi toplama:** `aggregation.py` alarm bağlamını, Case snapshot’ını, görünür ağı ve açık müşteri kimliğiyle eşleşen geçmiş onayları toplar. Kaynakta olmayan tetikleyici, müşteri, segment veya banka bilgisi uydurulmaz. Geçmiş kayıtlar veri seti + müşteri kimliği + inceleme anıyla sınırlıdır; fixture hesap numarasının yeniden kullanımı müşteri ilişkisi sayılmaz.

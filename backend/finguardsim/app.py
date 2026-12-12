@@ -72,8 +72,30 @@ def create_app(settings: Settings | None = None):
                                "reason": None if settings.gemini_api_key and settings.gemini_model else "GEMINI_API_KEY yerel .env dosyasına eklenmeli"}],
                 "default_provider": settings.default_provider, "model": settings.model or None,
                 "gemini_model": settings.gemini_model or None,
+                "primary_dataset": settings.primary_dataset, "datasets": dataset_catalog(),
                 "identity_mode":"local_demo_not_authentication", "personas":PERSONAS,
                 "architecture_version":"2.0"}
+
+    def dataset_catalog():
+        groups = {}
+        names = {"IBM-AMLSim-20K": "IBM AMLSim · 20K", "IBM-AMLSim-legacy-sample": "IBM AMLSim · küçük örnek",
+                 "FinGuardSim-controlled": "Kontrollü test vakaları"}
+        for c in store.cases():
+            entry = groups.setdefault(c.dataset_id, {"id": c.dataset_id, "label": names.get(c.dataset_id, c.dataset_id),
+                "case_count": 0, "primary": c.dataset_id == settings.primary_dataset})
+            entry["case_count"] += 1
+        manifest_path = settings.data_dir / "raw" / "amlsim-20k" / "manifest.json"
+        if "IBM-AMLSim-20K" in groups and manifest_path.exists():
+            import json
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            groups["IBM-AMLSim-20K"].update(source_counts=manifest["source_counts"],
+                source_url=manifest["repository_url"], version=manifest["version"],
+                alarm_origin="FinGuardSim kuralları", decision_quality_status="Henüz bağımsız etiketlenmedi")
+        return sorted(groups.values(), key=lambda g: (not g["primary"], g["label"]))
+
+    @app.get("/api/datasets")
+    def datasets():
+        return {"primary_dataset": settings.primary_dataset, "datasets": dataset_catalog()}
 
     @app.get("/api/cases", response_model=list[Case])
     def cases():
@@ -179,7 +201,8 @@ def create_app(settings: Settings | None = None):
         for c in store.cases():
             record=workflow.records(c)
             decisions+=record["decisions"];reviews+=record["reviews"];events+=record["events"]
-        return {"protocol":report["protocol"] if report else None,"summary":report["summary"] if report else {},
+        return {"dataset_id":"FinGuardSim-controlled", "amlsim_decision_quality":{"status":"awaiting_independent_annotation","accuracy":None},
+                "protocol":report["protocol"] if report else None,"summary":report["summary"] if report else {},
                 "human_metrics":{"decisions":len(decisions),"overrides":sum(d["override"] for d in decisions),
                                  "accepted":sum(not d["override"] for d in decisions),
                                  "returned_reviews":sum(r["result"]=="RETURN" for r in reviews),

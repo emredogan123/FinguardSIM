@@ -1,0 +1,14 @@
+.source-band{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 20px;background:#101c2d;border:1px solid #233b58;border-radius:12px;margin-bottom:24px}
+.source-band label{display:flex;align-items:center;gap:14px;font-size:12px;color:#98adca}
+.source-band select{max-width:260px}
+.source-band strong{font-size:13px;color:#b4cfee}
+.source-band small{display:block;color:#859cbb;font-size:11px;margin-top:6px}
+.queue-pagination{display:flex;align-items:center;justify-content:flex-end;gap:20px;padding:18px;border-top:1px solid #243650;color:#8da7c9;font-size:12px}
+.queue-pagination button:disabled{opacity:.4;cursor:default}
+.case-queue table{table-layout:fixed;width:100%;min-width:820px}
+.case-queue th:nth-child(1){width:21%}.case-queue th:nth-child(2){width:15%}.case-queue th:nth-child(3){width:28%}.case-queue th:nth-child(4){width:12%}.case-queue th:nth-child(5){width:18%}.case-queue th:nth-child(6){width:6%}
+.case-queue td{white-space:normal;overflow-wrap:anywhere;padding:18px 14px}
+.case-queue th{padding:18px 14px}.case-queue td small{white-space:normal}
+.case-queue td:nth-child(3)>small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.saved-decision li{font-size:12px;line-height:1.7}
+@media(max-width:700px){.source-band{align-items:flex-start;flex-direction:column}.source-band label{width:100%;justify-content:space-between}.source-band select{max-width:210px}.queue-pagination{gap:12px;flex-wrap:wrap}}

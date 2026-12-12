@@ -1,5 +1,7 @@
 # Güncel protokol v2
 
+Bu protokol kontrollü fixture karşılaştırmasına aittir. Ana dashboard kaynağı [AMLSim 20K](amlsim-integration.md) için ayrı `data/amlsim_evaluation_manifest.json` etiketleme taslağı vardır; bağımsız kararlar girilmeden doğruluk raporu üretilmez. `artifacts/amlsim-validation.json` yalnız mekanik entegrasyon sonuçlarını içerir.
+
 Dört sınıf: CLOSE, MONITOR, FURTHER_REVIEW, SEND_TO_COMPLIANCE. Ayrık dev/test kümelerine birer MONITOR fixture eklenmiştir. Kilitli testte 4 vaka x 7 koşul x 2 tekrar = 56 run. V1 raporu tarihsel `artifacts/experiments-demo.json` içinde korunur; yeni rapor `artifacts/experiments-v2-demo.json` olur. Transaction/Network deterministik araçtır; bu roller için LLM çağrısı eklenmez. Tüm koşullar aynı aggregator paketiyle başlar.
 
 # FinGuardSim deney protokolü

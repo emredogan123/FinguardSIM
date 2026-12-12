@@ -1,0 +1,40 @@
+{
+  "format": "amlsim-20k-published",
+  "version": "7338a4bcb1af9bcfea2201ad7daccfe2a4d569ca",
+  "repository_url": "https://github.com/IBM/AMLSim/tree/7338a4bcb1af9bcfea2201ad7daccfe2a4d569ca",
+  "archive_url": "https://raw.githubusercontent.com/IBM/AMLSim/7338a4bcb1af9bcfea2201ad7daccfe2a4d569ca/sample/20K_fanin200cycle200.tgz",
+  "license": "Apache-2.0",
+  "retrieved_on": "2026-12-12",
+  "source_counts": {
+    "accounts": 20000,
+    "transactions": 120558
+  },
+  "reviewed_at": "2026-12-12T12:00:00Z",
+  "step_base_date": "2017-01-01T00:00:00Z",
+  "step_seconds": 86400,
+  "time_mapping": "Explicit display convention, not verified original calendar time",
+  "sha256": {
+    "source.tgz": "f187bc5784223cdee137ac603164f7183fd58f114090f39e2a12543b6bf48319",
+    "nodes.csv": "c43ac5dccc8bd18f2a67f13d7aaa2291664291410b911c00f8577a071d2a2113",
+    "transactions.csv": "5f650f8b4ce7cc328f1334c65e719496920c422191adbf9fe67f8ae7cfa99fd5",
+    "metadata.txt": "be8fcd91ac7ca6c1827600c646f849440a3412f286e5d66357ea0f2432fb5754",
+    "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+  },
+  "case_builder": {
+    "selection_seed": "finguardsim-pilot-1",
+    "window_ends": [
+      29,
+      59,
+      89,
+      119,
+      149
+    ],
+    "window_steps": 30,
+    "cases_per_window": 20,
+    "minimum_counterparties": 5,
+    "max_direct_counterparties": 18,
+    "max_subject_transactions": 70,
+    "max_accounts": 24,
+    "max_transactions": 100
+  }
+}
