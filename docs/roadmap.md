@@ -25,55 +25,38 @@ Kasım başındaki ilk planın şu kısımları repoda çalışıyor:
 - [x] Dashboard: vaka listesi, vaka çalışma alanı (özet, kanıt, işlem grafı, etkinlik, geçmiş)
 - [x] Deney altyapısı: kilitli dev/test listesi, confusion matrix, yanlış kapatma, tekrar tutarlılığı, maliyet
 - [x] Süreç modelleri: AS-IS, TO-BE, use case'ler (`docs/process/`)
-- [x] Dört karar seçeneği: CLOSE / MONITOR / FURTHER_REVIEW / SEND_TO_COMPLIANCE_REVIEW (rubrik 2.0, protokol 2.0) — `ahmet` dalında, `main`'e alınmayı bekliyor
+- [x] Mimari v2 (Emre, 12 Aralık 2026; `docs/architecture-v2.md`, `docs/validation-v2.md`):
+  - Dört karar seçeneği `CLOSE` / `MONITOR` / `FURTHER_REVIEW` / `SEND_TO_COMPLIANCE`, rubrik 2.0, protokol 2.0. Eski REVIEW/ESCALATE kayıtları okunurken çevriliyor, v1 deney raporu korunuyor.
+  - Analist kararı ve override (gerekçe zorunlu), ikinci kişi onayı, izleme planı ve izleme kuyruğu, vakayı yeniden açma; karar anının snapshot'ı saklanıyor.
+  - Vaka verisinde geçmiş kararlar (müşteri kimliği açıkça eşleşirse ve inceleme anından önceyse).
+  - MONITOR referanslı iki kontrollü vaka: FGS-007 (dev), FGS-008 (test).
+  - Kuyruklar ve araştırmacı ekranı; rol seçimi yerel demo kimliği. 61 test geçiyor.
 
 ## Sıradaki işler
 
-### 1. Dört etiket geçişini `main`'e al
-- [ ] `ahmet` dalından `main`'e PR aç; Umut ve Emre baksın, birleştir. Sahip: Ahmet
-- [ ] Birleştirdikten sonra herkes yerel `artifacts/finguardsim.db` ve `artifacts/experiments.db` dosyalarını silsin (eski etiketli kayıtlar yeni şemayla açılmaz). Sahip: herkes
+### 1. Süreç belgelerini ve bu yol haritasını `main`'e al
+- [ ] `ahmet` dalının PR'ı: `docs/process/` (AS-IS, TO-BE, use case), `docs/proje-esasi.md`, bu dosya. Umut ve Emre baksın, birleştir. Sahip: Ahmet
 
-### 2. Analistin kararını kaydet (Tasarım §10, §15 AnalystDecision)
-Şu an sistem yalnız öneri üretiyor; analistin ne karar verdiği hiçbir yerde tutulmuyor. Tasarımın MVP listesinde zorunlu (madde 13).
-- [ ] `AnalystDecision` modeli: karar, sistem önerisi, öneriden farklı mı (override), override gerekçesi, not, analist, zaman. Sahip: —
-- [ ] API: karar kaydetme ve okuma; her karar audit kaydına düşsün (`ANALYST_DECISION_RECORDED`, `ANALYST_OVERRIDE_RECORDED`). Sahip: —
-- [ ] Arayüz: vaka sayfasında karar paneli; öneriden farklı karar verilirse gerekçe zorunlu. Sahip: —
-- [ ] Testler: override gerekçesiz kaydedilemez, karar audit geçmişinde görünür. Sahip: —
+### 2. Üretilen dosyaları git'ten çıkar
+Derleme ve deney çıktıları git'te tutuluyor; her çalıştırmada değişip çakışma yaratıyorlar.
+- [ ] `artifacts/*.json`, `artifacts/*.jpg`, `output/pdf/` git'ten çıkarılsın ve `.gitignore`'a eklensin; nasıl yeniden üretileceği README'de yazsın. Raporda atıf yapılacak bir deney çıktısı varsa ayrı ve sabit bir yerde tutulsun. Sahip: —
+- [ ] Use case PDF'i (`scripts/build_use_cases.py`) dört etiketle yeniden üretilsin ya da kaldırılsın (güncel use case'ler `docs/process/use-cases.html`). Sahip: —
 
-### 3. İkinci kişi onayı (Tasarım §12, §15 ReviewDecision)
-AS-IS modelinde analistin önerisini ikinci bir kişi dört göz ilkesiyle onaylıyor; prototipte bu adım yok.
-- [ ] `ReviewDecision` modeli ve API: onayla / geri gönder, not, onaylayan, zaman. Kararı veren kişi kendi kararını onaylayamaz. Sahip: —
-- [ ] Arayüz: onay bekleyen vakalar listesi. Sahip: —
+### 3. Monitor ile Further review sınırını ekipçe onayla
+Rubrik 2.0 sınırı şöyle çiziyor: karar için önemli bilgi eksikse FURTHER_REVIEW, bilgi tam ama tek açıklanmamış gösterge varsa MONITOR. TO-BE'de bu açık soru olarak duruyor.
+- [ ] Ekip bu kuralı kabul ediyor mu? Kabulse TO-BE'deki açık soru kapatılsın. Sahip: —
 
-### 4. Geçmiş alarmları vaka verisine ekle (Tasarım §15 Alert, Previous cases)
-Tasarım, analistin aynı müşterinin önceki alarmlarını ve nasıl sonuçlandığını görmesini istiyor (MVP madde 7). Case modelinde şu an böyle bir alan yok.
-- [ ] Case modeline önceki alarmlar alanı (alarm kimliği, tarih, sonuç, kısa not); şemaları yeniden üret. Sahip: —
-- [ ] Kontrollü vakalara örnek geçmiş alarmlar ekle; AMLSim adaptöründe yoksa açıkça "bilinmiyor" kalsın. Sahip: —
-- [ ] Geçmiş alarmlar Investigator'ın kanıtlarına ve arayüzdeki vaka özetine girsin. Sahip: —
-
-### 5. MONITOR için kontrollü test vakaları
-Kilitli deney kümesinde MONITOR referanslı hiç vaka yok; bu sınıfın başarısı ölçülemiyor.
-- [ ] Bağlamı tam ama tek açıklanmamış göstergesi olan yeni kontrollü vakalar yaz (dev ve test için ayrı ayrı). Sahip: —
-- [ ] Referans kararlarını model çıktısı görmeden belirle; manifesti yeni sürümle kilitle (eski kilidi silmeden, tarih ve gerekçe yazarak). Sahip: —
-- [ ] Demo deneyini yeniden üret, MONITOR satırının dolduğunu kontrol et. Sahip: —
-
-### 6. Üretilen dosyaları git'ten çıkar
-Şu an derleme ve deney çıktıları git'te tutuluyor; her çalıştırmada değişip çakışma yaratıyorlar.
-- [ ] `artifacts/experiments-demo.json`, `artifacts/*.jpg`, `artifacts/screenshots/`, `output/pdf/` git'ten çıkarılsın ve `.gitignore`'a eklensin; nasıl yeniden üretileceği README'de yazsın. Sahip: —
-- [ ] Use case PDF'i (`scripts/build_use_cases.py`) dört etiketle yeniden üretilsin ya da kaldırılsın (süreç modelleri `docs/process/` altında). Sahip: —
+### 4. Değerlendirme kümesini büyüt
+Kilitli kümede her sınıftan çok az vaka var (MONITOR için dev ve testte birer tane); sınıf bazlı ölçümler bu hâliyle anlamlı değil.
+- [ ] Her sınıf için dev ve testte birden fazla kontrollü vaka yaz; referansları model çıktısı görmeden belirle; manifesti yeni sürümle kilitle (eski kilidi silmeden, tarih ve gerekçe yazarak). Sahip: —
 
 ## Sonraki aşama
 
-Yukarıdakiler bitince sırayla ele alınacak. Tasarımın MVP listesinde "ikinci aşama" olarak geçenler de burada.
-
-- [ ] İzleme kuyruğu: MONITOR'a alınan vakalar, yeniden değerlendirme tarihi, süresi gelenler (Tasarım §11)
-- [ ] Vakayı yeniden açma (`CASE_REOPENED`)
-- [ ] Monitor ile Further review arasındaki sınırı ekipçe netleştir ve rubriğe yaz (TO-BE açık sorusu)
 - [ ] Canlı LLM ile (demo değil) tam deney: B0–B3 ve ablation'lar, tekrar tutarlılığı, maliyet ve süre tablosu
 - [ ] İnsan değerlendirmesi: desteksiz iddia ve kaynak doğruluğu için örneklem üzerinde rubrikle puanlama (ekip, mümkünse danışman)
-- [ ] Araştırma / değerlendirme ekranı (Tasarım §14)
+- [ ] Analist–AI metrikleri için gerçek kullanım: birkaç vakayı ekip analist ve onaylayıcı rolünde baştan sona geçirsin, override ve geri gönderme sayıları kayda girsin
+- [ ] PostgreSQL ile çalıştırmayı doğrula (yerel doğrulamalar şu an SQLite üzerinde)
 - [ ] İkinci veri kaynağı: SynthAML veya AMLNet erişimi ve adaptörü (RQ5, genelleme)
-- [ ] Analist–AI metrikleri: override sayısı ve nedenleri, ikinci incelemede değişen karar sayısı (Tasarım §20)
 
 ## Final
 
