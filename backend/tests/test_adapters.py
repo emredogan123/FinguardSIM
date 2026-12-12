@@ -32,8 +32,8 @@ def test_pinned_original_sample_has_two_alerts_and_valid_case_counts(manifest, n
     assert {c.case_id: len(c.transactions) for c in native_cases} == {"AMLSIM-0": 45, "AMLSIM-1": 26}
     assert {c.case_id: c.subject_account_id for c in native_cases} == {"AMLSIM-0": "25", "AMLSIM-1": "24"}
     all_cases = [Case.model_validate(item) for item in load_cases(DATA_DIR)]
-    assert len(all_cases) == 8
-    assert len({c.case_id for c in all_cases}) == 8
+    assert len(all_cases) == 10
+    assert len({c.case_id for c in all_cases}) == 10
 
 
 def test_every_original_amount_edge_and_source_type_is_preserved(native_cases):
@@ -99,7 +99,7 @@ def test_unknown_currency_profile_and_external_coverage_remain_explicit(native_c
         assert kyc.status == "MISSING"
         decision = rule_decision(case, [analyze_transactions(case), kyc, analyze_graph(case)], [])
         assert required_missing <= set(decision.missing_information)
-        assert decision.recommendation == "REVIEW"
+        assert decision.recommendation == "FURTHER_REVIEW"
 
 
 def test_original_source_checksum_corruption_is_rejected(tmp_path, manifest):

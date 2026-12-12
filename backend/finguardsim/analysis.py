@@ -6,6 +6,7 @@ Amounts remain Decimal until rendered as strings. No currency conversion occurs.
 from __future__ import annotations
 
 from collections import defaultdict
+from bisect import bisect_right
 from decimal import Decimal
 from typing import Any
 
@@ -13,8 +14,8 @@ import networkx as nx
 
 from .models import Case, Claim, DecisionProposal, Evidence, Finding, Policy
 
-TOOL_VERSION = "deterministic-1.0"
-RULE_VERSION = "local-rubric-1.0"
+TOOL_VERSION = "deterministic-2.0"
+RULE_VERSION = "local-rubric-2.0"
 ZERO = Decimal("0")
 
 
@@ -66,6 +67,23 @@ def analyze_transactions(case: Case) -> Evidence:
         }
     source_refs = sorted(t.transaction_id for t in case.transactions
                          if case.subject_account_id in (t.from_account, t.to_account))
+    repeat_groups=defaultdict(list)
+    daily=defaultdict(int)
+    incoming_times=defaultdict(list)
+    for tx in case.transactions:
+        if case.subject_account_id not in (tx.from_account,tx.to_account):continue
+        repeat_groups[(tx.currency,tx.amount)].append(tx.transaction_id)
+        daily[tx.timestamp.date().isoformat()]+=1
+        if tx.to_account==case.subject_account_id and tx.from_account!=tx.to_account:
+            incoming_times[tx.currency].append(tx.timestamp.timestamp())
+    for times in incoming_times.values():times.sort()
+    rapid=[]
+    for tx in case.transactions:
+        if tx.from_account!=case.subject_account_id or tx.to_account==tx.from_account:continue
+        times=incoming_times[tx.currency]
+        pos=bisect_right(times,tx.timestamp.timestamp())-1
+        if pos>=0 and tx.timestamp.timestamp()-times[pos]<=86400:
+            rapid.append(tx.transaction_id)
     return Evidence(
         evidence_id=f"{case.case_id}:transactions", case_id=case.case_id,
         kind="transaction", producer=f"transaction-tool/{TOOL_VERSION}",
@@ -78,7 +96,11 @@ def analyze_transactions(case: Case) -> Evidence:
         finding={"per_currency": result,
                  "observed_days": str(_period_days(case)),
                  "total_transaction_count": len(case.transactions),
-                 "subject_transaction_count": len(source_refs)},
+                 "subject_transaction_count": len(source_refs),
+                 "daily_subject_transaction_counts":dict(sorted(daily.items())),
+                 "repeated_amount_groups":[{"currency":c,"amount":str(a),"transaction_ids":ids} for (c,a),ids in sorted(repeat_groups.items()) if len(ids)>1],
+                 "outgoing_with_prior_same_currency_inflow_24h":rapid,
+                 "temporal_limitation":"Temporal co-occurrence, not attribution or tracing of the same funds."},
     )
 
 
@@ -228,11 +250,14 @@ def rule_decision(case: Case, evidence: list[Evidence], policies: list[Policy]) 
     missing = sorted(set(missing))
     strong = throughput and graph_signal and (compound or mismatch)
     if strong:
-        recommendation = "ESCALATE"
+        recommendation = "SEND_TO_COMPLIANCE"
         rationale = "Yerel araştırma ölçütüne göre yüksek giriş-çıkış oranı ve birden fazla yapısal/profil göstergesi birlikte ileri insan incelemesini destekliyor. Bu bulgular suçluluk veya fon kaynağı tespiti değildir."
-    elif missing or graph_signal or mismatch:
-        recommendation = "REVIEW"
+    elif missing:
+        recommendation = "FURTHER_REVIEW"
         rationale = "Eksik bağlam veya açıklanması gereken göstergeler nedeniyle ek bilgi gereklidir. Mevcut kanıt kapatma veya güçlü bir ileri inceleme önerisi için yeterli değildir."
+    elif graph_signal or mismatch:
+        recommendation = "MONITOR"
+        rationale = "Tamamlanmış mevcut bağlamda açıklanması gereken tekil göstergeler var; birleşik uyum incelemesi koşulları oluşmadı. Sinyallerin tekrarı için izleme önerilir."
     else:
         recommendation = "CLOSE"
         rationale = "Sağlanan pencere ve profil kapsamında yerel araştırma ölçütlerinin ileri inceleme göstergeleri birlikte oluşmadı; mevcut alarmın kapatılması destekleniyor. Bu öneri kişinin kesin biçimde aklanması anlamına gelmez."
@@ -250,6 +275,8 @@ def rule_decision(case: Case, evidence: list[Evidence], policies: list[Policy]) 
             if graph_signal or mismatch or throughput else []
         ),
         policy_refs=[p.policy_id for p in policies],
+        monitoring_signals=(["Ağ örüntüsünün veya profil uyumsuzluğunun tekrarı"] if recommendation == "MONITOR" else []),
+        reassessment_condition=("Yeni benzer alarm veya gözlenen akışta değişim" if recommendation == "MONITOR" else None),
     )
 
 
@@ -269,6 +296,9 @@ def rule_findings(case: Case, evidence: list[Evidence]) -> list[Finding]:
             summary = (f"{item.finding['fan_in']} farklı gönderici, {item.finding['fan_out']} farklı alıcı; "
                        f"özneyi içeren döngü: {item.finding['subject_in_cycle']}. İlişki ortak mülkiyet kanıtı değildir.")
             role = "Network / Graph Analysis"
+        elif item.kind == "history":
+            summary = "İnceleme anından önce onaylanmış, aynı açık müşteri kimliğine ait vaka kayıtları getirildi."
+            role = "Previous Case Retrieval"
         else:
             summary = "Kontrollü koleksiyondan kaynak bölümü getirildi; kaynak türü ve yargı alanı korunur."
             role = "Regulation / Policy"

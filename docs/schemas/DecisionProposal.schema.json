@@ -4,11 +4,24 @@
     "recommendation": {
       "enum": [
         "CLOSE",
-        "REVIEW",
-        "ESCALATE"
+        "MONITOR",
+        "FURTHER_REVIEW",
+        "SEND_TO_COMPLIANCE"
       ],
       "title": "Recommendation",
       "type": "string"
+    },
+    "legacy_recommendation": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Legacy Recommendation"
     },
     "rationale": {
       "minLength": 1,
@@ -49,6 +62,25 @@
       },
       "title": "Policy Refs",
       "type": "array"
+    },
+    "monitoring_signals": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Monitoring Signals",
+      "type": "array"
+    },
+    "reassessment_condition": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reassessment Condition"
     }
   },
   "required": [

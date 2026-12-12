@@ -3,16 +3,18 @@
     "dev": [
       "FGS-001",
       "FGS-002",
-      "FGS-003"
+      "FGS-003",
+      "FGS-007"
     ],
     "test": [
       "FGS-004",
       "FGS-005",
-      "FGS-006"
+      "FGS-006",
+      "FGS-008"
     ]
   },
-  "rubric_version": "local-rubric-1.0",
-  "rubric": "Referanslar model çalıştırılmadan 2026-11-03 tarihinde sabitlenmiştir. CLOSE: yeterli profil ve birleşik gösterge yok. REVIEW: önemli profil bilinmiyor veya tekil açıklanmamış gösterge. ESCALATE: yüksek giriş-çıkış oranı ve graph göstergesi ile birleşik toplama/dağıtma veya normalize profil uyumsuzluğu. Bunlar hukuk veya gerçek suç etiketleri değildir.",
+  "rubric_version": "local-rubric-2.0",
+  "rubric": "Four-outcome local rubric: compound signals -> SEND_TO_COMPLIANCE; material missing context -> FURTHER_REVIEW; isolated unexplained graph/profile signal with complete context -> MONITOR; otherwise CLOSE. Not a legal threshold.",
   "limitations": [
     "Altı elle yazılmış vaka; geliştirme ve test yapıları benzerdir. Test ayrımı mekanik protokol doğrulamasıdır, genelleme kanıtı değildir.",
     "Kontrollü fixture sonuçları AMLSim veya gerçek model başarısı olarak sunulamaz."
@@ -24,25 +26,34 @@
     },
     "FGS-005": {
       "rationale": "Meslek ve gelir bilinmiyor; ek bağlam gereklidir.",
-      "recommendation": "REVIEW"
+      "recommendation": "FURTHER_REVIEW"
     },
     "FGS-002": {
       "rationale": "Meslek ve gelir bilinmiyor; ek bağlam gereklidir.",
-      "recommendation": "REVIEW"
+      "recommendation": "FURTHER_REVIEW"
     },
     "FGS-006": {
       "rationale": "Birden çok gönderici ve alıcı ile yüksek giriş-çıkış oranı ve normalize profil uyumsuzluğu birlikte mevcut.",
-      "recommendation": "ESCALATE"
+      "recommendation": "SEND_TO_COMPLIANCE"
     },
     "FGS-003": {
       "rationale": "Birden çok gönderici ve alıcı ile yüksek giriş-çıkış oranı ve normalize profil uyumsuzluğu birlikte mevcut.",
-      "recommendation": "ESCALATE"
+      "recommendation": "SEND_TO_COMPLIANCE"
     },
     "FGS-004": {
       "rationale": "Önceden tanımlanmış profil ve pencere kapsamında birleşik gösterge yok.",
       "recommendation": "CLOSE"
+    },
+    "FGS-007": {
+      "recommendation": "MONITOR",
+      "rationale": "Complete profile; isolated fan-in pattern without compound escalation indicators. Controlled fixture, not a bank label."
+    },
+    "FGS-008": {
+      "recommendation": "MONITOR",
+      "rationale": "Complete profile; isolated fan-in pattern without compound escalation indicators. Controlled fixture, not a bank label."
     }
   },
-  "protocol_version": "1.0",
-  "frozen_on": "2026-11-03"
+  "protocol_version": "2.0",
+  "frozen_on": "2026-12-12",
+  "supersedes": "local-rubric-1.0 (three outcomes; preserved in historical experiment artifact)"
 }

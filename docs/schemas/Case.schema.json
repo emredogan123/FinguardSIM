@@ -29,6 +29,28 @@
             }
           ],
           "default": null
+        },
+        "visibility": {
+          "default": "unknown",
+          "enum": [
+            "internal",
+            "external",
+            "unknown"
+          ],
+          "title": "Visibility",
+          "type": "string"
+        },
+        "bank": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bank"
         }
       },
       "required": [
@@ -245,6 +267,86 @@
         }
       ],
       "title": "Source"
+    },
+    "customer_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Customer Id"
+    },
+    "customer_segment": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Customer Segment"
+    },
+    "rule_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Rule Id"
+    },
+    "rule_name": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Rule Name"
+    },
+    "trigger_description": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Trigger Description"
+    },
+    "trigger_transactions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Trigger Transactions",
+      "type": "array"
+    },
+    "alert_created_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Alert Created At"
     }
   },
   "required": [

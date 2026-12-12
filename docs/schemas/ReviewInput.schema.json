@@ -1,0 +1,36 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "expected_revision": {
+      "minimum": 0,
+      "title": "Expected Revision",
+      "type": "integer"
+    },
+    "decision_id": {
+      "title": "Decision Id",
+      "type": "string"
+    },
+    "result": {
+      "enum": [
+        "APPROVE",
+        "RETURN"
+      ],
+      "title": "Result",
+      "type": "string"
+    },
+    "review_note": {
+      "maxLength": 4000,
+      "minLength": 3,
+      "title": "Review Note",
+      "type": "string"
+    }
+  },
+  "required": [
+    "expected_revision",
+    "decision_id",
+    "result",
+    "review_note"
+  ],
+  "title": "ReviewInput",
+  "type": "object"
+}

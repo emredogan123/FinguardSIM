@@ -8,7 +8,15 @@
     "kind": "international_guidance_paraphrase",
     "source_url": "https://www.fatf-gafi.org/content/dam/fatf-gafi/guidance/Risk-Based-Approach-Banking-Sector.pdf.coredownload.pdf",
     "text": "Türkçe özet: Müşteri tanıma süreci, müşterinin faaliyetini ve bankacılık hizmeti ihtiyacını anlamaya yardımcı olur. Toplanan bilgiler risk profili ve izleme yaklaşımını şekillendirir. Profil eksikliği meşru faaliyet veya suçluluk kanıtı değildir.",
-    "keywords": ["profile", "income", "missing", "unknown", "incomplete", "transaction", "review"],
+    "keywords": [
+      "profile",
+      "income",
+      "missing",
+      "unknown",
+      "incomplete",
+      "transaction",
+      "review"
+    ],
     "available_at": "2014-10-31T23:59:59Z"
   },
   {
@@ -20,19 +28,39 @@
     "kind": "international_guidance_paraphrase",
     "source_url": "https://www.fatf-gafi.org/content/dam/fatf-gafi/guidance/Risk-Based-Approach-Banking-Sector.pdf.coredownload.pdf",
     "text": "Türkçe özet: Sürekli izleme, işlemlerin bankanın müşteri ve iş ilişkisi hakkındaki bilgileriyle uyumunu değerlendirmeyi içerir. İnceleme düzeyi risk ve mevcut bilgi bağlamında belirlenir; tek başına bir işlem örüntüsü suçluluk kararı değildir.",
-    "keywords": ["transaction", "transfer", "profile", "network", "fan_in", "fan_out", "cycle", "review"],
+    "keywords": [
+      "transaction",
+      "transfer",
+      "profile",
+      "network",
+      "fan_in",
+      "fan_out",
+      "cycle",
+      "review"
+    ],
     "available_at": "2014-10-31T23:59:59Z"
   },
   {
-    "policy_id": "FGS-RUBRIC-1",
+    "policy_id": "FGS-RUBRIC-2",
     "title": "FinGuardSim önceden tanımlanmış araştırma inceleme ölçütü",
     "section": "Yerel rubrik 1: üç inceleme önerisi",
     "jurisdiction": "Local research protocol; no legal force",
-    "version": "local-rubric-1.0 / frozen 2026-11-03",
+    "version": "local-rubric-2.0 / frozen 2026-12-12",
     "kind": "local_research_rubric",
     "source_url": "/api/research-rubric",
-    "text": "Bu yerel rubrik FATF veya ulusal mevzuat hükmü değildir. CLOSE: mevcut bağlam yeterliyse ve birleşik ileri inceleme göstergesi oluşmamışsa alarmı kapatma önerisi. REVIEW: karar açısından önemli eksik bilgi veya tekil açıklanmamış gösterge varsa ek bilgi önerisi. ESCALATE: yüksek giriş-çıkış oranı (en az 0.8) ile graph göstergesi ve birleşik toplama/dağıtma ya da normalize profil uyumsuzluğu birlikte varsa insan uzmana ileri inceleme önerisi. Eşikler araştırma tercihidir. Gelir oranı için aylık gelir gözlem gününe göre normalize edilir; 3 üzeri uyumsuzluk göstergesidir. Alternatif meşru açıklamalar hipotezdir. Hiçbir sonuç suçluluk, resmî bildirim veya hesap aksiyonu değildir.",
-    "keywords": ["transaction", "transfer", "evidence", "review", "alternative", "missing", "network", "cycle", "fan_in", "fan_out"],
-    "available_at": "2026-11-03T00:00:00Z"
+    "text": "Yerel araştırma ölçütü; hukuki yükümlülük değildir. CLOSE: önemli bağlam mevcut ve açıklanmamış gösterge yok. MONITOR: önemli bağlam mevcut, tekil ağ/profil göstergesi var ama birleşik uyum incelemesi koşulu yok; izlenecek sinyal ve yeniden değerlendirme koşulu belirtilir. FURTHER_REVIEW: karar açısından önemli bilgi eksik. SEND_TO_COMPLIANCE: yüksek giriş-çıkış oranı (en az 0.8), ağ göstergesi ve birleşik toplama/dağıtma veya normalize profil uyumsuzluğu birlikte mevcut. Tüm öneriler insan kararını destekler; resmî bildirim değildir.",
+    "keywords": [
+      "transaction",
+      "transfer",
+      "evidence",
+      "review",
+      "alternative",
+      "missing",
+      "network",
+      "cycle",
+      "fan_in",
+      "fan_out"
+    ],
+    "available_at": "2026-12-12T00:00:00Z"
   }
 ]

@@ -12,6 +12,7 @@ from .llm import PROMPT_VERSION, Provider
 from .models import (AuditEvent, Case, Claim, Critique, DecisionProposal, Finding,
                      Run, RunRequest, validate_references)
 from .retrieval import policy_evidence, retrieve
+from .aggregation import aggregate
 
 
 def now():
@@ -38,6 +39,10 @@ def mechanical_critique(case: Case, evidence, investigator: Finding) -> Critique
         "Meşru faaliyet / hesaplar arası aktarım olasılığı doğrulanacak bir hipotez olarak değerlendirilmelidir."]
     return Critique(issues=issues, unsupported_claims=unsupported,
                     overlooked_alternatives=alternatives,
+                    supported_claims=[c.text for c in investigator.claims if c.evidence_ids and set(c.evidence_ids)<=ids],
+                    counter_evidence_ids=investigator.opposing_evidence_ids,
+                    missing_information=sorted(required_missing),
+                    required_reanalysis=issues + unsupported,
                     requires_revision=bool(issues or unsupported or alternatives))
 
 
@@ -60,6 +65,7 @@ class Orchestrator:
                             "case_sha256": digest(case.model_dump(mode="json")),
                             "policies_sha256": digest([p.model_dump(mode="json") for p in self.policies]),
                             "mode": "rules" if request.variant == "B0" else request.provider,
+                            "architecture": "human-in-the-loop-2.0", "network_view": request.network_view,
                             "budget": {"max_calls": self.settings.max_calls,
                                        "max_output_tokens_per_call": self.settings.max_output_tokens,
                                        "max_input_chars_per_call": self.settings.max_input_chars},
@@ -80,6 +86,10 @@ class Orchestrator:
             case = self.store.case(run.case_id)
             if case is None:
                 raise ValueError("Case no longer exists")
+            case, context, history_evidence = aggregate(case, self.store, run.versions.get("network_view", "provided"))
+            run.case_snapshot = case.model_dump(mode="json")
+            run.context_snapshot = context
+            audit("CASE_DATA_COLLECTED", {"context":context,"snapshot_sha256":digest(run.case_snapshot)})
             audit("case_validated", {"case_id": case.case_id, "missing_fields": case.missing_fields,
                                      "case_sha256": digest(case.model_dump(mode="json"))})
             tools = [analyze_transactions, analyze_kyc]
@@ -90,7 +100,7 @@ class Orchestrator:
             for item in run.evidence:
                 audit("tool_result", item.model_dump(mode="json"))
             policies = [] if run.ablation == "no_rag" else retrieve(case, run.evidence, self.policies)
-            run.evidence += policy_evidence(case, policies)
+            run.evidence += policy_evidence(case, policies) + history_evidence
             audit("retrieval", {"algorithm": "controlled-keyword-1.0", "sources": [p.model_dump(mode="json") for p in policies],
                                 "no_supporting_source": not bool(policies),
                                 "ablation_changes_information": run.ablation in ("no_graph", "no_rag")})
@@ -99,6 +109,7 @@ class Orchestrator:
             bundle = {"case": case.model_dump(mode="json"),
                       "evidence": [e.model_dump(mode="json") for e in run.evidence],
                       "policies": [p.model_dump(mode="json") for p in policies],
+                      "context": context,
                       "required_missing_information": sorted(set(case.missing_fields) | {
                           field for e in run.evidence for field in e.finding.get("missing_information", [])})}
             provider = self.provider_class(self.settings, run, audit)
@@ -110,9 +121,9 @@ class Orchestrator:
                 run.decision = provider.complete("single_agent", "Assess the complete evidence bundle and produce the final proposal.",
                     DecisionProposal, bundle, lambda: expected.model_dump())
             else:
-                roles = [("transaction", "Analyse transaction observations"), ("kyc", "Compare observed behaviour to known customer profile")]
-                if run.ablation != "no_graph":
-                    roles.append(("graph", "Assess deterministic graph observations only"))
+                # Transaction/network are deterministic tools, not extra LLM agents.
+                run.findings.extend(f for f in demo_specialists if f.role in ("Transaction Analysis", "Network / Graph Analysis"))
+                roles = [("kyc", "Compare observed behaviour to known customer profile")]
                 if run.ablation != "no_rag":
                     roles.append(("policy", "Assess applicability and limits of retrieved policy excerpts"))
                 for role, instruction in roles:
@@ -152,6 +163,8 @@ class Orchestrator:
                     critique.unsupported_claims = list(dict.fromkeys(critique.unsupported_claims + mechanical.unsupported_claims))
                     critique.overlooked_alternatives = list(dict.fromkeys(critique.overlooked_alternatives + mechanical.overlooked_alternatives))
                     critique.requires_revision = critique.requires_revision or mechanical.requires_revision
+                    if not set(critique.counter_evidence_ids) <= {e.evidence_id for e in run.evidence}:
+                        raise ValueError("Unknown critic evidence reference")
                     run.critique = critique
                     audit("critic", critique.model_dump(mode="json"))
                     bundle["critique"] = critique.model_dump(mode="json")
@@ -163,9 +176,9 @@ class Orchestrator:
                         run.findings.append(investigator)
                         audit("revision", investigator.model_dump(mode="json"))
                         bundle["revised_investigator"] = investigator.model_dump(mode="json")
-                run.decision = provider.complete("compliance_decision", "Produce CLOSE / REVIEW / ESCALATE proposal from evidence and critique. Explicitly preserve uncertainty and source limits.",
+                run.decision = provider.complete("recommendation", "Produce CLOSE / MONITOR / FURTHER_REVIEW / SEND_TO_COMPLIANCE proposal from evidence and critique. MONITOR requires explicit signals and reassessment condition. Never decide legal reporting. Preserve uncertainty and source limits.",
                                                  DecisionProposal, bundle, lambda: expected.model_dump())
-            validate_references(case, run.evidence, run.findings, run.decision, policies)
+            validate_references(case, run.evidence, run.findings, run.decision, policies, {h['case_id'] for h in context['history']})
             audit("proposal_validated", {"decision": run.decision.model_dump(mode="json"),
                                          "revision_count": run.revision_count,
                                          "semantic_support": "not established by reference existence; evaluate separately"})
