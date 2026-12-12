@@ -14,7 +14,8 @@
         "transaction",
         "kyc",
         "graph",
-        "policy"
+        "policy",
+        "history"
       ],
       "title": "Kind",
       "type": "string"

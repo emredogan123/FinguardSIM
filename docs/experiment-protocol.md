@@ -1,10 +1,14 @@
+# Güncel protokol v2
+
+Dört sınıf: CLOSE, MONITOR, FURTHER_REVIEW, SEND_TO_COMPLIANCE. Ayrık dev/test kümelerine birer MONITOR fixture eklenmiştir. Kilitli testte 4 vaka x 7 koşul x 2 tekrar = 56 run. V1 raporu tarihsel `artifacts/experiments-demo.json` içinde korunur; yeni rapor `artifacts/experiments-v2-demo.json` olur. Transaction/Network deterministik araçtır; bu roller için LLM çağrısı eklenmez. Tüm koşullar aynı aggregator paketiyle başlar.
+
 # FinGuardSim deney protokolü
 
-`python -m finguardsim.experiments --provider demo --split test --repeats 2 --output artifacts/experiments-demo.json` kilitli test listesi üzerinde B0, B1, B2, B3 ve B3/no_critic, B3/no_graph, B3/no_rag koşullarını çalıştırır. Komutun `finguardsim` paketini bulabilmesi için kurulum belgesindeki backend ortamını kullanın. `--provider openai` canlı koşudur; backend API anahtarı ve model adı yoksa başlamaz. Model sürümünü sabit bir model kimliğiyle yapılandırın. Tüm LLM koşulları aynı ayarı kullanır; dönen model kimlikleri değişirse karşılaştırma bütünlüğü geçmez.
+`python -m finguardsim.experiments --provider demo --split test --repeats 2 --output artifacts/experiments-v2-demo.json` kilitli test listesi üzerinde B0, B1, B2, B3 ve B3/no_critic, B3/no_graph, B3/no_rag koşullarını çalıştırır. Komutun `finguardsim` paketini bulabilmesi için kurulum belgesindeki backend ortamını kullanın. `--provider openai` canlı koşudur; backend API anahtarı ve model adı yoksa başlamaz. Model sürümünü sabit bir model kimliğiyle yapılandırın. Tüm LLM koşulları aynı ayarı kullanır; dönen model kimlikleri değişirse karşılaştırma bütünlüğü geçmez.
 
 CLI, dashboardun `DATABASE_URL` ayarından ayrı olarak varsayılan `artifacts/experiments.db` veritabanını kullanır. `--database-url` veya `EXPERIMENT_DATABASE_URL` ile deney deposu değiştirilebilir; PostgreSQL için ayrı bir deney veritabanı verilebilir. Yerel API tek worker ile çalıştırılmalıdır. API başlangıç kurtarması kendi deposundaki yarım kalan RUNNING kayıtlarını FAILED yapar; bu nedenle deney ve API süreçlerine aynı veritabanını verip biri çalışırken diğerini başlatmayın. Mevcut raporun `--evaluate-report` ile anotasyon değerlendirmesi hiçbir veritabanını veya modeli çağırmaz.
 
-Deney, `data/evaluation_manifest.json` içindeki dev/test ayrımını ve referans önerileri okur. İki bölümün kesişimi reddedilir. Referans dosyası Case, retrieval, Orchestrator ve sağlayıcıya verilmez. Referanslar karar kalitesi değerlendirmesi içindir; AML detection etiketleri otomatik olarak CLOSE/REVIEW/ESCALATE etiketine dönüştürülmez. Referansların belirlenme yöntemi ve sınırlamaları veri kaynakları belgesinde tutulur. Kontrollü vaka sonuçları benchmarkın özgün verileriyle elde edilmiş başarı olarak yorumlanamaz.
+Deney, `data/evaluation_manifest.json` içindeki dev/test ayrımını ve referans önerileri okur. İki bölümün kesişimi reddedilir. Referans dosyası Case, retrieval, Orchestrator ve sağlayıcıya verilmez. Referanslar karar kalitesi değerlendirmesi içindir; AML detection etiketleri otomatik olarak CLOSE/MONITOR/FURTHER_REVIEW/SEND_TO_COMPLIANCE etiketine dönüştürülmez. Referansların belirlenme yöntemi ve sınırlamaları veri kaynakları belgesinde tutulur. Kontrollü vaka sonuçları benchmarkın özgün verileriyle elde edilmiş başarı olarak yorumlanamaz.
 
 Başlangıçta vaka listesi, vakaların içerikleri, politika koleksiyonu ve referans dosyası hashlenir. Referans dosyasının çalışma sırasında değişmesi reddedilir. Her koşul aynı kilitli vaka listesine ve tekrar sayısına sahiptir. Sıra, vaka ve tekrar indeksine göre sabit biçimde döndürülür. Normal B0–B3 koşullarının fiilen ürettiği kanıt paketleri hash ile karşılaştırılır. Etiketler bu paketlere eklenmez. Graph ve RAG çıkarılması bilgi erişimini de değiştirir; bu fark yalnız ajan mimarisinin etkisi olarak yorumlanamaz. no_critic koşulu, B2 ile aynı sorumlulukları taşır ve açık ablation kontrolü olarak ayrıca kaydedilir.
 
@@ -16,9 +20,9 @@ Her çalışma ayrı run olarak veritabanına yazılır. JSON teslimi çalışt�
 
 - Confusion matrix: satır referans, sütun önerilen karar; yalnız başarılı koşular.
 - Sınıf precision: doğru sınıf önerisi / o sınıfın tüm önerileri. Recall: doğru sınıf önerisi / o sınıfın tüm referansları. Payda sıfırsa değer null olur. F1 aynı sayımlardan hesaplanır.
-- Yanlış kapatma: referansı REVIEW veya ESCALATE iken CLOSE verilen başarılı koşu / referansı REVIEW veya ESCALATE olan başarılı koşu.
-- Gereksiz escalation: referansı CLOSE iken ESCALATE verilen başarılı koşu / referansı CLOSE olan başarılı koşu.
-- REVIEW oranı: REVIEW önerilen başarılı koşu / tüm başarılı koşular.
+- Yanlış kapatma: referansı MONITOR, FURTHER_REVIEW veya SEND_TO_COMPLIANCE iken CLOSE verilen başarılı koşu / referansı MONITOR, FURTHER_REVIEW veya SEND_TO_COMPLIANCE olan başarılı koşu.
+- Gereksiz uyum yönlendirmesi: referansı CLOSE iken SEND_TO_COMPLIANCE verilen başarılı koşu / referansı CLOSE olan başarılı koşu.
+- Ek inceleme oranı: FURTHER_REVIEW önerilen başarılı koşu / tüm başarılı koşular.
 - Tekrar tutarlılığı: tüm tekrarları başarıyla tamamlanmış ve her tekrarında aynı kararı üretmiş vaka / tüm kilitli vakalar. Eksik veya başarısız tekrar tutarlı sayılmaz. Tek tekrar varsa tutarlılık ölçülmemiştir.
 - Maliyet: yapılandırılan giriş/çıkış token fiyatlarıyla tahmin edilir. Fiyat veya yanıt kullanım kaydı yoksa toplam tahmin null kalır; gözlenen tokenlar ve bilinen maliyet alt toplamı ayrıca gösterilir. Böylece eksik kullanım sıfır maliyet sayılmaz.
 
@@ -27,7 +31,7 @@ Kanıt/kaynak kimliğinin varlığı mekanik bir kontroldür. Gerçek iddia dest
 İnsan değerlendirmesi için mevcut rapordaki run kimliklerine göre aşağıdaki biçimde bir JSON listesi hazırlayın. Her `claims` elemanı değerlendirilen bir iddiayı temsil eder; metin/kimlik gibi ek açıklamalar eklenebilir. Bilinmeyen alanı atlayın veya null kullanın. Sonra mevcut raporu yeniden puanlayın; yeni model çağrısı yapılmaz:
 
 ```powershell
-python -m finguardsim.experiments --evaluate-report artifacts/experiments-demo.json --annotations artifacts/manual-annotations.json --output artifacts/experiments-annotated.json
+python -m finguardsim.experiments --evaluate-report artifacts/experiments-v2-demo.json --annotations artifacts/manual-annotations.json --output artifacts/experiments-annotated.json
 ```
 
 ```json

@@ -24,6 +24,8 @@ class Account(StrictModel):
     account_id: str
     label: str | None = None
     profile: Profile | None = None
+    visibility: Literal["internal", "external", "unknown"] = "unknown"
+    bank: str | None = None
 
 
 class Transaction(StrictModel):
@@ -57,6 +59,13 @@ class Case(StrictModel):
     missing_fields: list[str] = Field(default_factory=list)
     simulated_context: list[str] = Field(default_factory=list)
     source: dict[str, Any] | str
+    customer_id: str | None = None
+    customer_segment: str | None = None
+    rule_id: str | None = None
+    rule_name: str | None = None
+    trigger_description: str | None = None
+    trigger_transactions: list[str] = Field(default_factory=list)
+    alert_created_at: datetime | None = None
 
     @model_validator(mode="after")
     def validate_case(self) -> Case:
@@ -64,6 +73,8 @@ class Case(StrictModel):
         txids = [t.transaction_id for t in self.transactions]
         if len(set(ids)) != len(ids) or len(set(txids)) != len(txids):
             raise ValueError("Duplicate account or transaction reference")
+        if not set(self.trigger_transactions) <= set(txids):
+            raise ValueError("Unknown trigger transaction")
         if self.subject_account_id not in ids:
             raise ValueError("Subject account is absent")
         for value in (self.reviewed_at, self.window_start, self.window_end):
@@ -92,7 +103,7 @@ class Case(StrictModel):
 class Evidence(StrictModel):
     evidence_id: str
     case_id: str
-    kind: Literal["transaction", "kyc", "graph", "policy"]
+    kind: Literal["transaction", "kyc", "graph", "policy", "history"]
     producer: str
     source_refs: list[str]
     parameters: dict[str, Any] = Field(default_factory=dict)
@@ -119,13 +130,25 @@ class Finding(StrictModel):
 
 
 class DecisionProposal(StrictModel):
-    recommendation: Literal["CLOSE", "REVIEW", "ESCALATE"]
+    recommendation: Literal["CLOSE", "MONITOR", "FURTHER_REVIEW", "SEND_TO_COMPLIANCE"]
+    legacy_recommendation: str | None = None
     rationale: str = Field(min_length=1)
     supporting_evidence_ids: list[str]
     opposing_evidence_ids: list[str]
     missing_information: list[str]
     alternative_explanations: list[str]
     policy_refs: list[str]
+    monitoring_signals: list[str] = Field(default_factory=list)
+    reassessment_condition: str | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def migrate_legacy(cls, value):
+        if isinstance(value, dict) and value.get("recommendation") in ("REVIEW", "ESCALATE"):
+            value = dict(value)
+            value["legacy_recommendation"] = value["recommendation"]
+            value["recommendation"] = {"REVIEW": "FURTHER_REVIEW", "ESCALATE": "SEND_TO_COMPLIANCE"}[value["recommendation"]]
+        return value
 
 
 class Critique(StrictModel):
@@ -133,6 +156,10 @@ class Critique(StrictModel):
     unsupported_claims: list[str]
     overlooked_alternatives: list[str]
     requires_revision: bool
+    supported_claims: list[str] = Field(default_factory=list)
+    counter_evidence_ids: list[str] = Field(default_factory=list)
+    missing_information: list[str] = Field(default_factory=list)
+    required_reanalysis: list[str] = Field(default_factory=list)
 
 
 class Policy(StrictModel):
@@ -152,6 +179,7 @@ class RunRequest(StrictModel):
     variant: Literal["B0", "B1", "B2", "B3"] = "B3"
     provider: Literal["demo", "openai"] = "demo"
     ablation: Literal["no_critic", "no_graph", "no_rag"] | None = None
+    network_view: Literal["provided", "bank_visible"] = "provided"
 
 
 class Usage(StrictModel):
@@ -186,17 +214,19 @@ class Run(StrictModel):
     duration_ms: float | None = None
     versions: dict[str, Any] = Field(default_factory=dict)
     revision_count: int = 0
+    case_snapshot: dict[str, Any] = Field(default_factory=dict)
+    context_snapshot: dict[str, Any] = Field(default_factory=dict)
 
 
 def validate_references(case: Case, evidence: list[Evidence], findings: list[Finding],
-                        decision: DecisionProposal, policies: list[Policy]) -> None:
+                        decision: DecisionProposal, policies: list[Policy], previous_case_ids: set[str] | None = None) -> None:
     evidence_ids = {e.evidence_id for e in evidence}
     if len(evidence_ids) != len(evidence) or any(e.case_id != case.case_id for e in evidence):
         raise ValueError("Duplicate or cross-case evidence")
     source_ids = {t.transaction_id for t in case.transactions} | {a.account_id for a in case.accounts}
     policy_ids = {p.policy_id for p in policies}
     for e in evidence:
-        if not set(e.source_refs) <= source_ids | policy_ids:
+        if not set(e.source_refs) <= source_ids | policy_ids | (previous_case_ids or set()):
             raise ValueError("Unknown evidence source reference")
     for finding in findings:
         refs = finding.supporting_evidence_ids + finding.opposing_evidence_ids

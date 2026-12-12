@@ -1,10 +1,15 @@
 # FinGuardSim
 
-[Kullanım senaryoları (PDF)](output/pdf/FinGuardSim_Use_Cases.pdf) · [Arayüz düzenlemesi](docs/ui-redesign.md) · [Doğrulama durumu](docs/validation-report.md)
+Güncel sürüm: **mimari v2**. [Karar eşlemesi ve yerel kullanım](docs/architecture-v2.md). [Güncel tasarım belgesi](FinGuardSim_Guncellenmis_Sistem_ve_Dashboard_Tasarimi.md).
 
-![Dashboard](artifacts/dashboard-redesign.jpg)
+Vaka çalışma alanı, dört öneri, analist override, sabit karar snapshot’ı, ikinci inceleme, izleme ve yeniden açma akışları kalıcı kayıtlarla uygulanır. Sağ üstteki demo rolü seçimi üretim kimlik doğrulaması değildir.
 
-Sentetik bir AML alarmını; işlem, müşteri profili, hesap ağı ve kontrollü politika kanıtlarıyla inceleyen yerel araştırma prototipi. Öneriler `CLOSE`, `REVIEW` veya `ESCALATE`; teknik hatalar ayrı `FAILED` durumudur.
+
+[Tarihsel v1 kullanım senaryoları (PDF)](output/pdf/FinGuardSim_Use_Cases.pdf) · [Mimari ve arayüz v2](docs/architecture-v2.md) · [V2 doğrulama](docs/validation-v2.md)
+
+![Dashboard v2](artifacts/dashboard-v2.jpg)
+
+Sentetik bir AML alarmını; işlem, müşteri profili, hesap ağı ve kontrollü politika kanıtlarıyla inceleyen yerel araştırma prototipi. Öneriler `CLOSE`, `MONITOR`, `FURTHER_REVIEW` veya `SEND_TO_COMPLIANCE`; teknik hatalar ayrı `FAILED` durumudur.
 
 ## Yerel çalıştırma
 
@@ -46,7 +51,7 @@ Adaptör tek sağlayıcının Responses API'sini yapılandırılmış JSON çık
 - FastAPI + Pydantic: vaka/kanıt/run/karar sözleşmeleri ve arka plan çalıştırma.
 - Decimal + NetworkX: para birimi bazında sayısal ve graph hesapları.
 - Sabit yerel koleksiyon üzerinde kontrollü anahtar sözcük retrieval.
-- Sonlu akış: uzman roller → Investigator → Critic → en fazla bir düzeltme → Decision.
+- Sonlu akış: deterministik araçlar + KYC/Policy yorumları → Investigator → Critic → en fazla bir düzeltme → Recommendation → analist → ikinci inceleme.
 - SQLAlchemy: vaka, run, kanıt ve audit tabloları. Audit eklenir; geçmiş satırları yeniden yazılmaz.
 - React + TypeScript: vaka listesi ve ayrıntısı, kaynak bağlantıları ve audit.
 
@@ -70,7 +75,7 @@ Kaynaklar, lisanslar, alan eşlemeleri ve sınırlamalar [docs/sources.md](docs/
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
 $env:PYTHONPATH='backend'
-.\.venv\Scripts\python.exe -m finguardsim.experiments --provider demo --split test --repeats 2 --output artifacts/experiments-demo.json
+.\.venv\Scripts\python.exe -m finguardsim.experiments --provider demo --split test --repeats 2 --output artifacts/experiments-v2-demo.json
 ```
 
 Aynı komutta `--provider openai` canlı deney yapar. API anahtarı/model yoksa başlamadan hata verir. Kilitli test listesi tüm B0–B3 ve `no_critic`/`no_graph`/`no_rag` koşullarında aynıdır. Geliştirme ve test vakaları ayrıdır. Özel referans öneriler modele veya retrieval'a aktarılmaz. Graph/RAG çıkarımı bilgi erişimini de değiştirir; etkiler yalnız ajan mimarisine atfedilemez. Toplam token bütçesi varyantlar arasında eşitlenmemiştir; sınırlar ve tüketim açık kaydedilir.
@@ -84,3 +89,11 @@ Canlı model deneyleri, kör uzman referans kararları ve insan tarafından anla
 Sıradaki işler ve kimin ne yaptığı: [`docs/roadmap.md`](docs/roadmap.md).
 
 Backend komutunu bir terminalde çalıştırın. Başka terminalde `cd frontend; npm.cmd run dev` ile Vite arayüzü <http://127.0.0.1:5173> adresinde açılır; `/api` backend'e yönlendirilir. Python model değişikliğinden sonra `PYTHONPATH=backend` ile `scripts/export_schemas.py` sözleşmeleri yeniden üretir.
+
+## V2 veri ve yaşam döngüsü
+
+Dört öneri sözleşmesi ve insan karar şemaları `docs/schemas` altındadır. Eski REVIEW/ESCALATE runları okunabilir; eski rapor v1 olarak korunur. SQLAlchemy yeni workflow/karar/review/olay tablolarını mevcut verileri silmeden oluşturur. Bekleyen analizler süreç kesintisinde FAILED, vaka yeniden incelemeye uygun duruma alınır.
+
+Analist ve reviewer demo kişileri ayrıdır. Override gerekçesi, değerlendirme notu ve MONITOR planı veya ek bilgi listesi backend tarafından doğrulanır. Karar onaylanana kadar ilgili kuyrukta bekler. Kapatma, izleme ve uyum sevki insan onayından sonra uygulanır. İzleme tarihi/olayı kaydedilir; gerçek banka olay aboneliği ve otomatik zamanlayıcı yoktur.
+
+Deney v2: 4 test vakası x 7 koşul x 2 tekrar = 56 kontrollü demo run. Yeni MONITOR örnekleri mekanik test içindir. İnsan bilgi toplama/rapor yazma süresi ölçülmedi; gerçek LLM ve çalışan PostgreSQL doğrulaması bu yerel çalıştırmanın dışındadır.

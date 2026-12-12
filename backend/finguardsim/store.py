@@ -59,7 +59,7 @@ class Store:
         with Session(self.engine) as session, session.begin():
             existing = session.get(CaseRow, case.case_id)
             if existing:
-                if existing.data != data:
+                if Case.model_validate(existing.data).model_dump(mode="json") != data:
                     raise ValueError("Case ID already exists with different data; use a new version/ID")
                 return False
             session.add(CaseRow(case_id=case.case_id, data=data))

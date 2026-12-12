@@ -1,0 +1,76 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "expected_revision": {
+      "minimum": 0,
+      "title": "Expected Revision",
+      "type": "integer"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "decision": {
+      "enum": [
+        "CLOSE",
+        "MONITOR",
+        "FURTHER_REVIEW",
+        "SEND_TO_COMPLIANCE"
+      ],
+      "title": "Decision",
+      "type": "string"
+    },
+    "decision_note": {
+      "maxLength": 12000,
+      "minLength": 3,
+      "title": "Decision Note",
+      "type": "string"
+    },
+    "override_reason": {
+      "default": "",
+      "maxLength": 4000,
+      "title": "Override Reason",
+      "type": "string"
+    },
+    "monitoring_signals": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Monitoring Signals",
+      "type": "array"
+    },
+    "next_review_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Next Review At"
+    },
+    "reassessment_condition": {
+      "default": "",
+      "title": "Reassessment Condition",
+      "type": "string"
+    },
+    "information_needed": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Information Needed",
+      "type": "array"
+    }
+  },
+  "required": [
+    "expected_revision",
+    "run_id",
+    "decision",
+    "decision_note"
+  ],
+  "title": "DecisionInput",
+  "type": "object"
+}

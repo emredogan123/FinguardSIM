@@ -508,5 +508,191 @@
         "currency": "TRY"
       }
     ]
+  },
+  {
+    "simulated_context": [
+      "Bu vakanın alarmı, işlemleri ve varsa profili tamamen test için simüle edilmiştir; harici benchmark verisi değildir."
+    ],
+    "reviewed_at": "2026-11-03T12:00:00Z",
+    "window_start": "2026-10-01T00:00:00Z",
+    "window_end": "2026-10-31T00:00:00Z",
+    "subject_account_id": "A01",
+    "accounts": [
+      {
+        "account_id": "A01",
+        "label": "Hesap A01",
+        "profile": {
+          "source": "Tamamen simüle edilmiş test bağlamı",
+          "monthly_income": "10000",
+          "occupation": "Maaşlı çalışan",
+          "simulated": true,
+          "income_currency": "TRY",
+          "known_at": "2026-09-30T00:00:00Z"
+        }
+      },
+      {
+        "account_id": "P01",
+        "label": "Hesap P01",
+        "profile": null
+      },
+      {
+        "account_id": "P02",
+        "label": "Hesap P02",
+        "profile": null
+      },
+      {
+        "account_id": "P03",
+        "label": "Hesap P03",
+        "profile": null
+      },
+      {
+        "account_id": "P04",
+        "label": "Hesap P04",
+        "profile": null
+      },
+      {
+        "account_id": "P05",
+        "label": "Hesap P05",
+        "profile": null
+      },
+      {
+        "account_id": "P06",
+        "label": "Hesap P06",
+        "profile": null
+      }
+    ],
+    "missing_fields": [],
+    "data_version": "controlled-fixtures-2.0",
+    "case_id": "FGS-007",
+    "alert_id": "ALERT-007",
+    "dataset_id": "FinGuardSim-controlled",
+    "source": {
+      "version": "1.0",
+      "file": "data/cases.json",
+      "coverage": "Hand-authored finite test window; no real customer or bank data",
+      "type": "controlled_synthetic_fixture"
+    },
+    "transactions": [
+      {
+        "description": "Simüle edilmiş transfer kaydı",
+        "timestamp": "2026-10-02T10:00:00Z",
+        "to_account": "A01",
+        "transaction_id": "FGS-007-T01",
+        "amount": "100",
+        "from_account": "P01",
+        "currency": "TRY"
+      },
+      {
+        "description": "Simüle edilmiş transfer kaydı",
+        "timestamp": "2026-10-03T10:00:00Z",
+        "to_account": "A01",
+        "transaction_id": "FGS-007-T02",
+        "amount": "100",
+        "from_account": "P02",
+        "currency": "TRY"
+      },
+      {
+        "description": "Simüle edilmiş transfer kaydı",
+        "timestamp": "2026-10-04T10:00:00Z",
+        "to_account": "A01",
+        "transaction_id": "FGS-007-T03",
+        "amount": "100",
+        "from_account": "P03",
+        "currency": "TRY"
+      }
+    ]
+  },
+  {
+    "simulated_context": [
+      "Bu vakanın alarmı, işlemleri ve varsa profili tamamen test için simüle edilmiştir; harici benchmark verisi değildir."
+    ],
+    "reviewed_at": "2026-11-03T12:00:00Z",
+    "window_start": "2026-10-01T00:00:00Z",
+    "window_end": "2026-10-31T00:00:00Z",
+    "subject_account_id": "A01",
+    "accounts": [
+      {
+        "account_id": "A01",
+        "label": "Hesap A01",
+        "profile": {
+          "source": "Tamamen simüle edilmiş test bağlamı",
+          "monthly_income": "10000",
+          "occupation": "Maaşlı çalışan",
+          "simulated": true,
+          "income_currency": "TRY",
+          "known_at": "2026-09-30T00:00:00Z"
+        }
+      },
+      {
+        "account_id": "P01",
+        "label": "Hesap P01",
+        "profile": null
+      },
+      {
+        "account_id": "P02",
+        "label": "Hesap P02",
+        "profile": null
+      },
+      {
+        "account_id": "P03",
+        "label": "Hesap P03",
+        "profile": null
+      },
+      {
+        "account_id": "P04",
+        "label": "Hesap P04",
+        "profile": null
+      },
+      {
+        "account_id": "P05",
+        "label": "Hesap P05",
+        "profile": null
+      },
+      {
+        "account_id": "P06",
+        "label": "Hesap P06",
+        "profile": null
+      }
+    ],
+    "missing_fields": [],
+    "data_version": "controlled-fixtures-2.0",
+    "case_id": "FGS-008",
+    "alert_id": "ALERT-008",
+    "dataset_id": "FinGuardSim-controlled",
+    "source": {
+      "version": "1.0",
+      "file": "data/cases.json",
+      "coverage": "Hand-authored finite test window; no real customer or bank data",
+      "type": "controlled_synthetic_fixture"
+    },
+    "transactions": [
+      {
+        "description": "Simüle edilmiş transfer kaydı",
+        "timestamp": "2026-10-02T10:00:00Z",
+        "to_account": "A01",
+        "transaction_id": "FGS-008-T01",
+        "amount": "100",
+        "from_account": "P01",
+        "currency": "TRY"
+      },
+      {
+        "description": "Simüle edilmiş transfer kaydı",
+        "timestamp": "2026-10-03T10:00:00Z",
+        "to_account": "A01",
+        "transaction_id": "FGS-008-T02",
+        "amount": "100",
+        "from_account": "P02",
+        "currency": "TRY"
+      },
+      {
+        "description": "Simüle edilmiş transfer kaydı",
+        "timestamp": "2026-10-04T10:00:00Z",
+        "to_account": "A01",
+        "transaction_id": "FGS-008-T03",
+        "amount": "100",
+        "from_account": "P03",
+        "currency": "TRY"
+      }
+    ]
   }
 ]

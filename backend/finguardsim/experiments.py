@@ -18,10 +18,10 @@ from .orchestrator import Orchestrator
 from .retrieval import load_policies
 from .store import Store
 
-LABELS = ("CLOSE", "REVIEW", "ESCALATE")
+LABELS = ("CLOSE", "MONITOR", "FURTHER_REVIEW", "SEND_TO_COMPLIANCE")
 VARIANTS = [("B0", None), ("B1", None), ("B2", None), ("B3", None),
             ("B3", "no_critic"), ("B3", "no_graph"), ("B3", "no_rag")]
-PROTOCOL_VERSION = "locked-comparison-1.0"
+PROTOCOL_VERSION = "locked-comparison-2.0"
 
 
 def sha256_json(value: Any) -> str:
@@ -161,10 +161,10 @@ def summarize(runs: list[Run], references: dict[str, str], case_ids: list[str],
             "per_class": per_class,
             "accuracy": _rate(sum(matrix[label][label] for label in LABELS), len(success)),
             "false_close_rate": {**_rate(sum(matrix[label]["CLOSE"] for label in LABELS if label != "CLOSE"), true_nonclose),
-                                 "denominator_definition": "Successful runs with reference REVIEW or ESCALATE"},
-            "unnecessary_escalation_rate": {**_rate(matrix["CLOSE"]["ESCALATE"], true_close),
+                                 "denominator_definition": "Successful runs with reference MONITOR, FURTHER_REVIEW or SEND_TO_COMPLIANCE"},
+            "unnecessary_escalation_rate": {**_rate(matrix["CLOSE"]["SEND_TO_COMPLIANCE"], true_close),
                                             "denominator_definition": "Successful runs with reference CLOSE"},
-            "review_rate": {**_rate(sum(matrix[label]["REVIEW"] for label in LABELS), len(success)),
+            "review_rate": {**_rate(sum(matrix[label]["FURTHER_REVIEW"] for label in LABELS), len(success)),
                             "denominator_definition": "All successful runs"},
             "repeat_consistency": {
                 "required_repeats": repeats,
@@ -229,7 +229,7 @@ def run_experiment(settings: Settings, provider: str, split: str, repeats: int,
                         retrieved_ids = {ref for e in run.evidence if e.kind == "policy" for ref in e.source_refs}
                         selected = [p for p in policies if p.policy_id in retrieved_ids]
                         try:
-                            validate_references(case, run.evidence, run.findings, run.decision, selected)
+                            validate_references(Case.model_validate(run.case_snapshot) if run.case_snapshot else case, run.evidence, run.findings, run.decision, selected, {h["case_id"] for h in run.context_snapshot.get("history", [])})
                             valid, error = True, None
                         except ValueError as exc:
                             valid, error = False, str(exc)

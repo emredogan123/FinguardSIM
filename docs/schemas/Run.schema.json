@@ -80,6 +80,34 @@
         "requires_revision": {
           "title": "Requires Revision",
           "type": "boolean"
+        },
+        "supported_claims": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Supported Claims",
+          "type": "array"
+        },
+        "counter_evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Counter Evidence Ids",
+          "type": "array"
+        },
+        "missing_information": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Information",
+          "type": "array"
+        },
+        "required_reanalysis": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Required Reanalysis",
+          "type": "array"
         }
       },
       "required": [
@@ -97,11 +125,24 @@
         "recommendation": {
           "enum": [
             "CLOSE",
-            "REVIEW",
-            "ESCALATE"
+            "MONITOR",
+            "FURTHER_REVIEW",
+            "SEND_TO_COMPLIANCE"
           ],
           "title": "Recommendation",
           "type": "string"
+        },
+        "legacy_recommendation": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Legacy Recommendation"
         },
         "rationale": {
           "minLength": 1,
@@ -142,6 +183,25 @@
           },
           "title": "Policy Refs",
           "type": "array"
+        },
+        "monitoring_signals": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Monitoring Signals",
+          "type": "array"
+        },
+        "reassessment_condition": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reassessment Condition"
         }
       },
       "required": [
@@ -172,7 +232,8 @@
             "transaction",
             "kyc",
             "graph",
-            "policy"
+            "policy",
+            "history"
           ],
           "title": "Kind",
           "type": "string"
@@ -457,6 +518,16 @@
       "default": 0,
       "title": "Revision Count",
       "type": "integer"
+    },
+    "case_snapshot": {
+      "additionalProperties": true,
+      "title": "Case Snapshot",
+      "type": "object"
+    },
+    "context_snapshot": {
+      "additionalProperties": true,
+      "title": "Context Snapshot",
+      "type": "object"
     }
   },
   "required": [
