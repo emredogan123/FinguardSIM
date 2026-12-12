@@ -81,6 +81,8 @@ Canlı model deneyleri, kör uzman referans kararları ve insan tarafından anla
 
 ## Geliştirme
 
+Sıradaki işler ve kimin ne yaptığı: [`docs/roadmap.md`](docs/roadmap.md).
+
 **12 Aralık 2026 etiket geçişi:** Bu tarihten önce oluşturulmuş yerel `artifacts/finguardsim.db` ve `artifacts/experiments.db` dosyaları eski etiketli (REVIEW / ESCALATE) run'lar içerir ve yeni şemayla açılamaz. Bu dosyalar git'te değildir; silin ya da yeniden adlandırın, sunucu ilk açılışta yenisini oluşturur.
 
 Backend komutunu bir terminalde çalıştırın. Başka terminalde `cd frontend; npm.cmd run dev` ile Vite arayüzü <http://127.0.0.1:5173> adresinde açılır; `/api` backend'e yönlendirilir. Python model değişikliğinden sonra `PYTHONPATH=backend` ile `scripts/export_schemas.py` sözleşmeleri yeniden üretir.

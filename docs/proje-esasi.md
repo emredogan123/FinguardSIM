@@ -133,6 +133,8 @@ Bunlar kapsam raporunda açık kalmış, kod yazmadan önce karara bağlanması 
 
 ## 7. Sıradaki iş: yol haritası
 
+> **12 Aralık 2026:** Bu bölüm Kasım başındaki ilk plandır ve artık güncel değildir. Güncel iş listesi: [`docs/roadmap.md`](roadmap.md).
+
 Bir ay geçti ve uygulama başlamadı. Öncelik **uçtan uca çalışan en ince dilim**: tek bir alarm sistemden geçip karar ve audit kaydı üretsin. Gerisi bunun üstüne eklenir. Her aşamanın sonunda bir çıktı olmalı.
 
 ### Aşama 0: Kurulum (hemen, ~1 hafta)
