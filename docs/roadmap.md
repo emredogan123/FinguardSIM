@@ -50,9 +50,16 @@ Rubrik 2.0 sınırı şöyle çiziyor: karar için önemli bilgi eksikse FURTHER
 Kilitli kümede her sınıftan çok az vaka var (MONITOR için dev ve testte birer tane); sınıf bazlı ölçümler bu hâliyle anlamlı değil.
 - [ ] Her sınıf için dev ve testte birden fazla kontrollü vaka yaz; referansları model çıktısı görmeden belirle; manifesti yeni sürümle kilitle (eski kilidi silmeden, tarih ve gerekçe yazarak). Sahip: —
 
+### 5. Agent'ları gerçekten uzmanlaştır
+Şu an ayrı agent tanımı yok: KYC, Policy, Investigator, Critic ve Recommendation aynı LLM çağrısını (`llm.py`, `Provider.complete`) ortak bir talimat metni ve tek cümlelik rol talimatıyla kullanıyor (`orchestrator.py`, 120–180. satırlar). Her rol vakanın ve kanıtların tamamını görüyor. Transaction ve Network bilerek LLM'siz araç (hesap hatası riskine karşı). Böyle kalırsa B1 (tek agent) ile B2/B3 (çok agent) arasındaki fark bir cümlelik talimat farkına iner ve "uzmanlaşmış agent'lar daha iyi mi?" sorusu gerçekten ölçülmüş olmaz. Canlı LLM deneyinden önce yapılmalı.
+- [ ] Ekip kararı: hangi roller LLM olacak, Transaction ve Network çıktısını yorumlayan LLM rolleri eklenecek mi (hesap yine kodda kalır). Kod tarafı Emre'nin alanı olduğu için birlikte karar verilsin. Sahip: —
+- [ ] Her rol için ayrı prompt dosyası (ör. `backend/finguardsim/prompts/kyc.md`): görev, neye bakacağı, neyi yapmayacağı, çıktı biçimi, örnek. Prompt sürümü audit kaydında kalsın. Sahip: —
+- [ ] Her rol yalnız kendi kanıtını görsün (KYC: profil ve işlem kanıtı; Policy: getirilen kaynaklar; Investigator: rol bulguları ve kanıtlar). B1 tam paketi görmeye devam eder; fark deney protokolüne yazılsın. Sahip: —
+- [ ] Testler: her rolün aldığı paket ve prompt sürümü kontrol edilsin; demo modu bozulmasın. Sahip: —
+
 ## Sonraki aşama
 
-- [ ] Canlı LLM ile (demo değil) tam deney: B0–B3 ve ablation'lar, tekrar tutarlılığı, maliyet ve süre tablosu
+- [ ] Canlı LLM ile (demo değil) tam deney (4. ve 5. maddeler bitince): B0–B3 ve ablation'lar, tekrar tutarlılığı, maliyet ve süre tablosu
 - [ ] İnsan değerlendirmesi: desteksiz iddia ve kaynak doğruluğu için örneklem üzerinde rubrikle puanlama (ekip, mümkünse danışman)
 - [ ] Analist–AI metrikleri için gerçek kullanım: birkaç vakayı ekip analist ve onaylayıcı rolünde baştan sona geçirsin, override ve geri gönderme sayıları kayda girsin
 - [ ] PostgreSQL ile çalıştırmayı doğrula (yerel doğrulamalar şu an SQLite üzerinde)
