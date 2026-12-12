@@ -48,7 +48,7 @@ Rubrik 2.0 sınırı şöyle çiziyor: karar için önemli bilgi eksikse FURTHER
 
 ### 4. Değerlendirme kümesini büyüt
 Kilitli kümede her sınıftan çok az vaka var (MONITOR için dev ve testte birer tane); sınıf bazlı ölçümler bu hâliyle anlamlı değil.
-- [ ] Her sınıf için dev ve testte birden fazla kontrollü vaka yaz; referansları model çıktısı görmeden belirle; manifesti yeni sürümle kilitle (eski kilidi silmeden, tarih ve gerekçe yazarak). Sahip: —
+- [ ] Her sınıf için dev ve testte birden fazla kontrollü vaka yaz; referansları model çıktısı görmeden belirle; manifesti yeni sürümle kilitle (eski kilidi silmeden, tarih ve gerekçe yazarak). Sahip: Ahmet (dal: `ahmet-test-vakalari`)
 
 ## Sonraki aşama
 
