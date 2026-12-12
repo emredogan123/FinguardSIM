@@ -119,7 +119,7 @@ class Finding(StrictModel):
 
 
 class DecisionProposal(StrictModel):
-    recommendation: Literal["CLOSE", "REVIEW", "ESCALATE"]
+    recommendation: Literal["CLOSE", "MONITOR", "FURTHER_REVIEW", "SEND_TO_COMPLIANCE_REVIEW"]
     rationale: str = Field(min_length=1)
     supporting_evidence_ids: list[str]
     opposing_evidence_ids: list[str]

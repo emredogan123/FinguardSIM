@@ -99,7 +99,7 @@ def test_unknown_currency_profile_and_external_coverage_remain_explicit(native_c
         assert kyc.status == "MISSING"
         decision = rule_decision(case, [analyze_transactions(case), kyc, analyze_graph(case)], [])
         assert required_missing <= set(decision.missing_information)
-        assert decision.recommendation == "REVIEW"
+        assert decision.recommendation == "FURTHER_REVIEW"
 
 
 def test_original_source_checksum_corruption_is_rejected(tmp_path, manifest):

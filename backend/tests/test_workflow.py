@@ -28,7 +28,7 @@ def test_all_variants_and_ablations_record_finite_separate_runs(setup):
         run = orchestrator.create(case, RunRequest(variant=variant, ablation=ablation))
         result = orchestrator.execute(run.run_id)
         assert result.status == "SUCCEEDED", result.error
-        assert result.decision.recommendation in {"CLOSE", "REVIEW", "ESCALATE"}
+        assert result.decision.recommendation in {"CLOSE", "MONITOR", "FURTHER_REVIEW", "SEND_TO_COMPLIANCE_REVIEW"}
         assert result.usage.calls == result.usage.input_tokens == result.usage.output_tokens == 0
         assert result.revision_count <= 1
         assert result.audit[-1].step == "proposal_validated"
@@ -135,7 +135,7 @@ def test_openai_adapter_measures_usage_and_validates_structure(setup, monkeypatc
     store, case, settings = setup
     settings.api_key, settings.model = "test-key", "fixed-test-model"
     requests = []
-    proposal = DecisionProposal(recommendation="REVIEW", rationale="Ek bilgi gerekli", supporting_evidence_ids=[],
+    proposal = DecisionProposal(recommendation="FURTHER_REVIEW", rationale="Ek bilgi gerekli", supporting_evidence_ids=[],
         opposing_evidence_ids=[], missing_information=[], alternative_explanations=[], policy_refs=[])
     class FakeClient:
         def __init__(self, **kwargs): pass

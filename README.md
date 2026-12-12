@@ -4,7 +4,7 @@
 
 ![Dashboard](artifacts/dashboard-redesign.jpg)
 
-Sentetik bir AML alarmını; işlem, müşteri profili, hesap ağı ve kontrollü politika kanıtlarıyla inceleyen yerel araştırma prototipi. Öneriler `CLOSE`, `REVIEW` veya `ESCALATE`; teknik hatalar ayrı `FAILED` durumudur.
+Sentetik bir AML alarmını; işlem, müşteri profili, hesap ağı ve kontrollü politika kanıtlarıyla inceleyen yerel araştırma prototipi. Öneriler `CLOSE`, `MONITOR`, `FURTHER_REVIEW` veya `SEND_TO_COMPLIANCE_REVIEW` (kapat, izlemeye al, ek inceleme / bilgi gerekli, uyum değerlendirmesine gönder); teknik hatalar ayrı `FAILED` durumudur. Dört seçenek 12 Aralık 2026'da ekipçe kararlaştırıldı; eşlemesi `docs/review-rubric.md` içinde.
 
 ## Yerel çalıştırma
 
@@ -75,10 +75,12 @@ $env:PYTHONPATH='backend'
 
 Aynı komutta `--provider openai` canlı deney yapar. API anahtarı/model yoksa başlamadan hata verir. Kilitli test listesi tüm B0–B3 ve `no_critic`/`no_graph`/`no_rag` koşullarında aynıdır. Geliştirme ve test vakaları ayrıdır. Özel referans öneriler modele veya retrieval'a aktarılmaz. Graph/RAG çıkarımı bilgi erişimini de değiştirir; etkiler yalnız ajan mimarisine atfedilemez. Toplam token bütçesi varyantlar arasında eşitlenmemiştir; sınırlar ve tüketim açık kaydedilir.
 
-Rapor; confusion matrix, sınıf başına precision/recall/F1, yanlış kapatma, gereksiz escalation, REVIEW, tekrar tutarlılığı, hata oranları, süre ve kullanım ölçümlerini içerir. Her oran paydasını belirtir. İddia desteği ve kaynak ilgililiği için insan anotasyonu yoksa değerler `null` kalır. Protokol ve mevcut raporu insan anotasyonlarıyla puanlama komutları [docs/experiment-protocol.md](docs/experiment-protocol.md) içindedir.
+Rapor; confusion matrix, sınıf başına precision/recall/F1, yanlış kapatma, gereksiz uyum sevki, MONITOR ve FURTHER_REVIEW oranları, tekrar tutarlılığı, hata oranları, süre ve kullanım ölçümlerini içerir. Her oran paydasını belirtir. İddia desteği ve kaynak ilgililiği için insan anotasyonu yoksa değerler `null` kalır. Protokol ve mevcut raporu insan anotasyonlarıyla puanlama komutları [docs/experiment-protocol.md](docs/experiment-protocol.md) içindedir.
 
 Canlı model deneyleri, kör uzman referans kararları ve insan tarafından anlamsal kaynak değerlendirmesi tamamlanmadan tezde üstünlük veya genellenebilir doğruluk iddiası kurulamaz. Küçük kontrollü örneklerdeki başarı yalnız mekanik doğrulama olarak raporlanır.
 
 ## Geliştirme
+
+**12 Aralık 2026 etiket geçişi:** Bu tarihten önce oluşturulmuş yerel `artifacts/finguardsim.db` ve `artifacts/experiments.db` dosyaları eski etiketli (REVIEW / ESCALATE) run'lar içerir ve yeni şemayla açılamaz. Bu dosyalar git'te değildir; silin ya da yeniden adlandırın, sunucu ilk açılışta yenisini oluşturur.
 
 Backend komutunu bir terminalde çalıştırın. Başka terminalde `cd frontend; npm.cmd run dev` ile Vite arayüzü <http://127.0.0.1:5173> adresinde açılır; `/api` backend'e yönlendirilir. Python model değişikliğinden sonra `PYTHONPATH=backend` ile `scripts/export_schemas.py` sözleşmeleri yeniden üretir.

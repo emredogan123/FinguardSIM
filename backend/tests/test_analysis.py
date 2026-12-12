@@ -60,7 +60,7 @@ def test_unknown_income_is_not_zero_and_decision_keeps_missing_fields():
     assert kyc.finding["observed_incoming"] is None
     evidence = [analyze_transactions(case), kyc, analyze_graph(case)]
     decision = rule_decision(case, evidence, [])
-    assert decision.recommendation == "REVIEW"
+    assert decision.recommendation == "FURTHER_REVIEW"
     assert set(case.missing_fields) <= set(decision.missing_information)
 
 
@@ -87,7 +87,7 @@ def test_uncompared_currency_is_missing_context_not_legitimate_zero():
     evidence = [analyze_transactions(case), analyze_kyc(case), analyze_graph(case)]
     assert "profile.expected_activity.EUR" in evidence[1].finding["missing_information"]
     assert evidence[1].finding["uncompared_currencies"] == ["EUR"]
-    assert rule_decision(case, evidence, []).recommendation == "REVIEW"
+    assert rule_decision(case, evidence, []).recommendation == "FURTHER_REVIEW"
 
 
 def test_future_profile_context_cannot_leak_into_review():
@@ -111,7 +111,7 @@ def test_directed_cycle_has_real_witness_and_no_invented_edges():
     assert evidence == analyze_graph(case)
 
 
-def test_compound_graph_and_high_pass_through_escalate_with_missing_context_preserved():
+def test_compound_graph_and_high_pass_through_goes_to_compliance_with_missing_context_preserved():
     raw = sample_case().model_dump(mode="json")
     raw["accounts"] = [{"account_id": n} for n in ["S", "A", "B", "C", "D", "E", "F"]]
     raw["transactions"] = []
@@ -123,16 +123,31 @@ def test_compound_graph_and_high_pass_through_escalate_with_missing_context_pres
     case = Case.model_validate(raw)
     evidence = [analyze_transactions(case), analyze_kyc(case), analyze_graph(case)]
     decision = rule_decision(case, evidence, [])
-    assert decision.recommendation == "ESCALATE"
+    assert decision.recommendation == "SEND_TO_COMPLIANCE_REVIEW"
     assert case.missing_fields
     assert set(case.missing_fields) <= set(decision.missing_information)
     validate_references(case, evidence, rule_findings(case, evidence), decision, [])
 
 
-def test_graph_ablation_is_review_and_explicit_missing_analysis():
+def test_single_unexplained_indicator_with_full_context_is_monitor():
+    raw = sample_case().model_dump(mode="json")
+    raw["transactions"] = [
+        {"transaction_id": f"m{i}", "timestamp": "2026-01-02T00:00:00Z", "from_account": sender,
+         "to_account": "S", "amount": "50", "currency": "USD"}
+        for i, sender in enumerate("ABC")
+    ]
+    case = Case.model_validate(raw)
+    evidence = [analyze_transactions(case), analyze_kyc(case), analyze_graph(case)]
+    assert evidence[2].finding["patterns"] == ["fan_in"]
+    decision = rule_decision(case, evidence, [])
+    assert decision.missing_information == []
+    assert decision.recommendation == "MONITOR"
+
+
+def test_graph_ablation_is_further_review_and_explicit_missing_analysis():
     case = sample_case()
     decision = rule_decision(case, [analyze_transactions(case), analyze_kyc(case)], [])
-    assert decision.recommendation == "REVIEW"
+    assert decision.recommendation == "FURTHER_REVIEW"
     assert "analysis.graph" in decision.missing_information
 
 

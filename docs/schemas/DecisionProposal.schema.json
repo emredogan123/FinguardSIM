@@ -4,8 +4,9 @@
     "recommendation": {
       "enum": [
         "CLOSE",
-        "REVIEW",
-        "ESCALATE"
+        "MONITOR",
+        "FURTHER_REVIEW",
+        "SEND_TO_COMPLIANCE_REVIEW"
       ],
       "title": "Recommendation",
       "type": "string"

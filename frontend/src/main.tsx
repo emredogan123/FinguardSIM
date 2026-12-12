@@ -9,13 +9,13 @@ type Transaction = {transaction_id: string; timestamp: string; from_account: str
 type Case = {case_id: string; alert_id: string; dataset_id: string; data_version: string; subject_account_id: string; accounts: Account[]; transactions: Transaction[]; reviewed_at: string; window_start: string; window_end: string; missing_fields: string[]; simulated_context: unknown; source: unknown; title?: string; alert_reason?: string};
 type Evidence = {evidence_id: string; case_id: string; kind: string; producer: string; source_refs: string[]; parameters: unknown; finding: unknown; status: string};
 type Finding = {role: string; summary: string; supporting_evidence_ids: string[]; opposing_evidence_ids: string[]; missing_information: string[]; alternative_explanations: string[]; claims?: unknown};
-type Decision = {recommendation: 'CLOSE'|'REVIEW'|'ESCALATE'; rationale: string; supporting_evidence_ids: string[]; opposing_evidence_ids: string[]; missing_information: string[]; alternative_explanations: string[]; policy_refs: string[]};
+type Decision = {recommendation: 'CLOSE'|'MONITOR'|'FURTHER_REVIEW'|'SEND_TO_COMPLIANCE_REVIEW'; rationale: string; supporting_evidence_ids: string[]; opposing_evidence_ids: string[]; missing_information: string[]; alternative_explanations: string[]; policy_refs: string[]};
 type Critique = {issues: string[]; unsupported_claims: string[]; overlooked_alternatives: string[]; requires_revision: boolean};
 type Run = {run_id: string; case_id: string; variant: string; provider: string; ablation?: string|null; status: 'RUNNING'|'SUCCEEDED'|'FAILED'; created_at: string; completed_at?: string; error?: unknown; decision?: Decision|null; evidence: Evidence[]; findings: Finding[]; critique?: Critique|null; revision_count?: number; audit: {step: string; timestamp: string; details: unknown}[]; usage: {calls: number; input_tokens: number; output_tokens: number; cost_usd?: number|string|null}; duration_ms?: number; versions?: unknown};
 type Policy = {policy_id?: string; source_id?: string; id?: string; title: string; section?: string; text?: string; content?: string; jurisdiction?: string; version?: string; url?: string; source_url?: string; kind?: string};
 type Config = {providers: {id: string; label: string; available: boolean; reason?: string}[]; model: string};
 
-const labels = { CLOSE: 'Kapatılabilir', REVIEW: 'Ek bilgi / izleme', ESCALATE: 'Uyum incelemesine gönder' };
+const labels = { CLOSE: 'Kapatılabilir', MONITOR: 'İzlemeye al', FURTHER_REVIEW: 'Ek inceleme / bilgi gerekli', SEND_TO_COMPLIANCE_REVIEW: 'Uyum değerlendirmesine gönder' };
 const date = (v?: string) => v ? new Intl.DateTimeFormat('tr-TR', {dateStyle:'medium', timeStyle:'short'}).format(new Date(v)) : '—';
 const money = (n: number, currency: string) => currency === 'XXX' ? `${new Intl.NumberFormat('tr-TR').format(n)} nominal birim` : new Intl.NumberFormat('tr-TR', {style:'currency', currency, maximumFractionDigits:2}).format(n);
 const asText = (value: unknown): string => typeof value === 'string' ? value : JSON.stringify(value, null, 2) ?? '—';

@@ -18,10 +18,10 @@ from .orchestrator import Orchestrator
 from .retrieval import load_policies
 from .store import Store
 
-LABELS = ("CLOSE", "REVIEW", "ESCALATE")
+LABELS = ("CLOSE", "MONITOR", "FURTHER_REVIEW", "SEND_TO_COMPLIANCE_REVIEW")
 VARIANTS = [("B0", None), ("B1", None), ("B2", None), ("B3", None),
             ("B3", "no_critic"), ("B3", "no_graph"), ("B3", "no_rag")]
-PROTOCOL_VERSION = "locked-comparison-1.0"
+PROTOCOL_VERSION = "locked-comparison-2.0"
 
 
 def sha256_json(value: Any) -> str:
@@ -161,11 +161,13 @@ def summarize(runs: list[Run], references: dict[str, str], case_ids: list[str],
             "per_class": per_class,
             "accuracy": _rate(sum(matrix[label][label] for label in LABELS), len(success)),
             "false_close_rate": {**_rate(sum(matrix[label]["CLOSE"] for label in LABELS if label != "CLOSE"), true_nonclose),
-                                 "denominator_definition": "Successful runs with reference REVIEW or ESCALATE"},
-            "unnecessary_escalation_rate": {**_rate(matrix["CLOSE"]["ESCALATE"], true_close),
-                                            "denominator_definition": "Successful runs with reference CLOSE"},
-            "review_rate": {**_rate(sum(matrix[label]["REVIEW"] for label in LABELS), len(success)),
-                            "denominator_definition": "All successful runs"},
+                                 "denominator_definition": "Successful runs with a reference other than CLOSE"},
+            "unnecessary_compliance_referral_rate": {**_rate(matrix["CLOSE"]["SEND_TO_COMPLIANCE_REVIEW"], true_close),
+                                                     "denominator_definition": "Successful runs with reference CLOSE"},
+            "monitor_rate": {**_rate(sum(matrix[label]["MONITOR"] for label in LABELS), len(success)),
+                             "denominator_definition": "All successful runs"},
+            "further_review_rate": {**_rate(sum(matrix[label]["FURTHER_REVIEW"] for label in LABELS), len(success)),
+                                    "denominator_definition": "All successful runs"},
             "repeat_consistency": {
                 "required_repeats": repeats,
                 "complete_consistent_case_rate": _rate(sum(c["consistent"] is True for c in repeat_records), len(case_ids)) if repeats > 1 else None,
