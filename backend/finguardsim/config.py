@@ -1,5 +1,5 @@
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,8 +16,12 @@ def load_env(path: Path = ROOT / ".env") -> None:
 @dataclass
 class Settings:
     database_url: str = "sqlite:///./artifacts/finguardsim.db"
-    api_key: str = ""
+    api_key: str = field(default="", repr=False)
     model: str = ""
+    gemini_api_key: str = field(default="", repr=False)
+    gemini_model: str = "gemini-2.5-flash-lite"
+    gemini_input_price: str = ""
+    gemini_output_price: str = ""
     default_provider: str = "demo"
     max_calls: int = 10
     max_output_tokens: int = 1800
@@ -27,11 +31,27 @@ class Settings:
     output_price: str = ""
     data_dir: Path = ROOT / "data"
 
+    def credentials(self, provider: str) -> tuple[str, str]:
+        if provider == "gemini":
+            return self.gemini_api_key, self.gemini_model
+        if provider == "openai":
+            return self.api_key, self.model
+        return "", ""
+
+    def prices(self, provider: str) -> tuple[str, str]:
+        if provider == "gemini":
+            return self.gemini_input_price, self.gemini_output_price
+        return self.input_price, self.output_price
+
     @classmethod
     def from_env(cls):
         load_env()
         return cls(database_url=os.getenv("DATABASE_URL", cls.database_url),
                    api_key=os.getenv("OPENAI_API_KEY", ""), model=os.getenv("OPENAI_MODEL", ""),
+                   gemini_api_key=os.getenv("GEMINI_API_KEY", ""),
+                   gemini_model=os.getenv("GEMINI_MODEL", cls.gemini_model),
+                   gemini_input_price=os.getenv("GEMINI_INPUT_USD_PER_MILLION", ""),
+                   gemini_output_price=os.getenv("GEMINI_OUTPUT_USD_PER_MILLION", ""),
                    default_provider=os.getenv("LLM_PROVIDER", "demo"),
                    max_calls=int(os.getenv("LLM_MAX_CALLS", "10")),
                    max_output_tokens=int(os.getenv("LLM_MAX_OUTPUT_TOKENS", "1800")),

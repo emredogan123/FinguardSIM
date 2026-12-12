@@ -177,7 +177,7 @@ class Policy(StrictModel):
 
 class RunRequest(StrictModel):
     variant: Literal["B0", "B1", "B2", "B3"] = "B3"
-    provider: Literal["demo", "openai"] = "demo"
+    provider: Literal["demo", "openai", "gemini"] = "demo"
     ablation: Literal["no_critic", "no_graph", "no_rag"] | None = None
     network_view: Literal["provided", "bank_visible"] = "provided"
 

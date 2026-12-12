@@ -20,7 +20,7 @@ export function makeOperations(ui:any){
  async function refreshQueue(){setQueue(await api('/queues'))}
  async function open(c:any){setActive(c);setWorkspace(null);setRun(null);setInspect(null);setSnapshotView(null);setChoice('');setNote('');setOverrideReason('');setSignals('');setCondition('');setNextDate('');setNeeded('');setReviewNote('');setError('');setTransactionsQuery('');const [w,rs]=await Promise.all([api(`/cases/${c.case_id}/workspace`),api(`/cases/${c.case_id}/runs`)]);setWorkspace(w);setRuns(rs);setRun(rs[0]??null)}
  async function reloadCase(){if(!active)return;const [w,rs]=await Promise.all([api(`/cases/${active.case_id}/workspace`),api(`/cases/${active.case_id}/runs`)]);setWorkspace(w);setRuns(rs);setRun(rs[0]??null);await refreshQueue()}
- useEffect(()=>{Promise.all([api('/queues'),api('/policies'),api('/config')]).then(([q,p,c]:any[])=>{setQueue(q);setPolicies(p);setConfig(c)}).catch((e:any)=>setError(e.message)).finally(()=>setLoading(false))},[]);
+ useEffect(()=>{Promise.all([api('/queues'),api('/policies'),api('/config')]).then(([q,p,c]:any[])=>{setQueue(q);setPolicies(p);setConfig(c);if(c.providers.some((p:any)=>p.id===c.default_provider&&p.available))setProvider(c.default_provider)}).catch((e:any)=>setError(e.message)).finally(()=>setLoading(false))},[]);
  useEffect(()=>{
   if(!run || (run.status!=='RUNNING' && workspace?.state.status!=='ANALYZING'))return;
   let alive=true;

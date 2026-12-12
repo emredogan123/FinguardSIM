@@ -67,8 +67,11 @@ def create_app(settings: Settings | None = None):
     def config():
         return {"providers": [{"id": "demo", "label": "Kontrollü demo (LLM yok)", "available": True, "reason": None},
                               {"id": "openai", "label": "OpenAI", "available": bool(settings.api_key and settings.model),
-                               "reason": None if settings.api_key and settings.model else "Backend API anahtarı ve model yapılandırılmadı"}],
+                               "reason": None if settings.api_key and settings.model else "Backend API anahtarı ve model yapılandırılmadı"},
+                              {"id": "gemini", "label": "Google Gemini", "available": bool(settings.gemini_api_key and settings.gemini_model),
+                               "reason": None if settings.gemini_api_key and settings.gemini_model else "GEMINI_API_KEY yerel .env dosyasına eklenmeli"}],
                 "default_provider": settings.default_provider, "model": settings.model or None,
+                "gemini_model": settings.gemini_model or None,
                 "identity_mode":"local_demo_not_authentication", "personas":PERSONAS,
                 "architecture_version":"2.0"}
 
@@ -107,7 +110,7 @@ def create_app(settings: Settings | None = None):
         state = workflow.state(case)
         if state["pending_second_review"] or state["status"] in ("ANALYZING", "CLOSED", "MONITOR", "COMPLIANCE_REVIEW"):
             raise HTTPException(409, "Önce incelemeyi sonuçlandırın veya vakayı yeniden açın")
-        if request.variant != "B0" and request.provider == "openai" and not (settings.api_key and settings.model):
+        if request.variant != "B0" and request.provider != "demo" and not all(settings.credentials(request.provider)):
             raise HTTPException(422, "Canlı LLM yapılandırılmadı; demo kullanabilir veya backend .env ayarlayabilirsiniz")
         try:
             run = orchestrator.create(case, request)

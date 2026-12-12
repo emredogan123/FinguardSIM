@@ -140,7 +140,7 @@ def summarize(runs: list[Run], references: dict[str, str], case_ids: list[str],
                                    "consistent": len(set(successful)) == 1 if complete and repeats > 1 else None})
         calls = sum(r.usage.calls for r in group)
         usage_complete = all(r.usage.calls == sum(a.step == "llm_response" for a in r.audit)
-                             for r in group if r.provider == "openai")
+                             for r in group if r.provider in ("openai", "gemini"))
         costs = []
         cost_complete = usage_complete
         for run in group:
@@ -192,10 +192,11 @@ def run_experiment(settings: Settings, provider: str, split: str, repeats: int,
                    orchestrator_class=Orchestrator) -> dict:
     if repeats < 1 or repeats > 20:
         raise ValueError("Repeats must be between 1 and 20")
-    if provider not in ("demo", "openai"):
-        raise ValueError("Provider must be demo or openai")
-    if provider == "openai" and not (settings.api_key and settings.model):
-        raise ValueError("Live experiments require configured OPENAI_API_KEY and OPENAI_MODEL")
+    if provider not in ("demo", "openai", "gemini"):
+        raise ValueError("Provider must be demo, openai or gemini")
+    if provider != "demo" and not all(settings.credentials(provider)):
+        names = "GEMINI_API_KEY and GEMINI_MODEL" if provider == "gemini" else "OPENAI_API_KEY and OPENAI_MODEL"
+        raise ValueError(f"Live experiments require configured {names}")
     from .adapters import load_cases
     manifest_path = manifest_path or settings.data_dir / "evaluation_manifest.json"
     manifest, case_ids, references = read_manifest(manifest_path, split)
@@ -249,7 +250,7 @@ def run_experiment(settings: Settings, provider: str, split: str, repeats: int,
                              and len(base_hashes) == len(cases))
         returned_models = sorted({model for run in runs for model in run.versions.get("returned_models", []) if model})
         report = {
-            "protocol": {"version": PROTOCOL_VERSION, "provider": provider, "configured_model": settings.model if provider == "openai" else None,
+            "protocol": {"version": PROTOCOL_VERSION, "provider": provider, "configured_model": settings.credentials(provider)[1] or None,
                          "mode": "controlled demo: no real LLM quality evidence" if provider == "demo" else "live LLM experiment",
                          "split": split, "locked_case_ids": case_ids, "repeats": repeats,
                          "condition_count": len(VARIANTS), "budget_equalized": False,
@@ -283,7 +284,7 @@ def run_experiment(settings: Settings, provider: str, split: str, repeats: int,
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run FinGuardSim locked-case baselines and ablations")
-    parser.add_argument("--provider", choices=["demo", "openai"], default="demo")
+    parser.add_argument("--provider", choices=["demo", "openai", "gemini"], default="demo")
     parser.add_argument("--split", choices=["dev", "test"], default="test")
     parser.add_argument("--repeats", type=int, default=2)
     parser.add_argument("--manifest", type=Path)

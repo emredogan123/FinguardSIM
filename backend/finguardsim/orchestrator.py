@@ -60,7 +60,7 @@ class Orchestrator:
                   provider="rules" if request.variant == "B0" else request.provider,
                   ablation=request.ablation, status="RUNNING", created_at=now(),
                   versions={"app": "0.1.0", "tools": TOOL_VERSION, "rubric": RULE_VERSION, "prompt": PROMPT_VERSION,
-                            "model": self.settings.model if request.provider == "openai" and request.variant != "B0" else None,
+                            "model": (self.settings.credentials(request.provider)[1] or None) if request.variant != "B0" else None,
                             "dataset": case.dataset_id, "data_version": case.data_version,
                             "case_sha256": digest(case.model_dump(mode="json")),
                             "policies_sha256": digest([p.model_dump(mode="json") for p in self.policies]),
@@ -69,8 +69,8 @@ class Orchestrator:
                             "budget": {"max_calls": self.settings.max_calls,
                                        "max_output_tokens_per_call": self.settings.max_output_tokens,
                                        "max_input_chars_per_call": self.settings.max_input_chars},
-                            "prices_usd_per_million": {"input": self.settings.input_price or None,
-                                                       "output": self.settings.output_price or None}})
+                            "prices_usd_per_million": {"input": self.settings.prices(request.provider)[0] or None,
+                                                       "output": self.settings.prices(request.provider)[1] or None}})
         self.store.save(run)
         return run
 
@@ -188,8 +188,9 @@ class Orchestrator:
             run.decision = None
             # API keys are never interpolated into errors; HTTP adapter suppresses response bodies.
             run.error = f"{type(exc).__name__}: {str(exc)[:1600]}"
-            if self.settings.api_key:
-                run.error = run.error.replace(self.settings.api_key, "[REDACTED]")
+            for key in (self.settings.api_key, self.settings.gemini_api_key):
+                if key:
+                    run.error = run.error.replace(key, "[REDACTED]")
             audit("failed", {"error": run.error})
         finally:
             run.completed_at = now()

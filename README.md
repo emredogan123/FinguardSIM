@@ -40,9 +40,11 @@ Vaka seçin, varyantı ve sağlayıcıyı seçerek incelemeyi başlatın. Sonuç
 
 Varsayılan `demo` adaptörü, deterministik araçlar ve açık yerel araştırma ölçütlerinden yapılandırılmış test yanıtları üretir. **Gerçek LLM çağrısı yapmaz; model kalitesi, çok ajanlı mimari üstünlüğü veya analist zaman tasarrufu kanıtı değildir.** B0 tamamen kural baseline'dır.
 
+Ücretsiz kotayla Gemini denemesi için [Gemini kurulumunu](docs/gemini-setup.md) izleyin. `GEMINI_API_KEY` ve `GEMINI_MODEL` yalnız yerel `.env` dosyasındadır. Dashboardda Google Gemini seçilir; OpenAI anahtarından bağımsız çalışır. Ücretsiz kota hesap/projeye bağlıdır; uygulama hesabın faturalandırma durumunu doğrulayamaz.
+
 Canlı kullanım için `.env.example` dosyasını `.env` olarak kopyalayıp yalnız backend tarafında `OPENAI_API_KEY` ve `OPENAI_MODEL` ayarlayın. Karşılaştırma için sabit model sürümü kullanın. Sunucuyu yeniden başlatıp dashboard sağlayıcısından OpenAI seçin. Anahtar frontend'e ve run kayıtlarına yazılmaz. Model boş bırakılırsa canlı seçenek devre dışıdır; sessizce başka model seçilmez.
 
-Adaptör tek sağlayıcının Responses API'sini yapılandırılmış JSON çıktısıyla kullanır. Açıklamalar, politika metinleri ve önceki ajan yanıtları güvenilmeyen veri olarak işlenir; modele shell, SQL, web veya araç yürütme yetkisi verilmez. Şema ve kanıt referansları kodla doğrulanır. Bir referansın bulunması, iddianın anlamsal doğruluğunu kanıtlamaz. API tasarımı için [official OpenAI documentation](https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=responses) kullanıldı.
+Adaptör OpenAI Responses veya Gemini generateContent API'sini yapılandırılmış JSON çıktısıyla, iki sabit sağlayıcı adresinden birine bağlanarak kullanır. Açıklamalar, politika metinleri ve önceki ajan yanıtları güvenilmeyen veri olarak işlenir; modele shell, SQL, web veya araç yürütme yetkisi verilmez. Şema ve kanıt referansları kodla doğrulanır. Bir referansın bulunması, iddianın anlamsal doğruluğunu kanıtlamaz. API tasarımı için [OpenAI belgeleri](https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=responses) ve [Gemini API referansı](https://ai.google.dev/api/generate-content) kullanıldı.
 
 Çağrı/girdi/çıktı sınırları `.env` üzerinden ayarlanır. Her gerçek çağrının rolü, model kimliği, prompt sürümü/hash'i ve kullanım bilgisi audit'e girer. Fiyatlar sağlanmazsa maliyet `null` olur. Ağ hatasında tüketilmiş ancak sağlayıcının raporlamadığı tokenlar biliniyormuş gibi yazılmaz. Canlı çağrı yapılabilmesi, sağlayıcı hesabındaki erişim ve API kotasına bağlıdır.
 
