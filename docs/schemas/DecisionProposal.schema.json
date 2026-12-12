@@ -1,0 +1,65 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "recommendation": {
+      "enum": [
+        "CLOSE",
+        "REVIEW",
+        "ESCALATE"
+      ],
+      "title": "Recommendation",
+      "type": "string"
+    },
+    "rationale": {
+      "minLength": 1,
+      "title": "Rationale",
+      "type": "string"
+    },
+    "supporting_evidence_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Supporting Evidence Ids",
+      "type": "array"
+    },
+    "opposing_evidence_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Opposing Evidence Ids",
+      "type": "array"
+    },
+    "missing_information": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Missing Information",
+      "type": "array"
+    },
+    "alternative_explanations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Alternative Explanations",
+      "type": "array"
+    },
+    "policy_refs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Policy Refs",
+      "type": "array"
+    }
+  },
+  "required": [
+    "recommendation",
+    "rationale",
+    "supporting_evidence_ids",
+    "opposing_evidence_ids",
+    "missing_information",
+    "alternative_explanations",
+    "policy_refs"
+  ],
+  "title": "DecisionProposal",
+  "type": "object"
+}

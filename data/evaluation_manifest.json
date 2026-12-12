@@ -1,0 +1,48 @@
+{
+  "splits": {
+    "dev": [
+      "FGS-001",
+      "FGS-002",
+      "FGS-003"
+    ],
+    "test": [
+      "FGS-004",
+      "FGS-005",
+      "FGS-006"
+    ]
+  },
+  "rubric_version": "local-rubric-1.0",
+  "rubric": "Referanslar model çalıştırılmadan 2026-11-03 tarihinde sabitlenmiştir. CLOSE: yeterli profil ve birleşik gösterge yok. REVIEW: önemli profil bilinmiyor veya tekil açıklanmamış gösterge. ESCALATE: yüksek giriş-çıkış oranı ve graph göstergesi ile birleşik toplama/dağıtma veya normalize profil uyumsuzluğu. Bunlar hukuk veya gerçek suç etiketleri değildir.",
+  "limitations": [
+    "Altı elle yazılmış vaka; geliştirme ve test yapıları benzerdir. Test ayrımı mekanik protokol doğrulamasıdır, genelleme kanıtı değildir.",
+    "Kontrollü fixture sonuçları AMLSim veya gerçek model başarısı olarak sunulamaz."
+  ],
+  "references": {
+    "FGS-001": {
+      "rationale": "Önceden tanımlanmış profil ve pencere kapsamında birleşik gösterge yok.",
+      "recommendation": "CLOSE"
+    },
+    "FGS-005": {
+      "rationale": "Meslek ve gelir bilinmiyor; ek bağlam gereklidir.",
+      "recommendation": "REVIEW"
+    },
+    "FGS-002": {
+      "rationale": "Meslek ve gelir bilinmiyor; ek bağlam gereklidir.",
+      "recommendation": "REVIEW"
+    },
+    "FGS-006": {
+      "rationale": "Birden çok gönderici ve alıcı ile yüksek giriş-çıkış oranı ve normalize profil uyumsuzluğu birlikte mevcut.",
+      "recommendation": "ESCALATE"
+    },
+    "FGS-003": {
+      "rationale": "Birden çok gönderici ve alıcı ile yüksek giriş-çıkış oranı ve normalize profil uyumsuzluğu birlikte mevcut.",
+      "recommendation": "ESCALATE"
+    },
+    "FGS-004": {
+      "rationale": "Önceden tanımlanmış profil ve pencere kapsamında birleşik gösterge yok.",
+      "recommendation": "CLOSE"
+    }
+  },
+  "protocol_version": "1.0",
+  "frozen_on": "2026-11-03"
+}

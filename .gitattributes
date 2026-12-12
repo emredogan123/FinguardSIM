@@ -1,0 +1,6 @@
+* text=auto eol=lf
+# Preserve original benchmark bytes: provenance hashes are checked on load.
+data/raw/amlsim/** -text
+*.jpg binary
+*.png binary
+*.pdf binary

@@ -1,0 +1,84 @@
+# FinGuardSim
+
+[Kullanım senaryoları (PDF)](output/pdf/FinGuardSim_Use_Cases.pdf) · [Arayüz düzenlemesi](docs/ui-redesign.md) · [Doğrulama durumu](docs/validation-report.md)
+
+![Dashboard](artifacts/dashboard-redesign.jpg)
+
+Sentetik bir AML alarmını; işlem, müşteri profili, hesap ağı ve kontrollü politika kanıtlarıyla inceleyen yerel araştırma prototipi. Öneriler `CLOSE`, `REVIEW` veya `ESCALATE`; teknik hatalar ayrı `FAILED` durumudur.
+
+## Yerel çalıştırma
+
+Python 3.12+ ve Node.js 22.12+ gerekir. PowerShell'de proje kökünden:
+
+```powershell
+.\scripts\setup.ps1
+.\scripts\start.ps1
+```
+
+Dashboard: <http://127.0.0.1:8000> · API şeması: <http://127.0.0.1:8000/docs>
+
+Bu çalışma alanında bağımlılıklar `.venv` ve `frontend/node_modules` içine kurulur; kurulmuş ortamda yalnız `start.ps1` yeterlidir. Sistem `python` komutu çalışmıyorsa kurulumda `-PythonPath 'C:\tam\yol\python.exe'` kullanın. Betik çalıştırma ilkesi engel çıkarırsa aşağıdaki doğrudan komutları kullanın; sistem güvenlik ayarını değiştirmeniz gerekmez.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements-lock.txt
+cd frontend
+npm.cmd ci
+npm.cmd run build
+cd ..
+.\.venv\Scripts\python.exe -m uvicorn finguardsim.app:create_app --factory --app-dir backend --host 127.0.0.1 --port 8000
+```
+
+Vaka seçin, varyantı ve sağlayıcıyı seçerek incelemeyi başlatın. Sonuçtan kanıta, araç çıktısına, kaynak işlemine ve politika bölümüne ulaşabilirsiniz. Her inceleme yeni bir run oluşturur; geçmiş sonuçları audit sekmesinden açabilirsiniz.
+
+## Demo ve canlı LLM
+
+Varsayılan `demo` adaptörü, deterministik araçlar ve açık yerel araştırma ölçütlerinden yapılandırılmış test yanıtları üretir. **Gerçek LLM çağrısı yapmaz; model kalitesi, çok ajanlı mimari üstünlüğü veya analist zaman tasarrufu kanıtı değildir.** B0 tamamen kural baseline'dır.
+
+Canlı kullanım için `.env.example` dosyasını `.env` olarak kopyalayıp yalnız backend tarafında `OPENAI_API_KEY` ve `OPENAI_MODEL` ayarlayın. Karşılaştırma için sabit model sürümü kullanın. Sunucuyu yeniden başlatıp dashboard sağlayıcısından OpenAI seçin. Anahtar frontend'e ve run kayıtlarına yazılmaz. Model boş bırakılırsa canlı seçenek devre dışıdır; sessizce başka model seçilmez.
+
+Adaptör tek sağlayıcının Responses API'sini yapılandırılmış JSON çıktısıyla kullanır. Açıklamalar, politika metinleri ve önceki ajan yanıtları güvenilmeyen veri olarak işlenir; modele shell, SQL, web veya araç yürütme yetkisi verilmez. Şema ve kanıt referansları kodla doğrulanır. Bir referansın bulunması, iddianın anlamsal doğruluğunu kanıtlamaz. API tasarımı için [official OpenAI documentation](https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=responses) kullanıldı.
+
+Çağrı/girdi/çıktı sınırları `.env` üzerinden ayarlanır. Her gerçek çağrının rolü, model kimliği, prompt sürümü/hash'i ve kullanım bilgisi audit'e girer. Fiyatlar sağlanmazsa maliyet `null` olur. Ağ hatasında tüketilmiş ancak sağlayıcının raporlamadığı tokenlar biliniyormuş gibi yazılmaz. Canlı çağrı yapılabilmesi, sağlayıcı hesabındaki erişim ve API kotasına bağlıdır.
+
+## Mimari ve veri
+
+- FastAPI + Pydantic: vaka/kanıt/run/karar sözleşmeleri ve arka plan çalıştırma.
+- Decimal + NetworkX: para birimi bazında sayısal ve graph hesapları.
+- Sabit yerel koleksiyon üzerinde kontrollü anahtar sözcük retrieval.
+- Sonlu akış: uzman roller → Investigator → Critic → en fazla bir düzeltme → Decision.
+- SQLAlchemy: vaka, run, kanıt ve audit tabloları. Audit eklenir; geçmiş satırları yeniden yazılmaz.
+- React + TypeScript: vaka listesi ve ayrıntısı, kaynak bağlantıları ve audit.
+
+SQLite, servis kurmadan yerel çalıştırma için varsayılandır; veriler `artifacts/finguardsim.db` içine kalıcı yazılır. PostgreSQL kullanmak için:
+
+```powershell
+$env:POSTGRES_PASSWORD='yerel-parolaniz'
+docker compose up -d
+$env:DATABASE_URL='postgresql+psycopg://finguard:URL_ENCODED_PASSWORD@localhost:5432/finguard'
+.\scripts\start.ps1
+```
+
+PostgreSQL sürücüsü ve şema yolu bulunur; yerel doğrulamalar SQLite üzerinde yapılmıştır. Tek uygulama süreci kullanın. Süreç yarıda kesilirse açık run yeniden başlatmada `FAILED` olur; yeni run ile tekrar denenir. Çok süreçli dağıtık iş yürütme bu teslimin kapsamı değildir.
+
+Kaynaklar, lisanslar, alan eşlemeleri ve sınırlamalar [docs/sources.md](docs/sources.md) içinde; geliştirme eşlemesi [docs/implementation-plan.md](docs/implementation-plan.md) içindedir. JSON sözleşmeleri [docs/schemas](docs/schemas) altında bulunur. Aynı vaka kimliği farklı içerikle üzerine yazılamaz; yeni veri sürümüne yeni kimlik verin. İnceleme penceresi dışındaki işlemler ve gelecekte öğrenilmiş profil bilgileri reddedilir; gelecekte yayımlanmış politika bölümleri retrieval'a alınmaz.
+
+`POST /api/cases` ortak vaka JSON'unu kabul eder. Örnek istek şemaları `/docs` içinde görünür. Veri etiketleri karar girdisi olarak kabul edilmez. Ham veri, gözlem, model yorumu ve simüle edilmiş bağlam ayrı tutulur. Profilde bulunmayan gelir ve meslek uydurulmaz. Para birimleri dönüşüm olmadan birleştirilmez. Gelir/akış oranları ve graph eşikleri yerel araştırma göstergeleridir; yasal eşik veya suç olasılığı değildir.
+
+## Doğrulama ve deneyler
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+$env:PYTHONPATH='backend'
+.\.venv\Scripts\python.exe -m finguardsim.experiments --provider demo --split test --repeats 2 --output artifacts/experiments-demo.json
+```
+
+Aynı komutta `--provider openai` canlı deney yapar. API anahtarı/model yoksa başlamadan hata verir. Kilitli test listesi tüm B0–B3 ve `no_critic`/`no_graph`/`no_rag` koşullarında aynıdır. Geliştirme ve test vakaları ayrıdır. Özel referans öneriler modele veya retrieval'a aktarılmaz. Graph/RAG çıkarımı bilgi erişimini de değiştirir; etkiler yalnız ajan mimarisine atfedilemez. Toplam token bütçesi varyantlar arasında eşitlenmemiştir; sınırlar ve tüketim açık kaydedilir.
+
+Rapor; confusion matrix, sınıf başına precision/recall/F1, yanlış kapatma, gereksiz escalation, REVIEW, tekrar tutarlılığı, hata oranları, süre ve kullanım ölçümlerini içerir. Her oran paydasını belirtir. İddia desteği ve kaynak ilgililiği için insan anotasyonu yoksa değerler `null` kalır. Protokol ve mevcut raporu insan anotasyonlarıyla puanlama komutları [docs/experiment-protocol.md](docs/experiment-protocol.md) içindedir.
+
+Canlı model deneyleri, kör uzman referans kararları ve insan tarafından anlamsal kaynak değerlendirmesi tamamlanmadan tezde üstünlük veya genellenebilir doğruluk iddiası kurulamaz. Küçük kontrollü örneklerdeki başarı yalnız mekanik doğrulama olarak raporlanır.
+
+## Geliştirme
+
+Backend komutunu bir terminalde çalıştırın. Başka terminalde `cd frontend; npm.cmd run dev` ile Vite arayüzü <http://127.0.0.1:5173> adresinde açılır; `/api` backend'e yönlendirilir. Python model değişikliğinden sonra `PYTHONPATH=backend` ile `scripts/export_schemas.py` sözleşmeleri yeniden üretir.

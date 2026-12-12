@@ -1,0 +1,481 @@
+{
+  "version": "1.0",
+  "date": "2026-12-04",
+  "use_cases": [
+    {
+      "id": "UC-01",
+      "name": "Vaka listesini görüntüleme ve arama",
+      "actor": "Uyum analisti / araştırmacı",
+      "channel": "Dashboard",
+      "description": "Var olan sentetik AML alarmları arasında inceleme yapılacak vakayı bulmak.",
+      "preconditions": [
+        "Yerel uygulama erişilebilir; vaka kayıtları yüklenmiştir."
+      ],
+      "postconditions": [
+        "Arama ölçütüne uyan vakalar listelenir; kayıtlar değiştirilmez."
+      ],
+      "normal_flow": [
+        "Kullanıcı Vaka incelemeleri ekranını açar.",
+        "Sistem vaka/alarm kimliği, veri kaynağı, işlem/hesap sayısı ve inceleme anını listeler.",
+        "Kullanıcı Vaka ara alanına vaka, alarm, veri seti veya hesap kimliği girer.",
+        "Sistem listeyi girilen metne göre filtreler.",
+        "Kullanıcı bir vaka satırını seçer; UC-02 başlar."
+      ],
+      "alternative_flows": [
+        "3a. Kullanıcı aramayı temizler; tüm kayıtlar yeniden listelenir.",
+        "4a. Eşleşme yoksa sistem boş sonuç mesajı gösterir."
+      ],
+      "exceptions": [
+        "Vaka API isteği başarısızsa hata mesajı gösterilir; boş sonuç ile teknik hata ayrı değerlendirilir."
+      ],
+      "related": [
+        "UC-02"
+      ],
+      "requirements": [
+        "F01",
+        "F11"
+      ],
+      "example": "FGS-005 araması ile eksik profilli kontrollü vaka bulunur."
+    },
+    {
+      "id": "UC-02",
+      "name": "Vaka bağlamını, işlemleri ve hesap ağını inceleme",
+      "actor": "Uyum analisti",
+      "channel": "Dashboard",
+      "description": "Alarmın kapsamını, bilinen müşteri bilgisini ve gözlenen transfer ilişkilerini anlamak.",
+      "preconditions": [
+        "UC-01 ile bir vaka seçilmiştir."
+      ],
+      "postconditions": [
+        "Kullanıcı kaynak veri ile eksik/simüle edilmiş bağlamı ayırt edebilir."
+      ],
+      "normal_flow": [
+        "Sistem Genel bakış ekranında hesap ağını, müşteri profilini ve varsa seçili run kararını gösterir.",
+        "Kullanıcı meslek, aylık gelir, bilgi kaynağı ve simülasyon etiketlerini inceler.",
+        "Kullanıcı eksik alanları ve gözlem aralığını kontrol eder.",
+        "Kullanıcı İşlemler sekmesini açar.",
+        "Sistem işlem kimliği, zaman, gönderen, alıcı, tutar, para birimi ve açıklamayı gösterir.",
+        "Kullanıcı yönlü graph üzerinden ilişkili hesapları inceler."
+      ],
+      "alternative_flows": [
+        "2a. Profil alanı yoksa Bilinmiyor gösterilir; sıfır gelir varsayılmaz.",
+        "6a. no_graph run seçiliyse ham veri ağı görünür kalabilir; ağın bu run analizinden çıkarıldığı açıklanır."
+      ],
+      "exceptions": [
+        "İlgili vaka/run yüklenemezse hata gösterilir; mevcut olmayan bağlam türetilmez."
+      ],
+      "related": [
+        "UC-01",
+        "UC-04",
+        "UC-05"
+      ],
+      "requirements": [
+        "F01",
+        "F03",
+        "F04",
+        "F05",
+        "F11"
+      ],
+      "example": "AMLSIM-1: 26 işlem; meslek, gelir, gerçek para birimi ve dış işlem kapsamı eksiktir."
+    },
+    {
+      "id": "UC-03",
+      "name": "Alarm incelemesini başlatma",
+      "actor": "Uyum analisti; ikincil dış aktör: yalnız canlı modda LLM sağlayıcısı",
+      "channel": "Dashboard / Run API",
+      "description": "Seçilen varyantla sonlu inceleme akışını başlatıp izlenebilir öneri üretmek.",
+      "preconditions": [
+        "Geçerli vaka seçilmiştir.",
+        "B1-B3 için demo veya yapılandırılmış canlı sağlayıcı seçilebilir; canlı anahtar/model backend tarafındadır."
+      ],
+      "postconditions": [
+        "Yeni run_id oluşur; tamamlanırsa SUCCEEDED ve şemalı öneri saklanır.",
+        "Hata varsa FAILED ve hata/audit bilgisi saklanır; geçerli karar yerine REVIEW uydurulmaz."
+      ],
+      "normal_flow": [
+        "Kullanıcı B0, B1, B2 veya B3 varyantını seçer.",
+        "Kullanıcı uygun sağlayıcıyı ve B3 için varsa modül çıkarma seçeneğini belirler.",
+        "Kullanıcı İncelemeyi başlat düğmesine basar.",
+        "Sistem ayrı run oluşturur ve RUNNING durumunu gösterir.",
+        "Sistem deterministik işlem/KYC/graph kanıtlarını ve uygun kontrollü kaynakları üretir.",
+        "Seçili varyantın rol akışı yürütülür; B3 Critic gerek görürse en fazla bir düzeltme turu uygulanır.",
+        "Sistem önerinin şemasını, eksik bilgi ve referanslarını doğrular; sonucu kaydeder.",
+        "Dashboard durum sorgulamalarıyla sonucu günceller."
+      ],
+      "alternative_flows": [
+        "2a. B0 kural baseline çalışır; sağlayıcı seçimi devre dışıdır.",
+        "2b. B3 dışındaki varyantlarda modül çıkarma seçimi devre dışıdır.",
+        "6a. B1 tek ajan; B2 uzmanlar ve Investigator içerir, Critic içermez.",
+        "6b. Demo gerçek LLM çağırmaz; kontrollü test çıktısı olarak etiketlenir."
+      ],
+      "exceptions": [
+        "Canlı sağlayıcı yapılandırılmamışsa seçenek kullanılamaz; doğrudan API isteği reddedilir.",
+        "Araç/LLM hatası, bütçe aşımı veya geçersiz referans run durumunu FAILED yapar."
+      ],
+      "related": [
+        "UC-04",
+        "UC-07",
+        "UC-08",
+        "UC-09"
+      ],
+      "requirements": [
+        "F02",
+        "F03-F10"
+      ],
+      "example": "FGS-005 üzerinde B3 + demo seçimi; eksik profilli vaka için gerekçeli REVIEW çıktısı beklenir."
+    },
+    {
+      "id": "UC-04",
+      "name": "Karar önerisini ve belirsizlikleri değerlendirme",
+      "actor": "Uyum analisti",
+      "channel": "Dashboard",
+      "description": "Önerinin gerekçesini, karşı kanıtı, eksikleri ve alternatif açıklamaları değerlendirmek.",
+      "preconditions": [
+        "Bir run seçilmiştir; karar incelemesi için run SUCCEEDED olmalıdır."
+      ],
+      "postconditions": [
+        "Kullanıcı önerinin dayanağını görür; platformda resmî bildirim veya bankacılık aksiyonu oluşmaz."
+      ],
+      "normal_flow": [
+        "Kullanıcı Genel bakış sekmesinde seçili run bilgisini kontrol eder.",
+        "Sistem CLOSE, REVIEW veya ESCALATE önerisini ve gerekçesini gösterir.",
+        "Kullanıcı destekleyen ve varsa karşı çıkan kanıt bağlantılarını inceler.",
+        "Kullanıcı tamamlanması gereken bilgileri ve varsa alternatif açıklama hipotezlerini okur.",
+        "Kullanıcı gerekirse kanıt veya politika bağlantısını açar."
+      ],
+      "alternative_flows": [
+        "2a. CLOSE mevcut alarmın kapatılmasını destekleyen öneridir.",
+        "2b. REVIEW ek bilgi/değerlendirme önerisidir.",
+        "2c. ESCALATE insan uyum uzmanına ileri inceleme önerisidir.",
+        "1a. RUNNING durumunda bekleme görünümü; FAILED durumunda teknik hata görünümü gösterilir."
+      ],
+      "exceptions": [
+        "Başarılı run içinde geçerli öneri yoksa karar yok görünümü gösterilir; kullanıcı yeni inceleme başlatabilir."
+      ],
+      "related": [
+        "UC-05",
+        "UC-06",
+        "UC-09"
+      ],
+      "requirements": [
+        "F07",
+        "F08",
+        "F09",
+        "F11"
+      ],
+      "example": "FGS-004 / FGS-005 / FGS-006 kontrollü referansları sırasıyla CLOSE / REVIEW / ESCALATE senaryolarıdır."
+    },
+    {
+      "id": "UC-05",
+      "name": "Karardan kanıta ve kaynak işleme iz sürme",
+      "actor": "Uyum analisti",
+      "channel": "Dashboard",
+      "description": "Bir bulgunun hangi araç ve özgün veri kayıtlarına dayandığını incelemek.",
+      "preconditions": [
+        "Seçili run içinde kanıt üretilmiştir."
+      ],
+      "postconditions": [
+        "Kanıt kimliği, araç, parametreler ve kaynak veri görüntülenir; veri değiştirilmez."
+      ],
+      "normal_flow": [
+        "Kullanıcı karar veya ajan bulgusundaki kanıt kimliğine tıklar.",
+        "Sistem ayrıntı penceresinde hesaplanan bulguyu ve üreten aracı gösterir.",
+        "Kullanıcı araç parametrelerini ve kaynak referanslarını inceler.",
+        "Kullanıcı bir işlem veya hesap referansını seçer.",
+        "Sistem ilgili özgün işlem/hesap kaydını gösterir.",
+        "Kullanıcı ayrıntı penceresini kapatır."
+      ],
+      "alternative_flows": [
+        "1a. Aynı kanıt Kanıtlar ve kaynaklar sekmesinden açılabilir.",
+        "4a. Politika referansı seçilirse kaynak bölümü UC-06 ile görüntülenir."
+      ],
+      "exceptions": [
+        "Görüntülenebilir referans yoksa kaynak bulunamadı görünümü oluşur.",
+        "Bulunmayan veya başka vakaya ait kanıt referansı, üretim sırasında başarılı öneri olarak kabul edilmez."
+      ],
+      "related": [
+        "UC-04",
+        "UC-06",
+        "UC-07"
+      ],
+      "requirements": [
+        "F03",
+        "F05",
+        "F10",
+        "F11"
+      ],
+      "example": "AMLSIM-1:transactions kanıtı üzerinden AMLSIM-TX-12 kaydının tutar ve yönüne ulaşılır."
+    },
+    {
+      "id": "UC-06",
+      "name": "Kullanılan politika kaynaklarını inceleme",
+      "actor": "Uyum analisti",
+      "channel": "Dashboard",
+      "description": "Öneride kullanılan kontrollü kaynakların bölüm, sürüm ve kapsamını değerlendirmek.",
+      "preconditions": [
+        "Politika koleksiyonu yüklenmiştir; run kaynaklarını görmek için ilgili run seçilidir."
+      ],
+      "postconditions": [
+        "Kullanıcı kullanılan kaynaklar ile koleksiyonun tamamını ve yerel rubrik ile rehber ayrımını görür."
+      ],
+      "normal_flow": [
+        "Kullanıcı karar atfından veya Kanıtlar ve kaynaklar sekmesinden kaynak kimliğini seçer.",
+        "Sistem kaynak başlığı, bölüm, yargı alanı, tür, sürüm ve metni açar.",
+        "Kullanıcı bu run için getirilen kaynakları tam koleksiyonla karşılaştırır.",
+        "Kullanıcı gerekirse Asıl kaynağı aç bağlantısını kullanır.",
+        "Kullanıcı kaynağın iddiayı gerçekten destekleyip desteklemediğini değerlendirir."
+      ],
+      "alternative_flows": [
+        "1a. no_rag koşulunda kullanılan kaynaklar boş olabilir; tam koleksiyon listesi kullanım kanıtı sayılmaz.",
+        "4a. Yerel rubrik yerel metne, FATF özeti dış kaynak belgesine yönlendirir."
+      ],
+      "exceptions": [
+        "Dış belgeye erişilemiyorsa bağlantı hedefi açılamaz; bu durum yeni kaynak bulunduğu anlamına gelmez.",
+        "Uygun kaynak bulunmaması retrieval/audit kaydında korunur."
+      ],
+      "related": [
+        "UC-04",
+        "UC-05",
+        "UC-12"
+      ],
+      "requirements": [
+        "F06",
+        "F10",
+        "F11"
+      ],
+      "example": "FATF-RBA-2014-59-60 uluslararası rehber özetidir; FGS-RUBRIC-1 yerel araştırma ölçütüdür."
+    },
+    {
+      "id": "UC-07",
+      "name": "Uzman bulgularını ve Critic denetimini inceleme",
+      "actor": "Uyum analisti / araştırmacı",
+      "channel": "Dashboard",
+      "description": "Uzman yorumları, birleştirilmiş değerlendirme ve gerekçe denetimini izlemek.",
+      "preconditions": [
+        "İlgili varyantta bulgu üretilmiş bir run seçilmiştir."
+      ],
+      "postconditions": [
+        "Kullanıcı yorumları, kanıt atıflarını, eksikleri ve varsa düzeltme turunu görebilir."
+      ],
+      "normal_flow": [
+        "Kullanıcı Ajan bulguları sekmesini açar.",
+        "Sistem işlem, profil, graph ve politika uzmanı bulgularını uygulanmış modüller ölçüsünde listeler.",
+        "Kullanıcı Investigator değerlendirmesini ve kanıt/karşı kanıt bağlantılarını inceler.",
+        "B3 ve etkin Critic varsa kullanıcı sorunları, desteksiz iddiaları ve gözden kaçan alternatifleri okur.",
+        "Düzeltme yapılmışsa kullanıcı düzeltilmiş Investigator çıktısını inceler."
+      ],
+      "alternative_flows": [
+        "2a. B0 deterministik bulguları gösterebilir; bunlar LLM çıktısı değildir.",
+        "2b. B1 tek öneri üretir; ayrı uzman bulgu listesi olmayabilir.",
+        "4a. B2 veya no_critic koşulunda Critic yoktur; denetim yapılmış gibi sunulmaz."
+      ],
+      "exceptions": [
+        "Bulgu yoksa boş durum görünümü gösterilir.",
+        "Critic sorunsuz sonucu, model iddiasının doğruluk garantisi değildir."
+      ],
+      "related": [
+        "UC-03",
+        "UC-05",
+        "UC-08"
+      ],
+      "requirements": [
+        "F07",
+        "F08",
+        "F11"
+      ],
+      "example": "İncelenen FGS-005 demo run ekranında alternatif hipotez uyarısı ve 1/1 düzeltme turu görülmüştür."
+    },
+    {
+      "id": "UC-08",
+      "name": "Run geçmişini, audit ve kaynak tüketimini inceleme",
+      "actor": "Araştırmacı / uyum analisti",
+      "channel": "Dashboard",
+      "description": "Bir çalıştırmanın teknik geçmişini ve ölçülen süre/kullanımını incelemek.",
+      "preconditions": [
+        "Vaka seçilmiştir; geçmiş için en az bir run bulunur."
+      ],
+      "postconditions": [
+        "Seçilen run diğer runlardan ayrı değerlendirilir; audit geçmişi değiştirilmez."
+      ],
+      "normal_flow": [
+        "Kullanıcı Audit ve geçmiş sekmesini açar.",
+        "Sistem çalıştırma geçmişini ve seçili run zaman çizelgesini gösterir.",
+        "Kullanıcı geçmişten başka bir run seçer.",
+        "Sistem o run için araç, retrieval, ajan, doğrulama ve varsa hata adımlarını gösterir.",
+        "Kullanıcı süre, çağrı/token sayısı, maliyet ve sürüm bilgilerini inceler."
+      ],
+      "alternative_flows": [
+        "5a. Demo run için gerçek LLM çağrı/token sayısı sıfırdır.",
+        "5b. Fiyat veya kullanım bilgisi hesaplamaya yetmiyorsa maliyet hesaplanamıyor olarak gösterilir."
+      ],
+      "exceptions": [
+        "Run listesi alınamazsa hata gösterilir.",
+        "Run kaydı yoksa geçmiş boş görünür; uygulama geçmiş üretmez."
+      ],
+      "related": [
+        "UC-07",
+        "UC-09",
+        "UC-10"
+      ],
+      "requirements": [
+        "F10",
+        "F11"
+      ],
+      "example": "Aynı vaka için B0 ile B3 geçmişi ayrı kimliklerle seçilerek araç ve rol adımları incelenir."
+    },
+    {
+      "id": "UC-09",
+      "name": "Aynı vakayı yeniden çalıştırma",
+      "actor": "Uyum analisti / araştırmacı",
+      "channel": "Dashboard",
+      "description": "Yeni koşullarla tekrar inceleme yapmak ve önceki sonucu korumak.",
+      "preconditions": [
+        "Vaka seçilmiştir; arayüzde seçili run RUNNING durumunda değildir."
+      ],
+      "postconditions": [
+        "Yeni ve farklı run_id üretilir; eski run ve audit kaydı korunur."
+      ],
+      "normal_flow": [
+        "Kullanıcı vaka ayrıntısını açar ve önceki run bilgisini kontrol eder.",
+        "Kullanıcı aynı veya farklı varyant/sağlayıcı ayarını seçer.",
+        "Kullanıcı incelemeyi yeniden başlatır; UC-03 yürütülür.",
+        "Sistem yeni run sonucunu gösterir.",
+        "Kullanıcı Audit ve geçmiş üzerinden önceki runı açarak sonuçları ayrı ayrı inceler."
+      ],
+      "alternative_flows": [
+        "2a. B3 seçiliyse modül çıkarma koşulu değiştirilebilir.",
+        "1a. Önceki run FAILED ise hata kontrol edildikten sonra yeni run başlatılır."
+      ],
+      "exceptions": [
+        "RUNNING run görüntülenirken başlat düğmesi devre dışıdır; bitiş veya teknik durum açıklığı beklenir.",
+        "Yeni run başarısız olsa bile eski başarılı sonuç silinmez."
+      ],
+      "related": [
+        "UC-03",
+        "UC-08",
+        "UC-12"
+      ],
+      "requirements": [
+        "F02",
+        "F10",
+        "F12"
+      ],
+      "example": "FGS-006 önce tam B3, sonra B3/no_graph ile ayrı runlarda incelenebilir."
+    },
+    {
+      "id": "UC-10",
+      "name": "Seçili run kaydını dışa aktarma",
+      "actor": "Araştırmacı / uyum analisti",
+      "channel": "Dashboard",
+      "description": "Seçili çalıştırmanın ayrıntılarını yerel JSON dosyası olarak almak.",
+      "preconditions": [
+        "Dışa aktarılacak run seçilmiştir; Run kaydı düğmesi görünür."
+      ],
+      "postconditions": [
+        "Tarayıcı indirimi tamamlanırsa run_id.json dosyası yerel olarak alınır."
+      ],
+      "normal_flow": [
+        "Kullanıcı doğru runın seçili olduğunu kontrol eder.",
+        "Kullanıcı Run kaydı düğmesine basar.",
+        "Arayüz mevcut seçili run nesnesini JSON biçimine dönüştürür.",
+        "Tarayıcı dosya indirme işlemini başlatır.",
+        "Kullanıcı dosyada run_id, öneri, kanıt, audit ve kullanım alanlarını inceleyebilir."
+      ],
+      "alternative_flows": [
+        "1a. FAILED run seçiliyse hata ve o ana kadar kaydedilmiş bilgiler aktarılabilir."
+      ],
+      "exceptions": [
+        "Tarayıcı indirmeyi engellerse dosya oluşmayabilir; indirildiği doğrulanmadan başarı varsayılmaz.",
+        "RUNNING run dışa aktarılırsa dosya o anki görüntüdür; sonradan otomatik güncellenmez."
+      ],
+      "related": [
+        "UC-08"
+      ],
+      "requirements": [
+        "F10",
+        "F11"
+      ],
+      "example": "Dışa aktarım PDF raporu değildir; uygulamanın mevcut run JSON indirme işlevini tanımlar."
+    },
+    {
+      "id": "UC-11",
+      "name": "Ortak sözleşmeyle vaka içe aktarma",
+      "actor": "Veri hazırlayan araştırmacı / API istemcisi",
+      "channel": "API; dashboardda aktarım formu yok",
+      "description": "Var olan alarmı ve ilişkili veriyi doğrulanmış Case kaydı olarak sisteme almak.",
+      "preconditions": [
+        "Araştırmacının sentetik alarm/veri kaynağı ve Case şemasına uygun JSON girdisi vardır.",
+        "Backend API erişilebilirdir."
+      ],
+      "postconditions": [
+        "Geçerli ve yeni kimlikli vaka kalıcı kaydedilir; ret durumunda bozuk vaka kaydedilmez."
+      ],
+      "normal_flow": [
+        "Araştırmacı case_id, alert_id, kaynak/sürüm, hesaplar, işlemler ve zaman penceresini hazırlar.",
+        "API istemcisi POST /api/cases isteğini gönderir.",
+        "Sistem şema, kimlik, hesap/işlem ilişkileri, miktar ve zaman koşullarını doğrular.",
+        "Sistem eksik profil alanlarını açıkça korur.",
+        "Sistem vaka kaydını döndürür; dashboard yeniden yüklendiğinde vaka listelenebilir."
+      ],
+      "alternative_flows": [
+        "3a. Aynı kimlik ve aynı içerik tekrar gönderilirse mevcut kayıt korunur.",
+        "3b. Aynı kimlikle farklı içerik gönderilirse HTTP 409 döner; yeni kimlik/sürüm gerekir."
+      ],
+      "exceptions": [
+        "Bozuk şema, negatif miktar, bilinmeyen hesap veya pencere dışı işlem HTTP 422 ile reddedilir.",
+        "Gelecekte öğrenilen zaman damgalı profil bağlamı geçmiş incelemeye alınmaz."
+      ],
+      "related": [
+        "UC-01",
+        "UC-03"
+      ],
+      "requirements": [
+        "F01",
+        "F10"
+      ],
+      "example": "AMLSim adaptörü kayıtları ve kontrollü örnekler aynı Case sözleşmesine uyar; gerçek müşteri verisi entegrasyonu değildir."
+    },
+    {
+      "id": "UC-12",
+      "name": "Baseline ve modül çıkarma deneylerini yürütme",
+      "actor": "Araştırmacı",
+      "channel": "Komut satırı; dashboardda toplu deney sayfası yok",
+      "description": "Aynı kilitli vakalarda karar, tutarlılık, süre ve kullanım karşılaştırmasını üretmek.",
+      "preconditions": [
+        "Geliştirme/test ayrımı ve referans öneriler model çıktısından önce belirlenmiştir.",
+        "Deney manifesti, veri ve politikalar yüklenebilir; canlı deney için sağlayıcı yapılandırılmıştır."
+      ],
+      "postconditions": [
+        "Her koşul/tekrar ayrı run olarak deney veritabanına kaydedilir; JSON deney raporu oluşur.",
+        "Ölçülmeyen semantik destek alanları boş/null kalır."
+      ],
+      "normal_flow": [
+        "Araştırmacı split, sağlayıcı, tekrar sayısı ve çıktı dosyasını belirler.",
+        "Deney CLI kilitli listeyi, referansları ve ayrım koşullarını doğrular.",
+        "B0-B3 ile B3/no_critic, B3/no_graph, B3/no_rag aynı vaka listesinde çalıştırılır.",
+        "Sistem tekrarları, süreyi, kullanım ve teknik durumları kaydeder.",
+        "Sistem confusion matrix, sınıf ölçümleri, yanlış kapatma, gereksiz escalation, REVIEW ve tutarlılık ölçümlerini üretir.",
+        "Sistem kanıt/model karşılaştırma bütünlüğünü ve bilgi erişimi farklarını raporlar.",
+        "Araştırmacı raporu yorumlar; varsa insan anotasyonlarıyla mevcut raporu ayrıca puanlar."
+      ],
+      "alternative_flows": [
+        "1a. Demo deney mekanik protokolü doğrular; model üstünlüğü kanıtı değildir.",
+        "7a. İnsan anotasyonu yoksa kaynak ilgililiği ve iddia desteği ölçülmemiş kalır."
+      ],
+      "exceptions": [
+        "Canlı model/anahtar eksikse deney başlamadan reddedilir.",
+        "Eksik vaka, çakışan dev/test listesi veya değişen manifest karşılaştırmayı engeller.",
+        "FAILED runlar karar başarısı paydasından çıkarılır; hata sayısı ayrıca raporlanır."
+      ],
+      "related": [
+        "UC-03",
+        "UC-08",
+        "UC-09"
+      ],
+      "requirements": [
+        "F12"
+      ],
+      "example": "3 test vakası x 7 koşul x 2 tekrar = 42 run. Graph/RAG çıkarımı bilgi erişimini değiştirir; etki yalnız ajan mimarisine bağlanmaz."
+    }
+  ]
+}

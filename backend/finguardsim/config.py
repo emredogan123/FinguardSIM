@@ -1,0 +1,41 @@
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def load_env(path: Path = ROOT / ".env") -> None:
+    if path.exists():
+        for line in path.read_text(encoding="utf-8-sig").splitlines():
+            if line.strip() and not line.lstrip().startswith("#") and "=" in line:
+                key, value = line.split("=", 1)
+                os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+@dataclass
+class Settings:
+    database_url: str = "sqlite:///./artifacts/finguardsim.db"
+    api_key: str = ""
+    model: str = ""
+    default_provider: str = "demo"
+    max_calls: int = 10
+    max_output_tokens: int = 1800
+    max_input_chars: int = 120000
+    timeout_seconds: float = 60
+    input_price: str = ""
+    output_price: str = ""
+    data_dir: Path = ROOT / "data"
+
+    @classmethod
+    def from_env(cls):
+        load_env()
+        return cls(database_url=os.getenv("DATABASE_URL", cls.database_url),
+                   api_key=os.getenv("OPENAI_API_KEY", ""), model=os.getenv("OPENAI_MODEL", ""),
+                   default_provider=os.getenv("LLM_PROVIDER", "demo"),
+                   max_calls=int(os.getenv("LLM_MAX_CALLS", "10")),
+                   max_output_tokens=int(os.getenv("LLM_MAX_OUTPUT_TOKENS", "1800")),
+                   max_input_chars=int(os.getenv("LLM_MAX_INPUT_CHARS", "120000")),
+                   timeout_seconds=float(os.getenv("LLM_TIMEOUT_SECONDS", "60")),
+                   input_price=os.getenv("LLM_INPUT_USD_PER_MILLION", ""),
+                   output_price=os.getenv("LLM_OUTPUT_USD_PER_MILLION", ""))

@@ -1,0 +1,73 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "evidence_id": {
+      "title": "Evidence Id",
+      "type": "string"
+    },
+    "case_id": {
+      "title": "Case Id",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "transaction",
+        "kyc",
+        "graph",
+        "policy"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "producer": {
+      "title": "Producer",
+      "type": "string"
+    },
+    "source_refs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Source Refs",
+      "type": "array"
+    },
+    "parameters": {
+      "additionalProperties": true,
+      "title": "Parameters",
+      "type": "object"
+    },
+    "finding": {
+      "additionalProperties": true,
+      "title": "Finding",
+      "type": "object"
+    },
+    "status": {
+      "default": "OK",
+      "enum": [
+        "OK",
+        "MISSING",
+        "ERROR"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "category": {
+      "default": "observation",
+      "enum": [
+        "observation",
+        "source"
+      ],
+      "title": "Category",
+      "type": "string"
+    }
+  },
+  "required": [
+    "evidence_id",
+    "case_id",
+    "kind",
+    "producer",
+    "source_refs",
+    "finding"
+  ],
+  "title": "Evidence",
+  "type": "object"
+}
