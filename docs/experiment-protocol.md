@@ -4,22 +4,21 @@
 
 CLI, dashboardun `DATABASE_URL` ayarından ayrı olarak varsayılan `artifacts/experiments.db` veritabanını kullanır. `--database-url` veya `EXPERIMENT_DATABASE_URL` ile deney deposu değiştirilebilir; PostgreSQL için ayrı bir deney veritabanı verilebilir. Yerel API tek worker ile çalıştırılmalıdır. API başlangıç kurtarması kendi deposundaki yarım kalan RUNNING kayıtlarını FAILED yapar; bu nedenle deney ve API süreçlerine aynı veritabanını verip biri çalışırken diğerini başlatmayın. Mevcut raporun `--evaluate-report` ile anotasyon değerlendirmesi hiçbir veritabanını veya modeli çağırmaz.
 
-Deney, `data/evaluation_manifest.json` içindeki dev/test ayrımını ve referans önerileri okur. İki bölümün kesişimi reddedilir. Referans dosyası Case, retrieval, Orchestrator ve sağlayıcıya verilmez. Referanslar karar kalitesi değerlendirmesi içindir; AML detection etiketleri otomatik olarak CLOSE/MONITOR/FURTHER_REVIEW/SEND_TO_COMPLIANCE_REVIEW etiketine dönüştürülmez. Referansların belirlenme yöntemi ve sınırlamaları veri kaynakları belgesinde tutulur. Kontrollü vaka sonuçları benchmarkın özgün verileriyle elde edilmiş başarı olarak yorumlanamaz.
+Deney, `data/evaluation_manifest.json` içindeki dev/test ayrımını ve referans önerileri okur. İki bölümün kesişimi reddedilir. Referans dosyası Case, retrieval, Orchestrator ve sağlayıcıya verilmez. Referanslar karar kalitesi değerlendirmesi içindir; AML detection etiketleri otomatik olarak CLOSE/REVIEW/ESCALATE etiketine dönüştürülmez. Referansların belirlenme yöntemi ve sınırlamaları veri kaynakları belgesinde tutulur. Kontrollü vaka sonuçları benchmarkın özgün verileriyle elde edilmiş başarı olarak yorumlanamaz.
 
 Başlangıçta vaka listesi, vakaların içerikleri, politika koleksiyonu ve referans dosyası hashlenir. Referans dosyasının çalışma sırasında değişmesi reddedilir. Her koşul aynı kilitli vaka listesine ve tekrar sayısına sahiptir. Sıra, vaka ve tekrar indeksine göre sabit biçimde döndürülür. Normal B0–B3 koşullarının fiilen ürettiği kanıt paketleri hash ile karşılaştırılır. Etiketler bu paketlere eklenmez. Graph ve RAG çıkarılması bilgi erişimini de değiştirir; bu fark yalnız ajan mimarisinin etkisi olarak yorumlanamaz. no_critic koşulu, B2 ile aynı sorumlulukları taşır ve açık ablation kontrolü olarak ayrıca kaydedilir.
 
 Toplam token/çağrı bütçesi eşitlenmez. Her çağrının üst sınırı ve toplam çağrı sınırı tüm koşullarda aynı backend konfigürasyonundan gelir. B1'in bir çağrısı ile uzman rollerin birden çok çağrısı arasında süre ve kullanım farkı raporlanır. B0 hiçbir LLM çağrısı yapmaz. Demo adaptörü de LLM çağırmaz; sıfır gerçek çağrı/token ve sıfır çağrı maliyeti raporlanır. Demo varyantları aynı deterministik araştırma ölçütünden beslendiği için bunlardan gerçek model kalitesi veya çok ajanlı yaklaşım üstünlüğü çıkarılamaz.
 
-Her çalışma ayrı run olarak veritabanına yazılır. JSON teslimi çalıştırma kimliklerini, kararları, kanıtları, audit adımlarını ve sürüm/kullanım bilgilerini içerir. Hata durumu FAILED kalır ve FURTHER_REVIEW kararı gibi gösterilmez. Başarısız koşular karar kalitesi paydalarına dahil edilmez; attempted, succeeded ve failed sayıları ayrı verilir. Süre istatistikleri başarısız koşuların da ölçülen sürelerini kapsar.
+Her çalışma ayrı run olarak veritabanına yazılır. JSON teslimi çalıştırma kimliklerini, kararları, kanıtları, audit adımlarını ve sürüm/kullanım bilgilerini içerir. Hata durumu FAILED kalır ve REVIEW kararı gibi gösterilmez. Başarısız koşular karar kalitesi paydalarına dahil edilmez; attempted, succeeded ve failed sayıları ayrı verilir. Süre istatistikleri başarısız koşuların da ölçülen sürelerini kapsar.
 
 Ölçüm tanımları:
 
 - Confusion matrix: satır referans, sütun önerilen karar; yalnız başarılı koşular.
 - Sınıf precision: doğru sınıf önerisi / o sınıfın tüm önerileri. Recall: doğru sınıf önerisi / o sınıfın tüm referansları. Payda sıfırsa değer null olur. F1 aynı sayımlardan hesaplanır.
-- Yanlış kapatma: referansı CLOSE dışında iken CLOSE verilen başarılı koşu / referansı CLOSE dışında olan başarılı koşu.
-- Gereksiz uyum sevki (`unnecessary_compliance_referral_rate`): referansı CLOSE iken SEND_TO_COMPLIANCE_REVIEW verilen başarılı koşu / referansı CLOSE olan başarılı koşu.
-- MONITOR oranı ve FURTHER_REVIEW oranı: o sınıfın önerildiği başarılı koşu / tüm başarılı koşular.
-- Protokol 2.0 (12 Aralık 2026): etiketler dörde çıktı. Kilitli kümede MONITOR referanslı vaka yoktur; MONITOR recall değeri null kalır. 1.0 raporlarıyla sayısal karşılaştırma yapılmaz.
+- Yanlış kapatma: referansı REVIEW veya ESCALATE iken CLOSE verilen başarılı koşu / referansı REVIEW veya ESCALATE olan başarılı koşu.
+- Gereksiz escalation: referansı CLOSE iken ESCALATE verilen başarılı koşu / referansı CLOSE olan başarılı koşu.
+- REVIEW oranı: REVIEW önerilen başarılı koşu / tüm başarılı koşular.
 - Tekrar tutarlılığı: tüm tekrarları başarıyla tamamlanmış ve her tekrarında aynı kararı üretmiş vaka / tüm kilitli vakalar. Eksik veya başarısız tekrar tutarlı sayılmaz. Tek tekrar varsa tutarlılık ölçülmemiştir.
 - Maliyet: yapılandırılan giriş/çıkış token fiyatlarıyla tahmin edilir. Fiyat veya yanıt kullanım kaydı yoksa toplam tahmin null kalır; gözlenen tokenlar ve bilinen maliyet alt toplamı ayrıca gösterilir. Böylece eksik kullanım sıfır maliyet sayılmaz.
 

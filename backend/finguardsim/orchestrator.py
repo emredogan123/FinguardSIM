@@ -163,7 +163,7 @@ class Orchestrator:
                         run.findings.append(investigator)
                         audit("revision", investigator.model_dump(mode="json"))
                         bundle["revised_investigator"] = investigator.model_dump(mode="json")
-                run.decision = provider.complete("compliance_decision", "Produce a CLOSE / MONITOR / FURTHER_REVIEW / SEND_TO_COMPLIANCE_REVIEW proposal from evidence and critique. Explicitly preserve uncertainty and source limits.",
+                run.decision = provider.complete("compliance_decision", "Produce CLOSE / REVIEW / ESCALATE proposal from evidence and critique. Explicitly preserve uncertainty and source limits.",
                                                  DecisionProposal, bundle, lambda: expected.model_dump())
             validate_references(case, run.evidence, run.findings, run.decision, policies)
             audit("proposal_validated", {"decision": run.decision.model_dump(mode="json"),

@@ -7,7 +7,7 @@ Kullanıcı tarafından sağlanan soru listesi, yanıt belgesi, akış şeması 
 | Kaynak | Uygulanan değişiklik |
 |---|---|
 | Cevap 4, 15 ve E4: dağınık bilgi / yan yana karşılaştırma | Vaka özeti; müşteri profili, normalize beklenen tutar ve aynı para birimindeki gözlenen giriş; işlemler ve ağ tek sekmede |
-| Cevap 14: izleme ve bildirime sevk ayrımı | REVIEW: “Ek bilgi / izleme”; ESCALATE: “Uyum incelemesine gönder”. Üç öneri sözleşmesi korunur. (12 Aralık 2026: dört seçeneğe geçildi; arayüz etiketleri “İzlemeye al”, “Ek inceleme / bilgi gerekli”, “Uyum değerlendirmesine gönder”.) İzleme otomasyonu veya resmî bildirim eklenmedi. |
+| Cevap 14: izleme ve bildirime sevk ayrımı | REVIEW: “Ek bilgi / izleme”; ESCALATE: “Uyum incelemesine gönder”. Üç öneri sözleşmesi korunur. İzleme otomasyonu veya resmî bildirim eklenmedi. |
 | Cevap 16 ve E9: kaynak ve gerekçe; belirsiz yüzde yerine kanıt | Tek tıkla kanıt ve kaynak işlem; karşı kanıt ve alternatif açıklamalar açılır ayrıntıda. Suç olasılığı / güven yüzdesi eklenmedi. |
 | E2, E3: gerekçe ve geçmiş | Run geçmişi, kullanım, sürüm ve audit kayıtları ayrı sekmede; ham JSON ilk ekrandan kaldırıldı, ayrıntılarda korunur. |
 | Akış şeması | Vaka → uzman analizleri → Investigator → Critic → karar adım göstergesi. Dört uzman bulgu kartı ve en fazla bir düzeltme görünümü. Atlanan modüller uygulanmış gibi gösterilmez. |

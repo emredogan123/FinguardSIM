@@ -24,15 +24,15 @@
     "available_at": "2014-10-31T23:59:59Z"
   },
   {
-    "policy_id": "FGS-RUBRIC-2",
+    "policy_id": "FGS-RUBRIC-1",
     "title": "FinGuardSim önceden tanımlanmış araştırma inceleme ölçütü",
-    "section": "Yerel rubrik 2: dört inceleme önerisi",
+    "section": "Yerel rubrik 1: üç inceleme önerisi",
     "jurisdiction": "Local research protocol; no legal force",
-    "version": "local-rubric-2.0 / 2026-12-12; rubrik 1.0 (2026-11-03) eşiklerinin dört etiketle yeniden adlandırılması",
+    "version": "local-rubric-1.0 / frozen 2026-11-03",
     "kind": "local_research_rubric",
     "source_url": "/api/research-rubric",
-    "text": "Bu yerel rubrik FATF veya ulusal mevzuat hükmü değildir. Eşikler 2026-11-03 tarihli rubrik 1.0 ile aynıdır; yalnız öneri etiketleri dörde çıkarılmıştır. CLOSE: mevcut bağlam yeterliyse ve birleşik ileri inceleme göstergesi oluşmamışsa alarmı kapatma önerisi. FURTHER_REVIEW: karar açısından önemli bilgi eksikse ek inceleme / bilgi gerekli önerisi; müşteriye otomatik mesaj değildir ve tek başına şüphe anlamına gelmez. MONITOR: bağlam yeterli ama tekil açıklanmamış gösterge varsa izlemeye alma ve belirli süre sonra yeniden değerlendirme önerisi. SEND_TO_COMPLIANCE_REVIEW: yüksek giriş-çıkış oranı (en az 0.8) ile graph göstergesi ve birleşik toplama/dağıtma ya da normalize profil uyumsuzluğu birlikte varsa uyum birimi değerlendirmesine gönderme önerisi; bildirim kararı değildir. Eşikler araştırma tercihidir. Gelir oranı için aylık gelir gözlem gününe göre normalize edilir; 3 üzeri uyumsuzluk göstergesidir. Alternatif meşru açıklamalar hipotezdir. Hiçbir sonuç suçluluk, resmî bildirim veya hesap aksiyonu değildir.",
-    "keywords": ["transaction", "transfer", "evidence", "review", "alternative", "missing", "network", "cycle", "fan_in", "fan_out", "monitor", "compliance"],
+    "text": "Bu yerel rubrik FATF veya ulusal mevzuat hükmü değildir. CLOSE: mevcut bağlam yeterliyse ve birleşik ileri inceleme göstergesi oluşmamışsa alarmı kapatma önerisi. REVIEW: karar açısından önemli eksik bilgi veya tekil açıklanmamış gösterge varsa ek bilgi önerisi. ESCALATE: yüksek giriş-çıkış oranı (en az 0.8) ile graph göstergesi ve birleşik toplama/dağıtma ya da normalize profil uyumsuzluğu birlikte varsa insan uzmana ileri inceleme önerisi. Eşikler araştırma tercihidir. Gelir oranı için aylık gelir gözlem gününe göre normalize edilir; 3 üzeri uyumsuzluk göstergesidir. Alternatif meşru açıklamalar hipotezdir. Hiçbir sonuç suçluluk, resmî bildirim veya hesap aksiyonu değildir.",
+    "keywords": ["transaction", "transfer", "evidence", "review", "alternative", "missing", "network", "cycle", "fan_in", "fan_out"],
     "available_at": "2026-11-03T00:00:00Z"
   }
 ]

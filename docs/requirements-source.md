@@ -21,9 +21,9 @@ FinGuardSim, bankada bir şüpheli işlem alarmı oluştuktan sonra yapılan vak
 
 Başlangıç girdisi bir **AML alarmıdır**. İnceleme sorusu şudur:
 
-> Eldeki kanıtlar bu alarmı kapatmayı mı, izlemeye almayı mı, ek bilgi toplamayı mı, yoksa uyum biriminin değerlendirmesine göndermeyi mi destekliyor?
+> Eldeki kanıtlar bu alarmı kapatmayı mı, ek bilgi toplamayı mı, yoksa daha ileri incelemeye taşımayı mı destekliyor?
 
-Sistem; işlem hareketlerini, müşteri profilini, bağlantılı hesapları ve ilgili politika kaynaklarını birlikte değerlendirir. Sonuç **CLOSE**, **MONITOR**, **FURTHER_REVIEW** veya **SEND_TO_COMPLIANCE_REVIEW** önerisidir (12 Aralık 2026 ekip kararı; önceki sürüm CLOSE / REVIEW / ESCALATE idi). Sonucun hangi kanıtlara ve kaynaklara dayandığı izlenebilir olmalıdır.
+Sistem; işlem hareketlerini, müşteri profilini, bağlantılı hesapları ve ilgili politika kaynaklarını birlikte değerlendirir. Sonuç **CLOSE**, **REVIEW** veya **ESCALATE** önerisidir. Sonucun hangi kanıtlara ve kaynaklara dayandığı izlenebilir olmalıdır.
 
 Araştırma sorusu, aynı vaka bilgileriyle çalışan uzmanlaşmış ve birbirini denetleyen ajan yapısının; tek LLM ajanı ve kural/ML yaklaşımı karşısında daha doğru, tutarlı ve kanıta dayalı değerlendirmeler sağlayıp sağlamadığıdır. Ek süre ve maliyet de ölçülür. Üstünlük elde edileceği varsayılmaz.
 
@@ -69,9 +69,8 @@ Bu roller mantıksal sorumluluklardır. Her rolün ayrı sunucu, ayrı model vey
 | Öneri | Anlamı | Anlamına gelmediği durum |
 |---|---|---|
 | CLOSE | Mevcut kanıt, tanımlı inceleme ölçütlerine göre alarmın kapatılmasını destekler. | Banka hesabının kapatılması veya kişinin kesin biçimde aklanması. |
-| MONITOR | Vaka hemen kapatılmaz ama uyum birimine gönderilecek düzeyde de değildir; izlenecek sinyaller ve yeniden değerlendirme zamanı yazılır. | Vakanın unutulması veya kapatılmış sayılması. |
-| FURTHER_REVIEW | Karar için önemli bilgi eksiktir; eksik bilgiler ve incelemenin neden tamamlanamadığı açıklanır. | Şüpheli işlem kararı, müşteriye otomatik mesaj veya yazılım hatasını başarılı inceleme sonucu gibi göstermek. |
-| SEND_TO_COMPLIANCE_REVIEW | Mevcut bulgular, uyum biriminin bildirim değerlendirmesine göndermeyi destekler. | Suçluluk kararı, otomatik resmî bildirim veya hesap blokesi. |
+| REVIEW | Ek bilgi ya da değerlendirme gereklidir; belirsizlikler ve istenen bilgiler açıklanır. | Yazılım hatasını başarılı inceleme sonucu gibi göstermek. |
+| ESCALATE | Mevcut bulgular, insan uyum uzmanına ileri inceleme için taşımayı destekler. | Suçluluk kararı, otomatik resmî bildirim veya hesap blokesi. |
 
 Gerekçe yalnız mevcut veriden ve getirilen kaynaklardan üretilir. Meşru alternatifler hipotez olarak yazılabilir; doğrulanmış müşteri bilgisi gibi sunulamaz.
 
@@ -101,7 +100,7 @@ En az aşağıdaki mantıksal kayıtlar bulunmalıdır. Alan isimleri mevcut kod
 
 - `run_id`, `case_id`, karşılaştırma varyantı ve teknik çalışma durumu.
 - Model, prompt, araç, veri ve politika sürüm bilgileri.
-- `recommendation`: yalnız `CLOSE`, `MONITOR`, `FURTHER_REVIEW`, `SEND_TO_COMPLIANCE_REVIEW`.
+- `recommendation`: yalnız `CLOSE`, `REVIEW`, `ESCALATE`.
 - `rationale`, `supporting_evidence_ids`, `opposing_evidence_ids`.
 - `missing_information`, `alternative_explanations`, `policy_refs`.
 - Ölçülen süre, çağrı/token sayısı ve hesaplanabiliyorsa maliyet.
@@ -183,7 +182,7 @@ Critic, graph analizi ve regulation/RAG çıkarıldığında ne değiştiği öl
 Asgari ölçümler:
 
 - Referans önerilere göre sınıf bazlı karar başarısı ve confusion matrix.
-- Yanlış kapatma, gereksiz uyum sevki, MONITOR ve FURTHER_REVIEW davranışı; oranların paydaları açıkça yazılır.
+- Yanlış kapatma, gereksiz escalation ve REVIEW davranışı; oranların paydaları açıkça yazılır.
 - Desteksiz iddia ve kanıt/kaynak doğruluğu.
 - Aynı vaka tekrarlarında karar tutarlılığı.
 - Vaka başına süre, LLM çağrıları, token kullanımı ve hesaplanabiliyorsa maliyet.
@@ -212,7 +211,7 @@ Bir aşama teknik olarak tamamlanmadıysa bitmiş gibi gösterme. Yapılan işle
 |---|---|---|
 | AT01 | F01 | Mevcut alarmdan vaka oluşturulur; eksik profil alanları açıkça görünür; bilinmeyen veri uydurulmaz. |
 | AT02 | F03, F05 | Elle kontrol edilen örneklerde işlem toplamları, yönler ve graph ilişkileri doğru çıkar; kaynak işlemlere dönülebilir. |
-| AT03 | F04, F09 | Karar açısından önemli müşteri bilgisi eksik olan referans vakada eksiklik gerekçede korunur; FURTHER_REVIEW seçeneği desteklenir. |
+| AT03 | F04, F09 | Karar açısından önemli müşteri bilgisi eksik olan referans vakada eksiklik gerekçede korunur; REVIEW seçeneği desteklenir. |
 | AT04 | F06 | RAG bulgusu gerçek bir kaynak bölümüne bağlanır; bulunmayan kaynak referansı reddedilir. Kaynak ilgililiği ve iddia desteği değerlendirme raporunda ayrıca ölçülür. |
 | AT05 | F07 | Investigator önerisi mevcut kanıtlara bağlıdır; destekleyen/karşı çıkan bulgular ile varsayımlar ayrılır. |
 | AT06 | F08 | Kontrollü desteksiz iddia veya meşru alternatif içeren testte Critic beklenen sorunu işaretleyebilir; ek olgular uydurmaz. |
@@ -232,4 +231,4 @@ Yeni bir işlev için kullanıcıya şu bilgileri ver: mevcut kapsamla farkı, n
 
 Kabul ölçütleri ve teslimler tamamlandığında dur. Ek özellik, yeni ajan, yeni ürün sayfası, yeni entegrasyon veya yeni araştırma hedefi ekleyerek işi büyütme.
 
-**Son kontrol:** Teslim edilen sistem mevcut bir AML alarmını alıyor; tanımlı uzman rolleri ve araçlarıyla inceliyor; Investigator ve Critic üzerinden gerekçeli CLOSE / MONITOR / FURTHER_REVIEW / SEND_TO_COMPLIANCE_REVIEW önerisi veriyor; bunu dashboard ve audit geçmişinde gösteriyor; yaklaşımın katkısını tanımlı karşılaştırmalarla ölçüyor olmalıdır.
+**Son kontrol:** Teslim edilen sistem mevcut bir AML alarmını alıyor; tanımlı uzman rolleri ve araçlarıyla inceliyor; Investigator ve Critic üzerinden gerekçeli CLOSE / REVIEW / ESCALATE önerisi veriyor; bunu dashboard ve audit geçmişinde gösteriyor; yaklaşımın katkısını tanımlı karşılaştırmalarla ölçüyor olmalıdır.

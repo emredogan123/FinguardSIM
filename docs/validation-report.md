@@ -1,7 +1,5 @@
 # Doğrulama durumu — 3 Kasım 2026
 
-> **12 Aralık 2026 notu:** Karar etiketleri dörde çıktı (CLOSE / MONITOR / FURTHER_REVIEW / SEND_TO_COMPLIANCE_REVIEW; rubrik 2.0, protokol 2.0). Etiket geçişinden sonra `pytest -q` 52 test geçti, `npm run build` başarılı, demo deneyi yeniden üretildi (`artifacts/experiments-demo.json`). Aşağıdaki metin 3 Kasım durumudur; içindeki REVIEW eski etikettir ve FURTHER_REVIEW'a karşılık gelir.
-
 Bu rapor gerçek yerel çalıştırmalara dayanır. Canlı LLM deney sonucu değildir.
 
 ## Çalıştırılan kontroller

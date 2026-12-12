@@ -97,9 +97,8 @@
         "recommendation": {
           "enum": [
             "CLOSE",
-            "MONITOR",
-            "FURTHER_REVIEW",
-            "SEND_TO_COMPLIANCE_REVIEW"
+            "REVIEW",
+            "ESCALATE"
           ],
           "title": "Recommendation",
           "type": "string"

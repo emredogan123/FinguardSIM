@@ -14,7 +14,7 @@ import networkx as nx
 from .models import Case, Claim, DecisionProposal, Evidence, Finding, Policy
 
 TOOL_VERSION = "deterministic-1.0"
-RULE_VERSION = "local-rubric-2.0"
+RULE_VERSION = "local-rubric-1.0"
 ZERO = Decimal("0")
 
 
@@ -228,14 +228,11 @@ def rule_decision(case: Case, evidence: list[Evidence], policies: list[Policy]) 
     missing = sorted(set(missing))
     strong = throughput and graph_signal and (compound or mismatch)
     if strong:
-        recommendation = "SEND_TO_COMPLIANCE_REVIEW"
-        rationale = "Yerel araştırma ölçütüne göre yüksek giriş-çıkış oranı ve birden fazla yapısal/profil göstergesi birlikte uyum biriminin değerlendirmesini destekliyor. Bu bir bildirim kararı değildir; suçluluk veya fon kaynağı tespiti de değildir."
-    elif missing:
-        recommendation = "FURTHER_REVIEW"
-        rationale = "Karar açısından önemli bilgi eksik; inceleme bu bilgi olmadan tamamlanamaz. Eksik bilgiler aşağıda listelenir. Bu durum şüpheli işlem anlamına gelmez ve müşteriye otomatik mesaj gönderilmez."
-    elif graph_signal or mismatch:
-        recommendation = "MONITOR"
-        rationale = "Bağlam yeterli, ancak açıklanmamış tekil bir gösterge var. Mevcut kanıt kapatma için de uyum birimine gönderme için de yeterli değil; vaka izlemeye alınıp belirli bir süre sonra yeniden değerlendirilmeli."
+        recommendation = "ESCALATE"
+        rationale = "Yerel araştırma ölçütüne göre yüksek giriş-çıkış oranı ve birden fazla yapısal/profil göstergesi birlikte ileri insan incelemesini destekliyor. Bu bulgular suçluluk veya fon kaynağı tespiti değildir."
+    elif missing or graph_signal or mismatch:
+        recommendation = "REVIEW"
+        rationale = "Eksik bağlam veya açıklanması gereken göstergeler nedeniyle ek bilgi gereklidir. Mevcut kanıt kapatma veya güçlü bir ileri inceleme önerisi için yeterli değildir."
     else:
         recommendation = "CLOSE"
         rationale = "Sağlanan pencere ve profil kapsamında yerel araştırma ölçütlerinin ileri inceleme göstergeleri birlikte oluşmadı; mevcut alarmın kapatılması destekleniyor. Bu öneri kişinin kesin biçimde aklanması anlamına gelmez."

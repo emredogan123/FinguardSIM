@@ -11,12 +11,11 @@
       "FGS-006"
     ]
   },
-  "rubric_version": "local-rubric-2.0",
-  "rubric": "Referanslar model çalıştırılmadan 2026-11-03 tarihinde rubrik 1.0 ile sabitlenmiş, 2026-12-12 tarihinde rubrik 2.0'ın dört etiketine yeniden adlandırılmıştır. Eşikler değişmedi. CLOSE: yeterli profil ve birleşik gösterge yok. FURTHER_REVIEW: karar açısından önemli profil/analiz bilgisi bilinmiyor. MONITOR: bağlam yeterli ama tekil açıklanmamış gösterge var. SEND_TO_COMPLIANCE_REVIEW: yüksek giriş-çıkış oranı ve graph göstergesi ile birleşik toplama/dağıtma veya normalize profil uyumsuzluğu. Bunlar hukuk veya gerçek suç etiketleri değildir.",
+  "rubric_version": "local-rubric-1.0",
+  "rubric": "Referanslar model çalıştırılmadan 2026-11-03 tarihinde sabitlenmiştir. CLOSE: yeterli profil ve birleşik gösterge yok. REVIEW: önemli profil bilinmiyor veya tekil açıklanmamış gösterge. ESCALATE: yüksek giriş-çıkış oranı ve graph göstergesi ile birleşik toplama/dağıtma veya normalize profil uyumsuzluğu. Bunlar hukuk veya gerçek suç etiketleri değildir.",
   "limitations": [
     "Altı elle yazılmış vaka; geliştirme ve test yapıları benzerdir. Test ayrımı mekanik protokol doğrulamasıdır, genelleme kanıtı değildir.",
-    "Kontrollü fixture sonuçları AMLSim veya gerçek model başarısı olarak sunulamaz.",
-    "Kilitli kümede MONITOR referanslı vaka yok; bu sınıfın recall değeri hesaplanamaz. MONITOR için yeni kontrollü vakalar eklenmeli ve yeni bir kilitli liste dondurulmalıdır."
+    "Kontrollü fixture sonuçları AMLSim veya gerçek model başarısı olarak sunulamaz."
   ],
   "references": {
     "FGS-001": {
@@ -25,32 +24,25 @@
     },
     "FGS-005": {
       "rationale": "Meslek ve gelir bilinmiyor; ek bağlam gereklidir.",
-      "recommendation": "FURTHER_REVIEW"
+      "recommendation": "REVIEW"
     },
     "FGS-002": {
       "rationale": "Meslek ve gelir bilinmiyor; ek bağlam gereklidir.",
-      "recommendation": "FURTHER_REVIEW"
+      "recommendation": "REVIEW"
     },
     "FGS-006": {
       "rationale": "Birden çok gönderici ve alıcı ile yüksek giriş-çıkış oranı ve normalize profil uyumsuzluğu birlikte mevcut.",
-      "recommendation": "SEND_TO_COMPLIANCE_REVIEW"
+      "recommendation": "ESCALATE"
     },
     "FGS-003": {
       "rationale": "Birden çok gönderici ve alıcı ile yüksek giriş-çıkış oranı ve normalize profil uyumsuzluğu birlikte mevcut.",
-      "recommendation": "SEND_TO_COMPLIANCE_REVIEW"
+      "recommendation": "ESCALATE"
     },
     "FGS-004": {
       "rationale": "Önceden tanımlanmış profil ve pencere kapsamında birleşik gösterge yok.",
       "recommendation": "CLOSE"
     }
   },
-  "protocol_version": "2.0",
-  "frozen_on": "2026-11-03",
-  "relabeled_on": "2026-12-12",
-  "relabel_rule": {
-    "CLOSE": "CLOSE",
-    "REVIEW (önemli bilgi eksik)": "FURTHER_REVIEW",
-    "REVIEW (bağlam tam, tekil gösterge)": "MONITOR",
-    "ESCALATE": "SEND_TO_COMPLIANCE_REVIEW"
-  }
+  "protocol_version": "1.0",
+  "frozen_on": "2026-11-03"
 }
