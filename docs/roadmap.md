@@ -37,7 +37,7 @@ Kasım başındaki ilk planın şu kısımları repoda çalışıyor:
 ## Sıradaki işler
 
 ### 1. Süreç belgelerini ve bu yol haritasını `main`'e al
-- [ ] `ahmet` dalının PR'ı: `docs/process/` (AS-IS, TO-BE, use case), `docs/proje-esasi.md`, bu dosya. Umut ve Emre baksın, birleştir. Sahip: Ahmet
+- [ ] `ahmet` dalının PR'ı: `docs/process/` (AS-IS, TO-BE, use case), `docs/proje-esasi.md`, `docs/architecture-v3-langgraph.md`, bu dosya. Umut ve Emre baksın, birleştir. Sahip: Ahmet
 
 ### 2. Üretilen dosyaları git'ten çıkar
 Derleme ve deney çıktıları git'te tutuluyor; her çalıştırmada değişip çakışma yaratıyorlar.
@@ -60,17 +60,30 @@ Karar doğruluğu şu an ölçülemiyor. Kontrollü kümede her sınıftan çok 
 **4b. Kontrollü vakaları çoğalt** (profili tam; CLOSE ve MONITOR'u ölçebilmek için)
 - [ ] Her sınıf için dev ve testte birden fazla kontrollü vaka yaz, özellikle CLOSE ve MONITOR; referansları model çıktısı görmeden belirle; manifesti yeni sürümle kilitle (eski kilidi silmeden, tarih ve gerekçe yazarak). Sahip: Ahmet (dal: `ahmet-test-vakalari`)
 
-### 5. Agent'ları gerçekten uzmanlaştır
-Şu an ayrı agent tanımı yok: KYC, Policy, Investigator, Critic ve Recommendation aynı LLM çağrısını (`llm.py`, `Provider.complete`) ortak bir talimat metni ve tek cümlelik rol talimatıyla kullanıyor (`orchestrator.py`, 120–180. satırlar). Her rol vakanın ve kanıtların tamamını görüyor. Transaction ve Network bilerek LLM'siz araç (hesap hatası riskine karşı). Böyle kalırsa B1 (tek agent) ile B2/B3 (çok agent) arasındaki fark bir cümlelik talimat farkına iner ve "uzmanlaşmış agent'lar daha iyi mi?" sorusu gerçekten ölçülmüş olmaz. Canlı LLM deneyinden önce yapılmalı.
-- [ ] Ekip kararı: hangi roller LLM olacak, Transaction ve Network çıktısını yorumlayan LLM rolleri eklenecek mi (hesap yine kodda kalır). Kod tarafı Emre'nin alanı olduğu için birlikte karar verilsin. Sahip: —
-- [ ] Her rol için ayrı prompt dosyası (ör. `backend/finguardsim/prompts/kyc.md`): görev, neye bakacağı, neyi yapmayacağı, çıktı biçimi, örnek. Prompt sürümü audit kaydında kalsın. Sahip: —
-- [ ] Her rol yalnız kendi kanıtını görsün (KYC: profil ve işlem kanıtı; Policy: getirilen kaynaklar; Investigator: rol bulguları ve kanıtlar). B1 tam paketi görmeye devam eder; fark deney protokolüne yazılsın. Sahip: —
-- [ ] Testler: her rolün aldığı paket ve prompt sürümü kontrol edilsin; demo modu bozulmasın. Sahip: —
+### 5. Agent mimarisi v3: yedi agent ve LangGraph
+Tasarım ve gerekçeler: [`docs/architecture-v3-langgraph.md`](architecture-v3-langgraph.md). Bugün kodda 5 LLM rolü var (KYC, Policy, Investigator, Critic, Recommendation); Transaction ve Network LLM'siz araç; roller tek cümlelik talimatla ayrılıyor ve hepsi bütün paketi görüyor. Canlı LLM deneyinden önce bitmeli. Orkestratör Emre'nin kodu olduğu için geçiş onunla birlikte yapılmalı.
+- [x] Ekip kararı (15 Aralık 2026): yedi agent (Transaction, KYC, Network, Regulation, Investigator, Critic, Recommendation); Transaction ve Network LLM agent'ı ama hesap kodda kalır; Critic sonrası en fazla bir Investigator düzeltmesi; akış LangGraph ile; audit, `validate_references`, demo modu ve bütçe korunur; insan kararı `workflow.py`'de kalır.
+- [ ] LangGraph iskeleti: `build_graph(variant, ablation)`. İlk adımda yalnız mevcut akış taşınır; demo modda bütün testler ve demo deney sonuçları değişmeden kalmalı. `langgraph` kilit dosyasına sabit sürümle eklenir; LangSmith kullanılmaz. Sahip: — (öneri: Emre)
+- [ ] Transaction ve Network agent'ları: araç çıktısını yorumlar, sayı üretmez; araç bulgusu ile agent yorumu ayrı saklanır ve ekranda ayrı gösterilir. Sahip: —
+- [ ] Yedi agent ve B1 için ayrı prompt dosyaları (`backend/finguardsim/prompts/<agent>.md`): görev, neye bakacağı, neyi yapmayacağı, çıktı biçimi, örnek; prompt hash'i audit'e yazılır. Sahip: —
+- [ ] Rol başına bilgi paketi (tasarım belgesindeki "Gördüğü bilgi" sütunu). B1 hepsini tek pakette görür. Rubrik 2.0 RAG korpusundan çıkarılıp doğrudan Recommendation'a ve B1'e verilir. Sahip: —
+- [ ] Deney koşulları protokol 3.0: B0, B1, B2, B3, B3/no_graph, B3/no_rag; B3/no_critic B2 ile aynı olduğu için kaldırılır. `docs/experiment-protocol.md` güncellenir; 2.0 raporları silinmez. Sahip: —
+- [ ] Testler: her koşulun düğüm listesi ve beklenen çağrı sayısı, Critic döngüsünün en fazla bir tur olması, paralel uzmanların sabit sıralı birleşmesi, demo modu, kanıt/pasaj kimliği doğrulaması. Sahip: —
+- [ ] `docs/architecture-v2.md`'deki "Transaction/Network LLM çağırmaz" kısmı v3'e göre güncellenir; süreç sayfaları (TO-BE, use case) yedi agent'a göre düzeltilir. Sahip: —
+
+### 6. Rehber korpusu ve RAG (Regulation agent'ı için)
+Şu an korpusta iki kısa FATF özeti ve rubrik var; arama anahtar kelimeyle yapılıyor. Regulation agent'ının ayrıntılı analiz yapabilmesi için gerçek rehberler yüklenecek. Ayrıntı: tasarım belgesinde "Kaynak korpusu ve RAG".
+- [ ] Kaynak listesi: MASAK rehberleri ve ilgili düzenlemeler, FATF Tavsiyeleri ve risk temelli yaklaşım rehberleri, FATF gösterge raporları. Her kaynak için yayımlayan, tarih, `available_at`, URL, dil ve kullanım koşulu. Sahip: —
+- [ ] Telif kontrolü: yeniden yayıma izin vermeyen belge repoya konmaz; repoda kimlik, URL, hash ve indirme betiği tutulur. Sahip: —
+- [ ] Hazırlama betiği: indirme, hash doğrulama, bölüm/madde bazlı parçalama, pasaj kimlikleri. Sahip: —
+- [ ] Hibrit arama (anahtar kelime + gömme), Türkçe/İngilizce; tarih filtresi korunur. Gömme modeli seçimi (API mi yerel mi) ekipçe yapılır. Sahip: —
+- [ ] Retrieval değerlendirmesi: 20–30 soruluk set, recall@5; mevcut anahtar kelime aramasıyla karşılaştırma. Sahip: —
+- [ ] Regulation agent'ı pasaj kimlikleriyle atıf yapar; `validate_references` pasaj kimliklerini de kontrol eder. Sahip: —
 
 ## Sonraki aşama
 
 - [ ] Gemini'yi gerçek anahtarla dene: tek vakada B1, sonra B3; hata, kota ve token kayıtları doğru mu? Ücretsiz katmanda yalnız sentetik veri kullanılır.
-- [ ] Canlı LLM ile (demo değil) tam deney (4. ve 5. maddeler bitince; Gemini ücretsiz kotası ya da OpenAI): B0–B3 ve ablation'lar, tekrar tutarlılığı, maliyet ve süre tablosu
+- [ ] Canlı LLM ile (demo değil) tam deney (4., 5. ve 6. maddeler bitince; Gemini ücretsiz kotası ya da OpenAI): protokol 3.0 koşulları, tekrar tutarlılığı, maliyet ve süre tablosu
 - [ ] İnsan değerlendirmesi: desteksiz iddia ve kaynak doğruluğu için örneklem üzerinde rubrikle puanlama (ekip, mümkünse danışman)
 - [ ] Analist–AI metrikleri için gerçek kullanım: birkaç vakayı ekip analist ve onaylayıcı rolünde baştan sona geçirsin, override ve geri gönderme sayıları kayda girsin
 - [ ] PostgreSQL ile çalıştırmayı doğrula (yerel doğrulamalar şu an SQLite üzerinde)
