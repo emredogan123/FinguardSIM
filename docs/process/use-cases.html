@@ -139,9 +139,10 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--ru
 <div class="wrap">
 
 <header class="top">
-  <div class="eyebrow"><span>FinGuardSim</span><span>CENG 415</span><span>Use case kataloğu</span><span>v0.3 taslak · Aralık 2026</span></div>
+  <div class="eyebrow"><span>FinGuardSim</span><span>CENG 415</span><span>Use case kataloğu</span><span>v0.4 taslak · Aralık 2026</span></div>
   <h1>FinGuardSim'i kim, ne için kullanacak?</h1>
   <p class="lede">Bu sayfa FinGuardSim'in use case'lerini sade bir dille anlatıyor. Liste TO-BE modelinden çıkarıldı. Her use case aynı örnek vaka üzerinden açıklandı, böylece adımlar birbirine bağlanıyor. Bu bir tartışma taslağıdır; sondaki sorular ekipçe karara bağlanacak.</p>
+  <p class="changes"><strong>v0.4'te değişenler:</strong> Mimari v2 ile eşleştirildi: işlem/ağ araçları LLM rollerinden ayrıldı; Critic sonrası tek Investigator düzeltmesi, zorunlu analist notu ve onaylayan için onay/geri gönderme seçenekleri açıklandı.</p>
   <p class="changes"><strong>v0.3'te değişenler:</strong> Ekip dört karar seçeneğinde karar kıldı: Close (kapat), Monitor (izlemeye al), Further review / information needed (ek inceleme / bilgi gerekli), Send to compliance review (uyum değerlendirmesine gönder). UC-02, 03, 04, 09, 10, 11, 12 ve 15 buna göre güncellendi.</p>
   <p class="changes"><strong>v0.2'de değişenler:</strong> Bir bankacıyla yapılan yazılı görüşmenin cevapları işlendi. Vaka paketine geçmiş alarmlar ve sorun sayılmayan işaretler eklendi (UC-05). Güven bir yüzde yerine öneriyi belirleyen sinyaller ve düşük güven işaretiyle gösteriliyor. Öneriye uymamak hata sayılmadan kaydediliyor (UC-09). Denetim izi karar anındaki veriyi de saklıyor (UC-13). Ölçütlere kaçırılan vaka ve reddetme oranı eklendi (UC-18). İzlemeye alınan vaka süre dolunca yeniden analiz ediliyor (UC-03).</p>
   <div class="related"><a href="https://claude.ai/artifact/51od9erzfJzypL4UtocDY6">AS-IS modeli</a><a href="https://claude.ai/artifact/SGuw89WfUPEF5Qh4HjT3CE">TO-BE modeli</a></div>
@@ -322,9 +323,9 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--ru
       <dl>
         <dt>Ne demek?</dt><dd>Sistemin asıl işi. Yapay zekâ ajanları vakayı inceler ve bir öneri çıkarır.</dd>
         <dt>Nasıl işler?</dt><dd><ol>
-          <li>Dört uzman ajan aynı anda çalışır: <b>işlem</b> (paranın miktarı ve hızı), <b>profil</b> (beklenen davranış ile gerçekte olan), <b>ağ</b> (para kimden kime gitti), <b>mevzuat</b> (hangi kural ilgili).</li>
+          <li>İşlem ve ağ analizi deterministik araçlarla hesaplanır; bu iki bileşen LLM çağırmaz. KYC/profil ve mevzuat/politika ajanları araç bulgularını ve getirilen kaynakları yorumlar. Orkestratör incelemelerin sırasını yönetir.</li>
           <li>Investigator ajanı bulguları birleştirir.</li>
-          <li>Critic ajanı "bu gerekçede açık var mı?" diye kontrol eder. Açık varsa ajanlar tekrar çalışır (en fazla 2 kez).</li>
+          <li>Critic ajanı "bu gerekçede açık var mı?" diye kontrol eder. Açık varsa Investigator gerekçeyi en fazla bir kez düzeltir. Araçlar ve uzman ajanlar baştan çalıştırılmaz; düzeltilen gerekçe Recommendation rolüne geçer.</li>
           <li>Sonunda dört seçenekten biri önerilir: <b>Close</b> (kapat), <b>Monitor</b> (izlemeye al, süre dolunca yeniden bak), <b>Further review</b> (ek inceleme / bilgi gerekli), <b>Send to compliance review</b> (uyum değerlendirmesine gönder). Öneriyle birlikte onu belirleyen sinyaller ve dikkate alınıp sorun sayılmayan işaretler de yazılır. Sistem emin değilse "düşük güven" işareti koyar.</li>
         </ol></dd>
         <dt>Neden tek use case?</dt><dd>Kullanıcı bu adımları tek tek başlatmıyor; hepsi sistemin içinde oluyor. Alt adımlar diyagramda «include» ile gösterilebilir.</dd>
@@ -405,7 +406,7 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--ru
       <p class="who">Aktör: <b>Analist</b></p>
       <dl>
         <dt>Ne demek?</dt><dd>Analist sistemin önerisine katılır.</dd>
-        <dt>Nasıl işler?</dt><dd>"Kabul et" denir, istenirse kısa not eklenir. Vaka onaylayana gider ve bu adım kayda geçer.</dd>
+        <dt>Nasıl işler?</dt><dd>Analist öneriyi kabul ederken kendi değerlendirme notunu yazar; not boş bırakılamaz ve en az üç karakter olmalıdır. MONITOR için izlenecek sinyaller ile yeniden değerlendirme tarihi veya olay koşulu, FURTHER_REVIEW için istenen ek bilgi de belirtilir. Karar sabit veri snapshot'ıyla kaydedilir ve ikinci incelemeye gider.</dd>
       </dl>
     </article>
 
@@ -447,7 +448,7 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--ru
       <p class="who">Aktör: <b>Onaylayan</b></p>
       <dl>
         <dt>Ne demek?</dt><dd>Dört göz ilkesi: analistin kararını ikinci bir kişi kontrol eder.</dd>
-        <dt>Nasıl işler?</dt><dd>Onaylayan aynı paketi ve analistin kararını görür. Üç seçeneği var: onaylamak, not yazıp geri göndermek ya da kararı değiştirmek. Close kararları da bu kontrolden geçer. Monitor onaylanırsa vaka izlemeye alınır ve süre dolunca UC-03 ile yeniden analiz edilir.</dd>
+        <dt>Nasıl işler?</dt><dd>Onaylayan karar anındaki sabit veri snapshot'ını ve analistin kararını görür. İki seçeneği vardır: inceleme notuyla onaylamak (APPROVE) veya notla yeniden inceleme istemek (RETURN). Not en az üç karakter olmalıdır. Onaylayan kaydedilmiş analist kararını doğrudan değiştirmez; farklı karar gerektiğinde analiste geri gönderir ve analist yeni bir karar kaydı oluşturur. Close kararları da bu kontrolden geçer. Monitor onaylanırsa vaka izlemeye alınır ve süre dolunca UC-03 ile yeniden analiz edilir.</dd>
         <dt>Örnek</dt><dd>"Fatura eklenmeden Close olmaz" notuyla vakayı analiste geri gönderir.</dd>
       </dl>
     </article>
