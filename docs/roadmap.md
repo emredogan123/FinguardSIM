@@ -1,6 +1,6 @@
 # FinGuardSim yol haritası
 
-Son güncelleme: 12 Aralık 2026. Projenin tek iş listesi bu dosyadır.
+Son güncelleme: 15 Aralık 2026. Projenin tek iş listesi bu dosyadır.
 
 ## Bu dosyayla nasıl çalışılır
 
@@ -31,6 +31,8 @@ Kasım başındaki ilk planın şu kısımları repoda çalışıyor:
   - Vaka verisinde geçmiş kararlar (müşteri kimliği açıkça eşleşirse ve inceleme anından önceyse).
   - MONITOR referanslı iki kontrollü vaka: FGS-007 (dev), FGS-008 (test).
   - Kuyruklar ve araştırmacı ekranı; rol seçimi yerel demo kimliği. 61 test geçiyor.
+- [x] Gemini sağlayıcısı (Emre, 12 Aralık 2026; `docs/gemini-setup.md`): agent'lar ücretsiz kotalı `gemini-2.5-flash-lite` ile çalışabiliyor. Bağlantı yalnız sahte yanıtlarla test edildi, gerçek anahtarla denenmedi.
+- [x] IBM AMLSim 20K ana veri seti (Emre, 12 Aralık 2026; `docs/amlsim-integration.md`): 20.000 hesap ve 120.558 işlemden kuralla seçilmiş 100 pilot vaka (`A20-001`–`A20-100`), 50 dev / 50 test. Doğru cevap listesi boş (`data/amlsim_evaluation_manifest.json`, "awaiting_independent_annotation"). 77 test geçiyor.
 
 ## Sıradaki işler
 
@@ -46,9 +48,17 @@ Derleme ve deney çıktıları git'te tutuluyor; her çalıştırmada değişip 
 Rubrik 2.0 sınırı şöyle çiziyor: karar için önemli bilgi eksikse FURTHER_REVIEW, bilgi tam ama tek açıklanmamış gösterge varsa MONITOR. TO-BE'de bu açık soru olarak duruyor.
 - [ ] Ekip bu kuralı kabul ediyor mu? Kabulse TO-BE'deki açık soru kapatılsın. Sahip: —
 
-### 4. Değerlendirme kümesini büyüt
-Kilitli kümede her sınıftan çok az vaka var (MONITOR için dev ve testte birer tane); sınıf bazlı ölçümler bu hâliyle anlamlı değil.
-- [ ] Her sınıf için dev ve testte birden fazla kontrollü vaka yaz; referansları model çıktısı görmeden belirle; manifesti yeni sürümle kilitle (eski kilidi silmeden, tarih ve gerekçe yazarak). Sahip: —
+### 4. Değerlendirme kümesini kur
+Karar doğruluğu şu an ölçülemiyor. Kontrollü kümede her sınıftan çok az vaka var (MONITOR için dev ve testte birer tane). AMLSim'in 100 pilot vakasının ise doğru cevabı yok. AMLSim'de müşteri profili (meslek, gelir) bulunmadığı için kural sistemi 100 vakanın 88'ine FURTHER_REVIEW, 12'sine SEND_TO_COMPLIANCE diyor; CLOSE ve MONITOR hiç çıkmıyor (`artifacts/amlsim-validation.json`). İnsan etiketleyiciler de aynı eksikliği göreceği için yalnız AMLSim'le dört sınıflı karşılaştırma anlamlı olmaz: "her vakaya FURTHER_REVIEW de" bile %88 tutar. Bu yüzden iki küme birlikte kurulur ve raporda ayrı ayrı verilir.
+
+**4a. AMLSim pilotunu etiketle** (gerçekçi ağ yapısı; SEND_TO_COMPLIANCE / FURTHER_REVIEW ayrımı)
+- [ ] Etiketleme yönergesi: rubrik 2.0'a göre hangi durumda hangi karar, etiketleyicinin neye bakacağı, emin olunamayan vaka için not. Etiketleyiciler model ve kural çıktısını görmez. Sahip: Ahmet
+- [ ] İki kişi 100 vakayı birbirinden bağımsız etiketler; uyum oranı (Cohen's kappa) hesaplanır, anlaşmazlıklar tartışılıp tek cevaba bağlanır. Kuralları Emre yazdığı için etiketlemeye katılmaz. Sahip: Ahmet + ikinci etiketleyici — (öneri: Umut)
+- [ ] Cevaplar `data/amlsim_evaluation_manifest.json` içine yazılır, durum ve tarih güncellenip kilitlenir. Sahip: Ahmet
+- [ ] Emre'ye sorulacak: AMLSim vakalarına ileride profil eklemek gibi bir plan var mı? Varsa etiketleme ondan sonra yapılmalı. Sahip: Ahmet
+
+**4b. Kontrollü vakaları çoğalt** (profili tam; CLOSE ve MONITOR'u ölçebilmek için)
+- [ ] Her sınıf için dev ve testte birden fazla kontrollü vaka yaz, özellikle CLOSE ve MONITOR; referansları model çıktısı görmeden belirle; manifesti yeni sürümle kilitle (eski kilidi silmeden, tarih ve gerekçe yazarak). Sahip: Ahmet
 
 ### 5. Agent'ları gerçekten uzmanlaştır
 Şu an ayrı agent tanımı yok: KYC, Policy, Investigator, Critic ve Recommendation aynı LLM çağrısını (`llm.py`, `Provider.complete`) ortak bir talimat metni ve tek cümlelik rol talimatıyla kullanıyor (`orchestrator.py`, 120–180. satırlar). Her rol vakanın ve kanıtların tamamını görüyor. Transaction ve Network bilerek LLM'siz araç (hesap hatası riskine karşı). Böyle kalırsa B1 (tek agent) ile B2/B3 (çok agent) arasındaki fark bir cümlelik talimat farkına iner ve "uzmanlaşmış agent'lar daha iyi mi?" sorusu gerçekten ölçülmüş olmaz. Canlı LLM deneyinden önce yapılmalı.
@@ -59,7 +69,8 @@ Kilitli kümede her sınıftan çok az vaka var (MONITOR için dev ve testte bir
 
 ## Sonraki aşama
 
-- [ ] Canlı LLM ile (demo değil) tam deney (4. ve 5. maddeler bitince): B0–B3 ve ablation'lar, tekrar tutarlılığı, maliyet ve süre tablosu
+- [ ] Gemini'yi gerçek anahtarla dene: tek vakada B1, sonra B3; hata, kota ve token kayıtları doğru mu? Ücretsiz katmanda yalnız sentetik veri kullanılır.
+- [ ] Canlı LLM ile (demo değil) tam deney (4. ve 5. maddeler bitince; Gemini ücretsiz kotası ya da OpenAI): B0–B3 ve ablation'lar, tekrar tutarlılığı, maliyet ve süre tablosu
 - [ ] İnsan değerlendirmesi: desteksiz iddia ve kaynak doğruluğu için örneklem üzerinde rubrikle puanlama (ekip, mümkünse danışman)
 - [ ] Analist–AI metrikleri için gerçek kullanım: birkaç vakayı ekip analist ve onaylayıcı rolünde baştan sona geçirsin, override ve geri gönderme sayıları kayda girsin
 - [ ] PostgreSQL ile çalıştırmayı doğrula (yerel doğrulamalar şu an SQLite üzerinde)
