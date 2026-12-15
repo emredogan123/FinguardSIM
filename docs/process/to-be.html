@@ -135,9 +135,10 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--ru
 <div class="wrap">
 
 <header>
-  <div class="eyebrow"><span>FinGuardSim</span><span>CENG 415</span><span>TO-BE süreç modeli</span><span>v0.4 · Aralık 2026</span></div>
+  <div class="eyebrow"><span>FinGuardSim</span><span>CENG 415</span><span>TO-BE süreç modeli</span><span>v0.5 · Aralık 2026</span></div>
   <h1>FinGuardSim ile alarm soruşturması nasıl işleyecek?</h1>
   <p class="lede">Bu model, <a href="https://claude.ai/artifact/51od9erzfJzypL4UtocDY6">AS-IS modelindeki</a> sürecin FinGuardSim devreye girdikten sonraki hâlidir. Başlangıç ve bitiş olayları aynı kalır. Değişen kısım ortadaki soruşturmadır: veri toplama, analiz, vaka anlatısı ve öneri artık uzman ajanlar tarafından hazırlanır. Analist hazır bir vaka paketini inceler, karar ve bildirim yetkisi insanda kalır.</p>
+  <p class="changes"><strong>v0.5'te değişenler:</strong> Mimari v2 ile araç/LLM ayrımı ve Critic sonrası en fazla bir Investigator düzeltmesi eşleştirildi. Diyagramda düzeltme doğrudan Recommendation adımına bağlandı.</p>
   <p class="changes"><strong>v0.4'te değişenler:</strong> Ekip, güncellenmiş sistem tasarımındaki dört karar seçeneğinde karar kıldı: Close (kapat), Monitor (izlemeye al), Further review / information needed (ek inceleme / bilgi gerekli), Send to compliance review (uyum değerlendirmesine gönder). Review'un yerini Monitor ve Further review aldı; Escalate'in adı Send to compliance review oldu. Diyagram, ajan çıktısı, sınırlar ve açık sorular buna göre güncellendi.</p>
   <p class="changes"><strong>v0.3'te değişenler:</strong> Bir bankacıyla yapılan yazılı görüşmenin (G1) cevapları işlendi. Öneri paketi artık sorun sayılmayan işaretleri de gerekçesiyle gösteriyor; çıplak güven yüzdesi yerine öneriyi belirleyen sinyaller ve düşük güven işareti var. Audit trail karar anında elde olan veriyi saklıyor. Analistin öneriye uymaması hata sayılmadan kaydediliyor. Pakete geçmiş alarmlar eklendi. "İzlemeye al" döngüsü çizildi; karar seçeneklerinin sayısı açık soru. Ölçütlere kaçırılan vaka ve reddetme oranı eklendi.</p>
   <p class="changes"><strong>v0.2'de değişenler:</strong> Sektör uzmanlarının gereksinim puanları (Oztas vd., 2024) TO-BE'ye bağlandı. Onay ve örneklem QA ayrıldı. Geri bildirim döngüsü ve 8. darboğaz eklendi. Literatür sohbetindeki tespit odaklı önerilerin projede nereye oturduğu netleştirildi.</p>
@@ -158,7 +159,7 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--ru
   <h2>Süreç akışı</h2>
   <figure>
     <div class="frame">
-      <svg viewBox="0 0 1340 950" role="img" aria-label="Dokuz şeritli TO-BE süreç diyagramı. İzleme sistemi alarm üretir. FinGuardSim orkestratörü vakayı oluşturup kanıtlara kimlik atar ve dört uzman ajanı paralel çalıştırır: işlem, KYC/profil, ağ/graf ve mevzuat. Sonuçlar Investigator'da birleşir; Critic itiraz ederse ajanlar en fazla iki tur yeniden çalışır. Karar ajanı dört seçenekten birini (Close: kapat, Monitor: izlemeye al, Further review: ek inceleme / bilgi gerekli, Send to compliance review: uyum değerlendirmesine gönder) önerir ve bunu, öneriyi belirleyen sinyaller, sorun sayılmayan işaretler ve güven düzeyiyle analiste sunar. Analist paketi inceler; eksik bilgi varsa rutin bilgi güncellemesi yoluyla istenir ve vaka yeniden analiz edilir. Onaylayan dört göz ilkesiyle kontrol eder; Monitor kararında vaka izlemeye alınır ve süre dolunca yeniden analiz edilir; Send to compliance review kararında vaka uyum görevlisine gider ve şüphe varsa uyum görevlisi on iş günü içinde MASAK'a ŞİB gönderir. QA ekibi örneklemini audit trail'den alır ve yapılandırılmış bir sonuç kaydı üretir; bu kaydın eşik ayarına geri beslenmesi gelecek çalışmadır.">
+      <svg viewBox="0 0 1340 950" role="img" aria-label="Dokuz şeritli TO-BE süreç diyagramı. İzleme sistemi alarm üretir. FinGuardSim orkestratörü vakayı oluşturup kanıtlara kimlik atar ve işlem ve ağ/graf araçları ile KYC/profil ve mevzuat ajanlarının incelemelerini yönetir. İşlem ve ağ araçları LLM çağırmaz. Sonuçlar Investigator'da birleşir; Critic itiraz ederse Investigator gerekçeyi en fazla bir kez düzeltir ve Recommendation adımına gönderir. Karar ajanı dört seçenekten birini (Close: kapat, Monitor: izlemeye al, Further review: ek inceleme / bilgi gerekli, Send to compliance review: uyum değerlendirmesine gönder) önerir ve bunu, öneriyi belirleyen sinyaller, sorun sayılmayan işaretler ve güven düzeyiyle analiste sunar. Analist paketi inceler; eksik bilgi varsa rutin bilgi güncellemesi yoluyla istenir ve vaka yeniden analiz edilir. Onaylayan dört göz ilkesiyle kontrol eder; Monitor kararında vaka izlemeye alınır ve süre dolunca yeniden analiz edilir; Send to compliance review kararında vaka uyum görevlisine gider ve şüphe varsa uyum görevlisi on iş günü içinde MASAK'a ŞİB gönderir. QA ekibi örneklemini audit trail'den alır ve yapılandırılmış bir sonuç kaydı üretir; bu kaydın eşik ayarına geri beslenmesi gelecek çalışmadır.">
         <defs>
           <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path class="arrowhead" d="M0,0 L10,5 L0,10 z"/>
@@ -187,7 +188,7 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--ru
 
         <text class="lane-label" x="14" y="46">İzleme sistemi</text><text class="lane-label" x="14" y="62">ve kural ekibi</text>
         <text class="lane-eyebrow" x="14" y="142">FINGUARDSIM</text><text class="lane-label" x="14" y="158">Orkestratör</text>
-        <text class="lane-eyebrow" x="14" y="242">FINGUARDSIM</text><text class="lane-label" x="14" y="258">Uzman ajanlar</text>
+        <text class="lane-eyebrow" x="14" y="242">FINGUARDSIM</text><text class="lane-label" x="14" y="258">Araçlar / ajanlar</text>
         <text class="lane-eyebrow" x="14" y="342">FINGUARDSIM</text><text class="lane-label" x="14" y="358">Karar zinciri</text>
         <text class="lane-label" x="14" y="454">Analist</text>
         <text class="lane-label" x="14" y="546">Onaylayan</text><text class="lane-label" x="14" y="562">(takım lideri)</text>
@@ -227,14 +228,14 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--ru
 
         <!-- lane 2: specialist agents -->
         <rect class="node-ai" x="280" y="227" width="100" height="46" rx="6"/>
-        <text class="t1" x="330" y="247" text-anchor="middle">İşlem</text>
-        <text class="t2" x="330" y="262" text-anchor="middle">hız · tutar · yapı</text>
+        <text class="t1" x="330" y="247" text-anchor="middle">İşlem aracı</text>
+        <text class="t2" x="330" y="262" text-anchor="middle">deterministik · LLM yok</text>
         <rect class="node-ai" x="388" y="227" width="100" height="46" rx="6"/>
         <text class="t1" x="438" y="247" text-anchor="middle">KYC / profil</text>
         <text class="t2" x="438" y="262" text-anchor="middle">beklenen ↔ gerçek</text>
         <rect class="node-ai" x="496" y="227" width="100" height="46" rx="6"/>
-        <text class="t1" x="546" y="247" text-anchor="middle">Ağ / graf</text>
-        <text class="t2" x="546" y="262" text-anchor="middle">fan-in · döngü</text>
+        <text class="t1" x="546" y="247" text-anchor="middle">Ağ / graf aracı</text>
+        <text class="t2" x="546" y="262" text-anchor="middle">NetworkX · LLM yok</text>
         <rect class="node-ai" x="604" y="227" width="100" height="46" rx="6"/>
         <text class="t1" x="654" y="247" text-anchor="middle">Mevzuat</text>
         <text class="t2" x="654" y="262" text-anchor="middle">RAG · atıflı</text>
@@ -267,8 +268,12 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--ru
         <rect class="node-ai" x="830" y="327" width="110" height="46" rx="6"/>
         <text class="t1" x="885" y="347" text-anchor="middle">Karar önerisi</text>
         <text class="t2" x="885" y="362" text-anchor="middle">4 seçenek + sinyaller</text>
-        <path class="flow-dash" d="M790 332 V210 H662" marker-end="url(#arr2)"/>
-        <text class="fl" x="800" y="262">Var: yeniden analiz (≤ 2 tur)</text>
+        <path class="flow-dash" d="M790 332 V310 H1045 V325" marker-end="url(#arr2)"/>
+        <text class="fl" x="810" y="302">Var: tek düzeltme</text>
+        <rect class="node-ai" x="970" y="327" width="150" height="46" rx="6"/>
+        <text class="t1" x="1045" y="347" text-anchor="middle">Gerekçeyi düzelt</text>
+        <text class="t2" x="1045" y="362" text-anchor="middle">Investigator · ≤ 1 tur</text>
+        <line class="flow" x1="970" y1="350" x2="942" y2="350" marker-end="url(#arr2)"/>
 
         <!-- lane 4: analyst -->
         <line class="flow" x1="885" y1="373" x2="885" y2="425" marker-end="url(#arr2)"/>
@@ -363,7 +368,7 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--ru
         <circle class="fix-dot" cx="1030" cy="827" r="9"/><text class="fix-num" x="1030" y="831" text-anchor="middle">8</text>
       </svg>
     </div>
-    <figcaption>Mavi zeminli üç şerit FinGuardSim'in üstlendiği kısımdır; mavi çerçeveli kutular sistem adımlarıdır. "+" işaretli kapılar paralel dallanma ve birleşmedir. Kesik çizgiler geri dönüşlerdir: Critic itirazında yeniden analiz, eksik bilgide ek bilgi talebi, onaylayanın geri göndermesi, izlemeye alınan vakanın süre dolunca yeniden analiz edilmesi ve sonuç kaydının eşik ayarına dönmesi. Bu son döngü tez kapsamında çizilir ama uygulanmaz. Yeşil numaralar AS-IS'teki darboğazların nerede karşılandığını gösterir.</figcaption>
+    <figcaption>Mavi zeminli üç şerit FinGuardSim'in üstlendiği kısımdır; mavi çerçeveli kutular sistem adımlarıdır. "+" işaretli kapılar paralel dallanma ve birleşmedir. Kesik çizgiler geri dönüşlerdir: Critic itirazında tek Investigator düzeltmesi, eksik bilgide ek bilgi talebi, onaylayanın geri göndermesi, izlemeye alınan vakanın süre dolunca yeniden analiz edilmesi ve sonuç kaydının eşik ayarına dönmesi. Bu son döngü tez kapsamında çizilir ama uygulanmaz. İnceleme dalları işlevsel ayrımı gösterir; yerel v2 orkestratörü araçları ve KYC/Policy çağrılarını sıralı çalıştırır. Yeşil numaralar AS-IS'teki darboğazların nerede karşılandığını gösterir.</figcaption>
   </figure>
 </section>
 
@@ -409,7 +414,7 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--ru
         <tr><td class="nm">04 Gerekçeyle kapatma</td><td><span class="st st-change">Değişir</span></td><td>Close önerisi gerekçesi ve kanıtlarıyla gelir. Analist onaylar ya da düzeltir. AS-IS'te olduğu gibi kapanışı ikinci bir kişi kontrol eder (G1).</td></tr>
         <tr><td class="nm">05 Vaka açma</td><td><span class="st st-agent">Ajana geçer</span></td><td>Orkestratör, ilgili alarmları tek vakada toplar.</td></tr>
         <tr><td class="nm">06 Veri toplama</td><td><span class="st st-agent">Ajana geçer</span></td><td>Orkestratör veriyi ortak vaka şemasına çeker ve her parçaya evidence ID verir. Prototipte bu şema tek güvenilir kaynak işlevi görür. Bankacıya göre en büyük kazanç 5–8 ekranın tek yerde toplanmasından gelir (G1).</td></tr>
-        <tr><td class="nm">07 Analiz</td><td><span class="st st-agent">Ajana geçer</span></td><td>Dört uzman ajan paralel çalışır. Hesapları araçlar yapar, ajanlar yorumlar.</td></tr>
+        <tr><td class="nm">07 Analiz</td><td><span class="st st-agent">Ajana geçer</span></td><td>İşlem ve ağ araçları deterministik bulgular üretir; KYC ve Policy LLM rolleri bunları yorumlar. Yerel v2 orkestratörü adımları sıralı yürütür.</td></tr>
         <tr><td class="nm">08 Ek bilgi talebi (RFI)</td><td><span class="st st-change">Değişir</span></td><td>Ajan eksik bilgiyi listeler, talebi analist başlatır ve talep rutin müşteri bilgi güncellemesi gibi yürür (G1). Further review önerisinin karşılığı bu adımdır. Ajanlar müşteriyle temas etmez. Gelen bilgiyle vaka yeniden analiz edilir.</td></tr>
         <tr><td class="nm">09 Anlatı ve öneri</td><td><span class="st st-agent">Ajana geçer</span></td><td>Investigator sentezler, Critic sınar, karar ajanı önerir.</td></tr>
         <tr><td class="nm">10 Onay (dört göz)</td><td><span class="st st-same">Aynı</span></td><td>İnsan onaylar. Fark şu: onaylayan artık her iddianın hangi kanıta dayandığını görür. Monitor kararında vaka izlemeye alınır, süre dolunca orkestratör vakayı yeniden analiz eder.</td></tr>
@@ -432,16 +437,16 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--ru
 
 <section>
   <h2>Ajanlar ne yapacak?</h2>
-  <p class="prose">Her ajanın işi iki parçalıdır: kodla yapılan hesap ve LLM'in yorumu. Çıktılar serbest metin değil, yapılandırılmış nesnelerdir.</p>
+  <p class="prose">İşlem ve ağ analizi yalnız deterministik araçtır. KYC/Policy, Investigator, Critic ve Recommendation LLM rolleridir. Orkestratör agent değildir; durum makinesiyle sıralamayı yönetir. Çıktılar yapılandırılmış nesnelerdir.</p>
   <div class="tbl">
     <table>
       <thead><tr><th>Bileşen</th><th>Kodla yapılan</th><th>LLM'in işi</th><th>Çıktı</th></tr></thead>
       <tbody>
-        <tr><td class="nm">Orkestratör</td><td class="wide">Veri yükleyiciler, şema doğrulama, evidence ID atama, durum makinesi (LangGraph)</td><td>Yok</td><td class="muted"><code>Case</code> nesnesi ve kanıt listesi</td></tr>
-        <tr><td class="nm">İşlem ajanı</td><td class="wide">Hız, tutar dağılımı, tekrar eden tutarlar, giriş-çıkış dengesi, geçmişten sapma</td><td>Bulguları tipolojilerle ilişkilendirip açıklar</td><td class="muted">Bulgular: iddia, evidence ID'ler, güç</td></tr>
+        <tr><td class="nm">Orkestratör</td><td class="wide">Veri yükleyiciler, şema doğrulama, evidence ID atama, deterministik durum makinesi</td><td>Yok</td><td class="muted"><code>Case</code> nesnesi ve kanıt listesi</td></tr>
+        <tr><td class="nm">İşlem aracı</td><td class="wide">Hız, tutar dağılımı, tekrar eden tutarlar, giriş-çıkış dengesi</td><td>Yok; sayısal bulgular deterministik hesaplanır</td><td class="muted">Kaynak işlem ID'leriyle araç kanıtı</td></tr>
         <tr><td class="nm">KYC / profil ajanı</td><td class="wide">Beklenen ve gerçekleşen faaliyet farkı; profilin son güncelleme tarihi</td><td>Profil uyumsuzluğunu yorumlar, eski profil ve dönemsel etki olasılığını not eder</td><td class="muted">Bulgular</td></tr>
-        <tr><td class="nm">Ağ / graf ajanı</td><td class="wide">NetworkX: fan-in, fan-out, döngü, k-hop alt graf, merkezilik</td><td>Örüntüyü vaka bağlamına çevirir</td><td class="muted">Bulgular ve alt graf (dashboard'da çizilir)</td></tr>
-        <tr><td class="nm">Mevzuat ajanı</td><td class="wide">pgvector ile seçili korpustan geri getirme</td><td>Yalnız getirilen pasajlara dayanarak ilgili maddeleri belirtir</td><td class="muted">Atıflar: kaynak, bölüm, pasaj ID, sürüm</td></tr>
+        <tr><td class="nm">Ağ / graf aracı</td><td class="wide">NetworkX: fan-in, fan-out, döngü tanığı ve gözlenen ağ bağlantıları</td><td>Yok; graph bulguları deterministik hesaplanır</td><td class="muted">Kaynak işlem ID'leriyle araç kanıtı ve alt graf</td></tr>
+        <tr><td class="nm">Mevzuat ajanı</td><td class="wide">Seçili korpusta tarih filtreli anahtar sözcük retrieval</td><td>Yalnız getirilen pasajlara dayanarak ilgili maddeleri belirtir</td><td class="muted">Atıflar: kaynak, bölüm, pasaj ID, sürüm</td></tr>
         <tr><td class="nm">Investigator</td><td class="wide">Yok</td><td>Destekleyen ve karşı kanıtları ayırır, hipotez kurar, eksik bilgiyi listeler, sorun sayılmayan işaretleri gerekçesiyle not eder</td><td class="muted">Taslak gerekçe ve ilk öneri</td></tr>
         <tr><td class="nm">Critic</td><td class="wide">Her iddianın geçerli bir evidence ID'ye bağlı olup olmadığını kontrol eder</td><td>Karşı hipotez, çelişki ve aşırı güven arar</td><td class="muted">İtiraz listesi ya da onay</td></tr>
         <tr><td class="nm">Karar ajanı</td><td class="wide">Çıktı şemasını doğrular</td><td>Son öneriyi gerekçesiyle yazar; kapatma gerekçesini bankanın yerleşik düzeninde taslaklar (tetikleyen işlem, toplanan bilgi, gerekçe, sonuç)</td><td class="muted"><span class="chip">CLOSE</span> <span class="chip">MONITOR</span> <span class="chip">FURTHER REVIEW</span> <span class="chip">SEND TO COMPLIANCE REVIEW</span>, öneriyi belirleyen sinyaller, düşük güven işareti, kanıtlar, belirsizlikler</td></tr>
@@ -458,9 +463,9 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--ru
       <thead><tr><th>#</th><th>AS-IS darboğazı</th><th>TO-BE çözümü</th><th>Ölçüm</th></tr></thead>
       <tbody>
         <tr><td><span class="fix-id">1</span></td><td class="nm">Yanlış pozitif yükü</td><td>Close önerisi kanıtlı gelir, analist hızlı onaylar. Alarm üretimi kapsam dışında kalır.</td><td class="muted">Yanlış kapatma ve yanlış escalation oranı, F1; kaçırılan vaka (Close önerilen ama gerçekte şüpheli olan vakalar)</td></tr>
-        <tr><td><span class="fix-id">2</span></td><td class="nm">Kuyruk ve SLA baskısı</td><td>Uzman ajanlar paralel çalışır. Kuyruk uzasa da paket aynı derinlikte hazırlanır; bankacının "en kırılgan nokta" dediği yüzeyselleşme ajan tarafında olmaz (G1).</td><td class="muted">Uçtan uca süre, ajan ve araç çağrı sayısı (RQ4)</td></tr>
+        <tr><td><span class="fix-id">2</span></td><td class="nm">Kuyruk ve SLA baskısı</td><td>Araçlar ve uzman roller aynı yapılandırılmış inceleme adımlarını uygular. Yerel v2 akışı sıralıdır; kuyruk yükünün süre ve kaliteye etkisi ayrıca ölçülmelidir.</td><td class="muted">Uçtan uca süre, ajan ve araç çağrı sayısı (RQ4)</td></tr>
         <tr><td><span class="fix-id">3</span></td><td class="nm">Dağınık ve eskimiş veri</td><td>Orkestratör bağlamı tek vaka şemasında toplar; KYC ajanı profilin ne kadar eski olduğunu belirtir.</td><td class="muted">Kanıt kapsamı (evidence coverage)</td></tr>
-        <tr><td><span class="fix-id">4</span></td><td class="nm">Sınırlı ağ görünümü</td><td>Graf ajanı örüntüleri deterministik araçlarla çıkarır.</td><td class="muted">Graf modülü çıkarılınca F1 değişimi (RQ1, ablation)</td></tr>
+        <tr><td><span class="fix-id">4</span></td><td class="nm">Sınırlı ağ görünümü</td><td>Ağ aracı örüntüleri deterministik olarak çıkarır.</td><td class="muted">Graf modülü çıkarılınca F1 değişimi (RQ1, ablation)</td></tr>
         <tr><td><span class="fix-id">5</span></td><td class="nm">Analistler arası tutarsızlık</td><td>Yapılandırılmış anlatı, sabit çıktı şeması.</td><td class="muted">Aynı vakanın tekrarlı koşumlarında karar uyumu</td></tr>
         <tr><td><span class="fix-id">6</span></td><td class="nm">Kanıt ile karar arasında zayıf bağ</td><td>Evidence ID, Critic kontrolü, audit trail.</td><td class="muted">Desteksiz iddia oranı; Critic çıkarılınca değişim (RQ2)</td></tr>
         <tr><td><span class="fix-id">7</span></td><td class="nm">Dağınık mevzuat bilgisi</td><td>Mevzuat ajanı ve RAG, atıflı gerekçe.</td><td class="muted">Atıf doğruluğu; RAG çıkarılınca değişim (RQ3)</td></tr>
@@ -513,7 +518,7 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--ru
     <li><strong>Etiketler:</strong> Veri setleri bu dört etiketi vermiyor; AMLSim ve SynthAML yalnız ikili sonuç içeriyor. Monitor ve Further review etiketleri büyük olasılıkla yalnız kendi senaryolarımızda tanımlanabilir. İki kaynak da kapatılan alarmın meşruiyet kanıtı olmadığını söylüyor; geçmiş sonuçlar kesin etiket sayılamaz. Bankacı da yanlış kapatılıp yakalanmayan vakaların sayısının bilinmediğini, MASAK'ın rutin geri dönüş yapmadığını yazdı (G1). Eşleme kuralı karara bağlanmadan karar metrikleri hesaplanamaz.</li>
     <li><strong>L1 kademesi kalacak mı?</strong> Paket L1'in işini yapıyorsa tek bir analist rolü yeterli olabilir. Öneri: modelde tek analist rolü.</li>
     <li><strong>Close önerilerinin hepsi mi incelenecek?</strong> Gerçek hayatta düşük riskli Close önerileri örneklemle onaylanabilir. Tezde hepsi incelenecek.</li>
-    <li><strong>Critic tur sınırı 1 mi, 2 mi?</strong> Kalite ve maliyet dengesine göre deneyle seçilebilir.</li>
+    <li><strong>Critic tur sınırı (mimari v2):</strong> En fazla bir Investigator gerekçe düzeltmesi. Farklı tur sayıları gelecekte ayrı bir deney koşulu olarak değerlendirilebilir.</li>
     <li><strong>Güven nasıl hesaplanacak ve gösterilecek?</strong> LLM'in söylediği güven mi, tekrarlı koşumlardaki uyum mu? Kalibrasyon yöntemi belirlenmeli. Bankacıya göre çıplak bir yüzde işe yaramaz; analist öneriyi hangi sinyallerin belirlediğini ve düşük güven işaretini görmek istiyor (G1). Öneri: yüzde yerine sinyaller ve "düşük güven" işareti.</li>
     <li><strong>Geri bildirim döngüsü tez kapsamına girsin mi?</strong> Öneri: sonuç kaydını üret, tespit katmanına geri beslemeyi gelecek çalışmaya bırak.</li>
     <li><strong>Alarm önceliklendirme eklensin mi?</strong> Öneri: zaman kalırsa, B0 modeliyle ve Recall@K ölçülerek.</li>
