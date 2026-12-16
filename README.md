@@ -2,6 +2,8 @@
 
 Güncel sürüm: **mimari v2**. [Karar eşlemesi ve yerel kullanım](docs/architecture-v2.md). [Güncel tasarım belgesi](FinGuardSim_Guncellenmis_Sistem_ve_Dashboard_Tasarimi.md).
 
+LangGraph geçişi `codex/langgraph-v3` dalında aşamalı uygulanır: [geçiş ve doğrulama notları](docs/langgraph-migration.md).
+
 Vaka çalışma alanı, dört öneri, analist override, sabit karar snapshot’ı, ikinci inceleme, izleme ve yeniden açma akışları kalıcı kayıtlarla uygulanır. Sağ üstteki demo rolü seçimi üretim kimlik doğrulaması değildir.
 
 Varsayılan veri kaynağı **IBM AMLSim 20K**: yayımlanmış 20.000 sentetik hesap ve 120.558 işlemden, gözlenen işlemlere dayalı FinGuardSim kurallarıyla 100 pilot vaka oluşturulur. [Veri aktarımı ve sınırlar](docs/amlsim-integration.md). Kuyruktaki veri kaynağı seçimi küçük IBM örneğini ve kontrollü test vakalarını da açar.
