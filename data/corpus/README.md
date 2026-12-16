@@ -1,0 +1,44 @@
+# Rehber korpusu
+
+Regulation agent'ının atıf yapacağı rehber pasajları burada hazırlanır. Kaynakların seçimi ve kullanım koşulları: roadmap 6. madde ve `docs/rag-kaynak-listesi.md` (PR #1 ile `main`'e giriyor).
+
+## Ne repoda, ne yerelde
+
+| Yol | Repoda mı | İçerik |
+|---|---|---|
+| `sources.json` | Evet | Kaynak manifesti: kimlik, URL, SHA-256, yayım tarihi (`available_at`), lisans, parçalama ayarı |
+| `raw/` | Hayır | İndirilen kaynak dosyaları (`<source_id>.pdf`) |
+| `build/` | Hayır | `passages.jsonl` (pasajlar) ve `report.json` (sayılar, uyarılar, korpus hash'i) |
+
+MASAK rehberlerinin metni yeniden yayımlanamadığı için `raw/` ve `build/` repoya girmez. Herkes dosyaları kendi bilgisayarına indirir; hash kontrolü herkesin aynı metinle çalıştığını garanti eder.
+
+## Komutlar
+
+```
+python scripts/build_corpus.py check     # hangi dosya var, sabitlenmiş mi, hash tutuyor mu
+python scripts/build_corpus.py fetch     # eksik dosyaları indirir ve hash'i kontrol eder
+python scripts/build_corpus.py build     # doğrulanmış dosyalardan pasajları üretir
+```
+
+`--source <kimlik>` ile tek kaynak seçilebilir. Hash tutmazsa betik durur: kaynak sessizce değişmiş olabilir.
+
+Bir site otomatik indirmeyi engellerse (fatf-gafi.org engelleyebilir), dosyayı tarayıcıdan indirip `raw/<source_id>.pdf` adıyla kaydedin. Hash kontrolü aynı şekilde çalışır.
+
+## Yeni kaynak ekleme
+
+1. `sources.json`'a `"status": "pending"` ile bir kayıt ekleyin: URL, lisans, parçalayıcı (`parser`) ve ayarları.
+2. `fetch --source <kimlik>` ile indirin; `pin --source <kimlik>` hash'i ve indirme tarihini manifeste yazar.
+3. `available_at` alanını elle doldurun. Kesin yayım günü bilinmiyorsa ayın son günü kullanılır; böylece kaynak, yayımlanmadan önceki bir vakada yanlışlıkla getirilmez. Sonra `"status": "active"` yapın.
+4. `build` çalıştırın, `report.json`'daki uyarılara bakın.
+5. `corpus_version` artırılır. Deney koşarken korpus değişmez; her deney çıktısı korpus sürümünü ve `passages_sha256`'yı kaydeder.
+
+## Parçalayıcılar
+
+| `parser` | Ne için | Pasaj kimliği |
+|---|---|---|
+| `coded_items` | Kodlu listeler (şüpheli işlem tipleri, şüphe kategorileri) | `MASAK-SIB-001-2:T-001-3.5` |
+| `outline` | İçindekiler tablosu olan rehberler; başlıklar içindekilerden alınır | `MASAK-KH-2026-10:D.1:2` |
+| `articles` | Mevzuat metinleri (`MADDE n –`) | `TR-5549:md4` |
+| `numbered_paragraphs` | Numaralı paragraflı FATF yayınları | `FATF-RBA-BANK-2014:p59` |
+
+Uzun bölümler cümle sınırından `max_chars` uzunluğunda parçalara bölünür; birden fazla parça varsa kimliğin sonuna `:1`, `:2` … eklenir.
