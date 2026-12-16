@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinGuardSim TO-BE Modeli</title>
+<meta name="claude:search" content="FinGuardSim çoklu ajan sistemi devreye girdikten sonra bir kara para aklama alarmının nasıl inceleneceğini gösteren TO-BE süreç modeli. Dokuz şeritli süreç diyagramı, AS-IS ile karşılaştırma tablosu, ajan sorumlulukları, darboğaz ve ölçüm eşlemesi ve açık tasarım soruları içerir. BPMN tarzı swimlane diyagramı.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: same case-file column as the AS-IS page; figure and tables scroll inside their own frames */
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --fg: #17212b;
+  --muted: #5a6876;
+  --rule: #d5dce3;
+  --flow: #1d5f8a;
+  --fix: #15803d;
+  --lane-a: #eaeff4;
+  --lane-b: #f4f6f8;
+  --sys: #dce9f4;
+  --audit: #e3e8ee;
+  --chip: #e1ebf3;
+  --st-same-bg: #e8ecf0; --st-same-fg: #46525e;
+  --st-agent-bg: #d8e8f5; --st-agent-fg: #1d5f8a;
+  --st-change-bg: #fbe9d8; --st-change-fg: #9a4a0b;
+  --st-new-bg: #dcf1e3; --st-new-fg: #166534;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10151b; --surface: #182029; --fg: #e3e9ef; --muted: #98a6b4; --rule: #2b3642;
+    --flow: #6fb2dc; --fix: #4ade80; --lane-a: #151c24; --lane-b: #10151b; --sys: #132536; --audit: #1b242e; --chip: #1e2d3b;
+    --st-same-bg: #222c36; --st-same-fg: #b3c0cc; --st-agent-bg: #17324a; --st-agent-fg: #8cc4e8;
+    --st-change-bg: #3a2716; --st-change-fg: #f3b37e; --st-new-bg: #15301f; --st-new-fg: #7fdc9f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10151b; --surface: #182029; --fg: #e3e9ef; --muted: #98a6b4; --rule: #2b3642;
+  --flow: #6fb2dc; --fix: #4ade80; --lane-a: #151c24; --lane-b: #10151b; --sys: #132536; --audit: #1b242e; --chip: #1e2d3b;
+  --st-same-bg: #222c36; --st-same-fg: #b3c0cc; --st-agent-bg: #17324a; --st-agent-fg: #8cc4e8;
+  --st-change-bg: #3a2716; --st-change-fg: #f3b37e; --st-new-bg: #15301f; --st-new-fg: #7fdc9f;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 15.5px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 72px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 48px; }
+.prose { max-width: 70ch; }
+h1, h2, h3 { line-height: 1.25; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.7rem, 3.6vw, 2.35rem); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.3rem; font-weight: 600; }
+p { margin: 0; }
+section { display: grid; gap: 16px; min-width: 0; }
+header { display: grid; gap: 14px; }
+.eyebrow {
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 14px;
+}
+.lede { color: var(--muted); font-size: 1.05rem; max-width: 68ch; }
+.changes { font-size: 0.9rem; color: var(--muted); max-width: 80ch; }
+.changes strong { color: var(--fg); font-weight: 600; }
+
+.principles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.principles div { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; display: grid; gap: 4px; min-width: 0; }
+.principles dt { font-weight: 600; }
+.principles dd { margin: 0; color: var(--muted); font-size: 0.94rem; }
+
+figure { margin: 0; display: grid; gap: 10px; }
+.frame { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+.frame svg { display: block; width: 100%; min-width: 980px; height: auto; }
+figcaption { color: var(--muted); font-size: 0.92rem; max-width: 82ch; }
+
+/* swimlane */
+.lane-a { fill: var(--lane-a); }
+.lane-b { fill: var(--lane-b); }
+.lane-sys { fill: var(--sys); }
+.lane-audit { fill: var(--audit); }
+.lane-rule { stroke: var(--rule); stroke-width: 1; }
+.lane-label { fill: var(--fg); font-family: var(--font-body); font-size: 12.5px; font-weight: 600; }
+.lane-eyebrow { fill: var(--flow); font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.08em; }
+.node { fill: var(--surface); stroke: var(--fg); stroke-width: 1.2; }
+.node-ai { fill: var(--surface); stroke: var(--flow); stroke-width: 1.6; }
+.gw { fill: var(--surface); stroke: var(--fg); stroke-width: 1.2; }
+.gw-mark { stroke: var(--fg); stroke-width: 1.6; }
+.evt { fill: var(--surface); stroke: var(--fg); stroke-width: 1.4; }
+.evt-inner { fill: none; stroke: var(--fg); stroke-width: 1; }
+.evt-end { fill: var(--surface); stroke: var(--fg); stroke-width: 3; }
+.t1 { fill: var(--fg); font-family: var(--font-body); font-size: 12.5px; font-weight: 600; }
+.t2 { fill: var(--muted); font-family: var(--font-body); font-size: 10.5px; }
+.t-audit { fill: var(--fg); font-family: var(--font-body); font-size: 11.5px; }
+.flow { stroke: var(--flow); stroke-width: 1.5; fill: none; }
+.flow-dash { stroke: var(--flow); stroke-width: 1.3; fill: none; stroke-dasharray: 4 3; }
+.arrowhead { fill: var(--flow); }
+.fl { fill: var(--flow); font-family: var(--font-body); font-size: 11px; font-weight: 500; }
+.fix-dot { fill: var(--fix); }
+.fix-num { fill: var(--surface); font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; }
+
+/* tables */
+.tbl { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--rule); }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+td.id { font-family: var(--font-mono); font-size: 0.85rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+td.nm { white-space: nowrap; font-weight: 500; }
+td.wide { min-width: 240px; }
+td.muted { color: var(--muted); min-width: 220px; }
+.st { display: inline-block; font-family: var(--font-mono); font-size: 0.78rem; padding: 1px 8px; border-radius: 4px; white-space: nowrap; }
+.st-same { background: var(--st-same-bg); color: var(--st-same-fg); }
+.st-agent { background: var(--st-agent-bg); color: var(--st-agent-fg); }
+.st-change { background: var(--st-change-bg); color: var(--st-change-fg); }
+.st-new { background: var(--st-new-bg); color: var(--st-new-fg); }
+.chip { display: inline-block; font-family: var(--font-mono); font-size: 0.8rem; background: var(--chip); padding: 1px 7px; border-radius: 4px; white-space: nowrap; }
+code { font-family: var(--font-mono); font-size: 0.85em; background: var(--chip); padding: 0 5px; border-radius: 3px; }
+.fix-id { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--fix); color: var(--surface); font-family: var(--font-mono); font-size: 11px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; color: var(--muted); font-size: 0.9rem; align-items: center; }
+ul.plain { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
+.note { border-left: 3px solid var(--flow); padding: 4px 0 4px 14px; max-width: 75ch; display: grid; gap: 8px; }
+a { color: var(--flow); }
+a:focus-visible { outline: 2px solid var(--flow); outline-offset: 2px; }
+footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--rule); padding-top: 16px; }
+</style>
+
+<div class="wrap">
+
+<header>
+  <div class="eyebrow"><span>FinGuardSim</span><span>CENG 415</span><span>TO-BE süreç modeli</span><span>v0.5 · Aralık 2026</span></div>
+  <h1>FinGuardSim ile alarm soruşturması nasıl işleyecek?</h1>
+  <p class="lede">Bu model, <a href="https://claude.ai/artifact/51od9erzfJzypL4UtocDY6">AS-IS modelindeki</a> sürecin FinGuardSim devreye girdikten sonraki hâlidir. Başlangıç ve bitiş olayları aynı kalır. Değişen kısım ortadaki soruşturmadır: veri toplama, analiz, vaka anlatısı ve öneri artık uzman ajanlar tarafından hazırlanır. Analist hazır bir vaka paketini inceler, karar ve bildirim yetkisi insanda kalır.</p>
+  <p class="changes"><strong>v0.5'te değişenler:</strong> Mimari v2 ile araç/LLM ayrımı ve Critic sonrası en fazla bir Investigator düzeltmesi eşleştirildi. Diyagramda düzeltme doğrudan Recommendation adımına bağlandı.</p>
+  <p class="changes"><strong>v0.4'te değişenler:</strong> Ekip, güncellenmiş sistem tasarımındaki dört karar seçeneğinde karar kıldı: Close (kapat), Monitor (izlemeye al), Further review / information needed (ek inceleme / bilgi gerekli), Send to compliance review (uyum değerlendirmesine gönder). Review'un yerini Monitor ve Further review aldı; Escalate'in adı Send to compliance review oldu. Diyagram, ajan çıktısı, sınırlar ve açık sorular buna göre güncellendi.</p>
+  <p class="changes"><strong>v0.3'te değişenler:</strong> Bir bankacıyla yapılan yazılı görüşmenin (G1) cevapları işlendi. Öneri paketi artık sorun sayılmayan işaretleri de gerekçesiyle gösteriyor; çıplak güven yüzdesi yerine öneriyi belirleyen sinyaller ve düşük güven işareti var. Audit trail karar anında elde olan veriyi saklıyor. Analistin öneriye uymaması hata sayılmadan kaydediliyor. Pakete geçmiş alarmlar eklendi. "İzlemeye al" döngüsü çizildi; karar seçeneklerinin sayısı açık soru. Ölçütlere kaçırılan vaka ve reddetme oranı eklendi.</p>
+  <p class="changes"><strong>v0.2'de değişenler:</strong> Sektör uzmanlarının gereksinim puanları (Oztas vd., 2024) TO-BE'ye bağlandı. Onay ve örneklem QA ayrıldı. Geri bildirim döngüsü ve 8. darboğaz eklendi. Literatür sohbetindeki tespit odaklı önerilerin projede nereye oturduğu netleştirildi.</p>
+</header>
+
+<section>
+  <h2>Tasarım ilkeleri</h2>
+  <dl class="principles">
+    <div><dt>Ajan önerir, insan karar verir</dt><dd>Kapatma, onay ve ŞİB kararını analist, onaylayan ve uyum görevlisi verir. Sistem ŞİB göndermez.</dd></div>
+    <div><dt>Hesabı kod yapar</dt><dd>Tutar, hız ve graf hesapları deterministik araçlarla yapılır. LLM bu sonuçları yorumlar, birleştirir ve açıklar.</dd></div>
+    <div><dt>Her iddianın bir kanıtı var</dt><dd>Her veri parçası bir evidence ID alır ve tek tıkla açılır. Kanıta bağlanamayan iddia Critic aşamasında işaretlenir. Sektörün yeni sistemden en çok beklediği özellik açıklanabilirlik.</dd></div>
+    <div><dt>Sorun sayılmayan da yazılır</dt><dd>Öneri, dikkate alınıp sorun sayılmayan işaretleri de bir cümlelik gerekçeyle gösterir. Görüştüğümüz bankacıya göre yalnız sonuç üreten bir araç güven vermez (G1).</dd></div>
+    <div><dt>Her adım kayıtlı</dt><dd>Ajan çağrıları, kaynaklar, model sürümleri ve insan kararları değiştirilemez bir audit trail'e yazılır. Karar anında hangi verinin elde olduğu da kaydedilir (G1).</dd></div>
+  </dl>
+</section>
+
+<section>
+  <h2>Süreç akışı</h2>
+  <figure>
+    <div class="frame">
+      <svg viewBox="0 0 1340 950" role="img" aria-label="Dokuz şeritli TO-BE süreç diyagramı. İzleme sistemi alarm üretir. FinGuardSim orkestratörü vakayı oluşturup kanıtlara kimlik atar ve işlem ve ağ/graf araçları ile KYC/profil ve mevzuat ajanlarının incelemelerini yönetir. İşlem ve ağ araçları LLM çağırmaz. Sonuçlar Investigator'da birleşir; Critic itiraz ederse Investigator gerekçeyi en fazla bir kez düzeltir ve Recommendation adımına gönderir. Karar ajanı dört seçenekten birini (Close: kapat, Monitor: izlemeye al, Further review: ek inceleme / bilgi gerekli, Send to compliance review: uyum değerlendirmesine gönder) önerir ve bunu, öneriyi belirleyen sinyaller, sorun sayılmayan işaretler ve güven düzeyiyle analiste sunar. Analist paketi inceler; eksik bilgi varsa rutin bilgi güncellemesi yoluyla istenir ve vaka yeniden analiz edilir. Onaylayan dört göz ilkesiyle kontrol eder; Monitor kararında vaka izlemeye alınır ve süre dolunca yeniden analiz edilir; Send to compliance review kararında vaka uyum görevlisine gider ve şüphe varsa uyum görevlisi on iş günü içinde MASAK'a ŞİB gönderir. QA ekibi örneklemini audit trail'den alır ve yapılandırılmış bir sonuç kaydı üretir; bu kaydın eşik ayarına geri beslenmesi gelecek çalışmadır.">
+        <defs>
+          <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path class="arrowhead" d="M0,0 L10,5 L0,10 z"/>
+          </marker>
+        </defs>
+
+        <!-- lanes -->
+        <rect class="lane-a" x="0" y="0" width="1340" height="100"/>
+        <rect class="lane-sys" x="0" y="100" width="1340" height="300"/>
+        <rect class="lane-b" x="0" y="400" width="1340" height="100"/>
+        <rect class="lane-a" x="0" y="500" width="1340" height="100"/>
+        <rect class="lane-b" x="0" y="600" width="1340" height="100"/>
+        <rect class="lane-a" x="0" y="700" width="1340" height="100"/>
+        <rect class="lane-b" x="0" y="800" width="1340" height="100"/>
+        <rect class="lane-audit" x="0" y="900" width="1340" height="50"/>
+        <line class="lane-rule" x1="0" y1="100" x2="1340" y2="100"/>
+        <line class="lane-rule" x1="0" y1="200" x2="1340" y2="200"/>
+        <line class="lane-rule" x1="0" y1="300" x2="1340" y2="300"/>
+        <line class="lane-rule" x1="0" y1="400" x2="1340" y2="400"/>
+        <line class="lane-rule" x1="0" y1="500" x2="1340" y2="500"/>
+        <line class="lane-rule" x1="0" y1="600" x2="1340" y2="600"/>
+        <line class="lane-rule" x1="0" y1="700" x2="1340" y2="700"/>
+        <line class="lane-rule" x1="0" y1="800" x2="1340" y2="800"/>
+        <line class="lane-rule" x1="0" y1="900" x2="1340" y2="900"/>
+        <line class="lane-rule" x1="132" y1="0" x2="132" y2="950"/>
+
+        <text class="lane-label" x="14" y="46">İzleme sistemi</text><text class="lane-label" x="14" y="62">ve kural ekibi</text>
+        <text class="lane-eyebrow" x="14" y="142">FINGUARDSIM</text><text class="lane-label" x="14" y="158">Orkestratör</text>
+        <text class="lane-eyebrow" x="14" y="242">FINGUARDSIM</text><text class="lane-label" x="14" y="258">Araçlar / ajanlar</text>
+        <text class="lane-eyebrow" x="14" y="342">FINGUARDSIM</text><text class="lane-label" x="14" y="358">Karar zinciri</text>
+        <text class="lane-label" x="14" y="454">Analist</text>
+        <text class="lane-label" x="14" y="546">Onaylayan</text><text class="lane-label" x="14" y="562">(takım lideri)</text>
+        <text class="lane-label" x="14" y="646">Uyum</text><text class="lane-label" x="14" y="662">görevlisi</text>
+        <text class="lane-label" x="14" y="746">MASAK</text><text class="lane-label" x="14" y="762">(dış kurum)</text>
+        <text class="lane-label" x="14" y="846">QA ekibi</text><text class="lane-label" x="14" y="862">(sonradan)</text>
+        <text class="lane-label" x="14" y="929">Audit trail</text>
+
+        <!-- lane 0: alert + threshold tuning -->
+        <circle class="evt" cx="155" cy="50" r="11"/>
+        <line class="flow" x1="166" y1="50" x2="183" y2="50" marker-end="url(#arr2)"/>
+        <rect class="node" x="185" y="27" width="110" height="46" rx="6"/>
+        <text class="t1" x="240" y="47" text-anchor="middle">Alarm üretilir</text>
+        <text class="t2" x="240" y="62" text-anchor="middle">kurallar · eşikler</text>
+        <rect class="node" x="1170" y="27" width="130" height="46" rx="6"/>
+        <text class="t1" x="1235" y="47" text-anchor="middle">Eşik ayarı</text>
+        <text class="t2" x="1235" y="62" text-anchor="middle">senaryo · dönemsel</text>
+        <path class="flow-dash" d="M1170 50 H297" marker-end="url(#arr2)"/>
+        <text class="fl" x="733" y="42" text-anchor="middle">kurallar ve eşikler güncellenir</text>
+
+        <!-- lane 1: orchestrator -->
+        <line class="flow" x1="240" y1="73" x2="240" y2="125" marker-end="url(#arr2)"/>
+        <rect class="node-ai" x="185" y="127" width="110" height="46" rx="6"/>
+        <text class="t1" x="240" y="147" text-anchor="middle">Vaka oluştur</text>
+        <text class="t2" x="240" y="162" text-anchor="middle">evidence ID atanır</text>
+        <line class="flow" x1="295" y1="150" x2="312" y2="150" marker-end="url(#arr2)"/>
+        <polygon class="gw" points="330,134 346,150 330,166 314,150"/>
+        <line class="gw-mark" x1="330" y1="143" x2="330" y2="157"/>
+        <line class="gw-mark" x1="323" y1="150" x2="337" y2="150"/>
+
+        <!-- fork bus to agents -->
+        <path class="flow" d="M330 166 V225" marker-end="url(#arr2)"/>
+        <line class="flow" x1="330" y1="210" x2="654" y2="210"/>
+        <line class="flow" x1="438" y1="210" x2="438" y2="225" marker-end="url(#arr2)"/>
+        <line class="flow" x1="546" y1="210" x2="546" y2="225" marker-end="url(#arr2)"/>
+        <line class="flow" x1="654" y1="210" x2="654" y2="225" marker-end="url(#arr2)"/>
+
+        <!-- lane 2: specialist agents -->
+        <rect class="node-ai" x="280" y="227" width="100" height="46" rx="6"/>
+        <text class="t1" x="330" y="247" text-anchor="middle">İşlem aracı</text>
+        <text class="t2" x="330" y="262" text-anchor="middle">deterministik · LLM yok</text>
+        <rect class="node-ai" x="388" y="227" width="100" height="46" rx="6"/>
+        <text class="t1" x="438" y="247" text-anchor="middle">KYC / profil</text>
+        <text class="t2" x="438" y="262" text-anchor="middle">beklenen ↔ gerçek</text>
+        <rect class="node-ai" x="496" y="227" width="100" height="46" rx="6"/>
+        <text class="t1" x="546" y="247" text-anchor="middle">Ağ / graf aracı</text>
+        <text class="t2" x="546" y="262" text-anchor="middle">NetworkX · LLM yok</text>
+        <rect class="node-ai" x="604" y="227" width="100" height="46" rx="6"/>
+        <text class="t1" x="654" y="247" text-anchor="middle">Mevzuat</text>
+        <text class="t2" x="654" y="262" text-anchor="middle">RAG · atıflı</text>
+
+        <!-- join bus -->
+        <line class="flow" x1="330" y1="273" x2="330" y2="289"/>
+        <line class="flow" x1="438" y1="273" x2="438" y2="289"/>
+        <line class="flow" x1="546" y1="273" x2="546" y2="289"/>
+        <line class="flow" x1="654" y1="273" x2="654" y2="289"/>
+        <line class="flow" x1="330" y1="289" x2="654" y2="289"/>
+        <line class="flow" x1="492" y1="289" x2="492" y2="332" marker-end="url(#arr2)"/>
+
+        <!-- lane 3: decision chain -->
+        <polygon class="gw" points="492,334 508,350 492,366 476,350"/>
+        <line class="gw-mark" x1="492" y1="343" x2="492" y2="357"/>
+        <line class="gw-mark" x1="485" y1="350" x2="499" y2="350"/>
+        <line class="flow" x1="508" y1="350" x2="528" y2="350" marker-end="url(#arr2)"/>
+        <rect class="node-ai" x="530" y="327" width="100" height="46" rx="6"/>
+        <text class="t1" x="580" y="347" text-anchor="middle">Investigator</text>
+        <text class="t2" x="580" y="362" text-anchor="middle">sentez · hipotez</text>
+        <line class="flow" x1="630" y1="350" x2="648" y2="350" marker-end="url(#arr2)"/>
+        <rect class="node-ai" x="650" y="327" width="100" height="46" rx="6"/>
+        <text class="t1" x="700" y="347" text-anchor="middle">Critic</text>
+        <text class="t2" x="700" y="362" text-anchor="middle">itiraz · kontrol</text>
+        <line class="flow" x1="750" y1="350" x2="772" y2="350" marker-end="url(#arr2)"/>
+        <polygon class="gw" points="790,332 808,350 790,368 772,350"/>
+        <text class="t2" x="790" y="386" text-anchor="middle">İtiraz?</text>
+        <line class="flow" x1="808" y1="350" x2="828" y2="350" marker-end="url(#arr2)"/>
+        <text class="fl" x="818" y="342" text-anchor="middle">Yok</text>
+        <rect class="node-ai" x="830" y="327" width="110" height="46" rx="6"/>
+        <text class="t1" x="885" y="347" text-anchor="middle">Karar önerisi</text>
+        <text class="t2" x="885" y="362" text-anchor="middle">4 seçenek + sinyaller</text>
+        <path class="flow-dash" d="M790 332 V310 H1045 V325" marker-end="url(#arr2)"/>
+        <text class="fl" x="810" y="302">Var: tek düzeltme</text>
+        <rect class="node-ai" x="970" y="327" width="150" height="46" rx="6"/>
+        <text class="t1" x="1045" y="347" text-anchor="middle">Gerekçeyi düzelt</text>
+        <text class="t2" x="1045" y="362" text-anchor="middle">Investigator · ≤ 1 tur</text>
+        <line class="flow" x1="970" y1="350" x2="942" y2="350" marker-end="url(#arr2)"/>
+
+        <!-- lane 4: analyst -->
+        <line class="flow" x1="885" y1="373" x2="885" y2="425" marker-end="url(#arr2)"/>
+        <text class="fl" x="893" y="393">öneri paketi</text>
+        <rect class="node" x="830" y="427" width="110" height="46" rx="6"/>
+        <text class="t1" x="885" y="447" text-anchor="middle">Paketi incele</text>
+        <text class="t2" x="885" y="462" text-anchor="middle">kanıt · gerekçe</text>
+        <line class="flow" x1="940" y1="450" x2="970" y2="450" marker-end="url(#arr2)"/>
+        <polygon class="gw" points="990,432 1008,450 990,468 972,450"/>
+        <text class="t2" x="990" y="425" text-anchor="middle">Öneri?</text>
+        <line class="flow" x1="1008" y1="450" x2="1058" y2="450" marker-end="url(#arr2)"/>
+        <text class="fl" x="1033" y="442" text-anchor="middle">eksik bilgi</text>
+        <rect class="node" x="1060" y="427" width="110" height="46" rx="6"/>
+        <text class="t1" x="1115" y="447" text-anchor="middle">Ek bilgi talebi</text>
+        <text class="t2" x="1115" y="462" text-anchor="middle">rutin güncelleme</text>
+        <path class="flow-dash" d="M1115 427 V114 H272 V125" marker-end="url(#arr2)"/>
+        <text class="fl" x="700" y="131" text-anchor="middle">yeni bilgiler eklenir, vaka yeniden analiz edilir</text>
+
+        <!-- lane 5: approver -->
+        <line class="flow" x1="990" y1="468" x2="990" y2="525" marker-end="url(#arr2)"/>
+        <text class="fl" x="998" y="490">kabul · düzeltme</text>
+        <rect class="node" x="935" y="527" width="110" height="46" rx="6"/>
+        <text class="t1" x="990" y="547" text-anchor="middle">Onay</text>
+        <text class="t2" x="990" y="562" text-anchor="middle">dört göz ilkesi</text>
+        <path class="flow-dash" d="M935 560 H915 V475" marker-end="url(#arr2)"/>
+        <text class="fl" x="909" y="530" text-anchor="end">geri gönder</text>
+        <line class="flow" x1="1045" y1="550" x2="1082" y2="550" marker-end="url(#arr2)"/>
+        <polygon class="gw" points="1100,532 1118,550 1100,568 1082,550"/>
+        <text class="t2" x="1100" y="525" text-anchor="middle">Karar</text>
+        <line class="flow" x1="1118" y1="550" x2="1267" y2="550" marker-end="url(#arr2)"/>
+        <text class="fl" x="1190" y="542" text-anchor="middle">Close · Monitor</text>
+        <circle class="evt-end" cx="1280" cy="550" r="11"/>
+        <path class="flow-dash" d="M1245 550 V114 H1115"/>
+        <text class="fl" x="1237" y="340" text-anchor="end">Monitor: izlemeye al,</text>
+        <text class="fl" x="1237" y="354" text-anchor="end">süre dolunca</text>
+        <text class="fl" x="1237" y="368" text-anchor="end">yeniden analiz</text>
+
+        <!-- lane 6: compliance officer -->
+        <line class="flow" x1="1100" y1="568" x2="1100" y2="625" marker-end="url(#arr2)"/>
+        <text class="fl" x="1108" y="592">Send to compliance</text>
+        <rect class="node" x="1045" y="627" width="110" height="46" rx="6"/>
+        <text class="t1" x="1100" y="647" text-anchor="middle">Bildirim</text>
+        <text class="t2" x="1100" y="662" text-anchor="middle">değerlendirmesi</text>
+        <line class="flow" x1="1155" y1="650" x2="1187" y2="650" marker-end="url(#arr2)"/>
+        <polygon class="gw" points="1205,634 1221,650 1205,666 1189,650"/>
+        <text class="t2" x="1205" y="626" text-anchor="middle">Şüphe?</text>
+        <line class="flow" x1="1221" y1="650" x2="1267" y2="650" marker-end="url(#arr2)"/>
+        <text class="fl" x="1244" y="642" text-anchor="middle">Hayır</text>
+        <circle class="evt-end" cx="1280" cy="650" r="11"/>
+
+        <!-- lane 7: MASAK -->
+        <line class="flow" x1="1205" y1="666" x2="1205" y2="725" marker-end="url(#arr2)"/>
+        <text class="fl" x="1197" y="698" text-anchor="end">Evet · ≤ 10 iş günü</text>
+        <rect class="node" x="1160" y="727" width="90" height="46" rx="6"/>
+        <text class="t1" x="1205" y="747" text-anchor="middle">ŞİB alınır</text>
+        <text class="t2" x="1205" y="762" text-anchor="middle">MASAK Online</text>
+        <line class="flow" x1="1250" y1="750" x2="1267" y2="750" marker-end="url(#arr2)"/>
+        <circle class="evt-end" cx="1280" cy="750" r="11"/>
+
+        <!-- lane 8: QA (after the fact) -->
+        <circle class="evt" cx="560" cy="850" r="11"/>
+        <circle class="evt-inner" cx="560" cy="850" r="7.5"/>
+        <line class="evt-inner" x1="560" y1="850" x2="560" y2="844.5"/>
+        <line class="evt-inner" x1="560" y1="850" x2="564" y2="852"/>
+        <text class="t2" x="560" y="880" text-anchor="middle">dönemsel</text>
+        <line class="flow" x1="571" y1="850" x2="598" y2="850" marker-end="url(#arr2)"/>
+        <rect class="node" x="600" y="827" width="120" height="46" rx="6"/>
+        <text class="t1" x="660" y="847" text-anchor="middle">Örneklem seç</text>
+        <text class="t2" x="660" y="862" text-anchor="middle">audit trail'den</text>
+        <line class="flow" x1="720" y1="850" x2="748" y2="850" marker-end="url(#arr2)"/>
+        <rect class="node" x="750" y="827" width="120" height="46" rx="6"/>
+        <text class="t1" x="810" y="847" text-anchor="middle">Yeniden incele</text>
+        <text class="t2" x="810" y="862" text-anchor="middle">kanıt bağlantılı</text>
+        <line class="flow" x1="870" y1="850" x2="898" y2="850" marker-end="url(#arr2)"/>
+        <rect class="node-ai" x="900" y="827" width="130" height="46" rx="6"/>
+        <text class="t1" x="965" y="847" text-anchor="middle">Sonuç kaydı</text>
+        <text class="t2" x="965" y="862" text-anchor="middle">yapılandırılmış</text>
+        <path class="flow-dash" d="M1030 850 H1318 V50 H1302" marker-end="url(#arr2)"/>
+        <text class="fl" x="1174" y="842" text-anchor="middle">geri bildirim (gelecek çalışma)</text>
+
+        <!-- audit band -->
+        <text class="t-audit" x="150" y="929">Append-only kayıt: her ajan ve araç çağrısı, kanıt, getirilen kaynak, prompt ve model sürümü, süre, token ve insan kararları</text>
+
+        <!-- addressed bottlenecks -->
+        <circle class="fix-dot" cx="295" cy="127" r="9"/><text class="fix-num" x="295" y="131" text-anchor="middle">3</text>
+        <circle class="fix-dot" cx="350" cy="132" r="9"/><text class="fix-num" x="350" y="136" text-anchor="middle">2</text>
+        <circle class="fix-dot" cx="596" cy="227" r="9"/><text class="fix-num" x="596" y="231" text-anchor="middle">4</text>
+        <circle class="fix-dot" cx="704" cy="227" r="9"/><text class="fix-num" x="704" y="231" text-anchor="middle">7</text>
+        <circle class="fix-dot" cx="630" cy="327" r="9"/><text class="fix-num" x="630" y="331" text-anchor="middle">5</text>
+        <circle class="fix-dot" cx="750" cy="327" r="9"/><text class="fix-num" x="750" y="331" text-anchor="middle">6</text>
+        <circle class="fix-dot" cx="940" cy="327" r="9"/><text class="fix-num" x="940" y="331" text-anchor="middle">1</text>
+        <circle class="fix-dot" cx="1030" cy="827" r="9"/><text class="fix-num" x="1030" y="831" text-anchor="middle">8</text>
+      </svg>
+    </div>
+    <figcaption>Mavi zeminli üç şerit FinGuardSim'in üstlendiği kısımdır; mavi çerçeveli kutular sistem adımlarıdır. "+" işaretli kapılar paralel dallanma ve birleşmedir. Kesik çizgiler geri dönüşlerdir: Critic itirazında tek Investigator düzeltmesi, eksik bilgide ek bilgi talebi, onaylayanın geri göndermesi, izlemeye alınan vakanın süre dolunca yeniden analiz edilmesi ve sonuç kaydının eşik ayarına dönmesi. Bu son döngü tez kapsamında çizilir ama uygulanmaz. İnceleme dalları işlevsel ayrımı gösterir; yerel v2 orkestratörü araçları ve KYC/Policy çağrılarını sıralı çalıştırır. Yeşil numaralar AS-IS'teki darboğazların nerede karşılandığını gösterir.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Sektörün beklentileri ve TO-BE</h2>
+  <p class="prose">Oztas vd. (2024), 8 AML uzmanından yeni bir izleme sisteminde hangi özelliklerin önemli olduğunu 1–10 arasında puanlamalarını istedi. Bu puanlar TO-BE'nin önceliklerini belirliyor.</p>
+  <div class="legend">
+    <span class="st st-new">Güçlü</span><span>TO-BE'nin ana katkısı</span>
+    <span class="st st-change">Kısmi</span><span>karşılanıyor ama sınırlı ya da ölçülecek</span>
+    <span class="st st-same">Dolaylı</span><span>tasarım bu konuda yan etki üretmiyor</span>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Gereksinim</th><th>Puan</th><th>Durum</th><th>TO-BE'de karşılığı</th></tr></thead>
+      <tbody>
+        <tr><td class="nm">Açıklanabilirlik</td><td class="id">9,1</td><td><span class="st st-new">Güçlü</span></td><td>Evidence ID'li gerekçe, mevzuat atıfları, Critic kontrolü, audit trail. Projenin asıl katkısı bu eksende. Görüştüğümüz bankacı da kaynak göstermeyi güvenin şartı sayıyor (G1).</td></tr>
+        <tr><td class="nm">Ölçeklenebilirlik</td><td class="id">8,2</td><td><span class="st st-change">Kısmi</span></td><td>Prototip büyük hacim iddia etmez. Hesapları araçlar yapar; vaka başına süre ve token ölçülür. Her alarm için LLM çağırmanın maliyeti gerçek bir risk; RQ4 bunu sınar.</td></tr>
+        <tr><td class="nm">Esneklik</td><td class="id">7,6</td><td><span class="st st-change">Kısmi</span></td><td>KYC ajanı beklenen faaliyeti dönemsel bağlamla karşılaştırır; Critic meşru açıklama arar. Yeni örüntülere uyum tespit katmanının işidir.</td></tr>
+        <tr><td class="nm">Tespit hızı</td><td class="id">5,5</td><td><span class="st st-change">Kısmi</span></td><td>Soruşturmada hız ikincil; önce kalite ve açıklanabilirlik. Süre yine ölçülür.</td></tr>
+        <tr><td class="nm">Müşteri deneyimi</td><td class="id">2,6</td><td><span class="st st-same">Dolaylı</span></td><td>Ajanlar müşteriyle temas etmez; belge talebi insan üzerinden gider.</td></tr>
+        <tr><td class="nm">Geri bildirim döngüsü</td><td class="id">—</td><td><span class="st st-change">Kısmi</span></td><td>Puanlanmadı, uzmanların önerisi. Sonuç kaydı üretilir; tespit katmanına geri beslenmesi gelecek çalışma.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="prose">Puanlar yazarların raporladığı ortalamalardır. Literatür sohbeti bazı ortalamaların ham puanlarla uyuşmadığını not ediyor; sıralama için kullanılabilir, tezde kullanmadan önce makalenin kendisinden doğrulanmalı.</p>
+</section>
+
+<section>
+  <h2>AS-IS'ten TO-BE'ye ne değişiyor?</h2>
+  <div class="legend">
+    <span class="st st-same">Aynı</span><span>insan ya da mevcut sistem yapmaya devam eder</span>
+    <span class="st st-agent">Ajana geçer</span><span>FinGuardSim hazırlar</span>
+    <span class="st st-change">Değişir</span><span>insan yapar ama şekli değişir</span>
+    <span class="st st-new">Yeni</span><span>AS-IS'te yoktu</span>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>AS-IS adımı</th><th>Durum</th><th>TO-BE karşılığı</th></tr></thead>
+      <tbody>
+        <tr><td class="nm">01 Alarm üretilir</td><td><span class="st st-same">Aynı</span></td><td>Değişmez. Prototipte alarmlar AMLSim, SynthAML ve kendi senaryolarımızdan gelir.</td></tr>
+        <tr><td class="nm">02 Kuyruk ve atama</td><td><span class="st st-change">Değişir</span></td><td>Orkestratör alarmı alınca vakayı kendisi oluşturur. Analiste boş alarm değil, hazırlanmış paket atanır.</td></tr>
+        <tr><td class="nm">03 Ön inceleme (L1)</td><td><span class="st st-agent">Ajana geçer</span></td><td>İlk değerlendirmeyi ajan zinciri yapar. Ayrı bir L1 kademesine gerek kalmayabilir (açık soru).</td></tr>
+        <tr><td class="nm">04 Gerekçeyle kapatma</td><td><span class="st st-change">Değişir</span></td><td>Close önerisi gerekçesi ve kanıtlarıyla gelir. Analist onaylar ya da düzeltir. AS-IS'te olduğu gibi kapanışı ikinci bir kişi kontrol eder (G1).</td></tr>
+        <tr><td class="nm">05 Vaka açma</td><td><span class="st st-agent">Ajana geçer</span></td><td>Orkestratör, ilgili alarmları tek vakada toplar.</td></tr>
+        <tr><td class="nm">06 Veri toplama</td><td><span class="st st-agent">Ajana geçer</span></td><td>Orkestratör veriyi ortak vaka şemasına çeker ve her parçaya evidence ID verir. Prototipte bu şema tek güvenilir kaynak işlevi görür. Bankacıya göre en büyük kazanç 5–8 ekranın tek yerde toplanmasından gelir (G1).</td></tr>
+        <tr><td class="nm">07 Analiz</td><td><span class="st st-agent">Ajana geçer</span></td><td>İşlem ve ağ araçları deterministik bulgular üretir; KYC ve Policy LLM rolleri bunları yorumlar. Yerel v2 orkestratörü adımları sıralı yürütür.</td></tr>
+        <tr><td class="nm">08 Ek bilgi talebi (RFI)</td><td><span class="st st-change">Değişir</span></td><td>Ajan eksik bilgiyi listeler, talebi analist başlatır ve talep rutin müşteri bilgi güncellemesi gibi yürür (G1). Further review önerisinin karşılığı bu adımdır. Ajanlar müşteriyle temas etmez. Gelen bilgiyle vaka yeniden analiz edilir.</td></tr>
+        <tr><td class="nm">09 Anlatı ve öneri</td><td><span class="st st-agent">Ajana geçer</span></td><td>Investigator sentezler, Critic sınar, karar ajanı önerir.</td></tr>
+        <tr><td class="nm">10 Onay (dört göz)</td><td><span class="st st-same">Aynı</span></td><td>İnsan onaylar. Fark şu: onaylayan artık her iddianın hangi kanıta dayandığını görür. Monitor kararında vaka izlemeye alınır, süre dolunca orkestratör vakayı yeniden analiz eder.</td></tr>
+        <tr><td class="nm">11 Bildirim değerlendirmesi</td><td><span class="st st-same">Aynı</span></td><td>Karar uyum görevlisinde kalır.</td></tr>
+        <tr><td class="nm">12 ŞİB gönderimi</td><td><span class="st st-same">Aynı</span></td><td>Sistem ŞİB göndermez. 10 iş günü kuralı aynen geçerlidir.</td></tr>
+        <tr><td class="nm">13 Sonraki işlemler</td><td><span class="st st-same">Aynı</span></td><td>Risk derecesi güncelleme, EDD ve kayıt saklama insan sürecinde kalır. Müşteri ilişkisini sınırlama ya da sonlandırma bir karar seçeneği değildir; bu karar insanda ve bankanın ayrı sürecinde kalır, ŞİB'den bağımsız verilebilir (G1).</td></tr>
+        <tr><td class="nm">14 Örneklem QA</td><td><span class="st st-change">Değişir</span></td><td>Aynı ekip yapar ama örneklemi audit trail'den çeker. Her kararın kanıtı, kaynağı ve model sürümü kayıtlıdır.</td></tr>
+        <tr><td class="nm">15 Eşik ayarı</td><td><span class="st st-same">Aynı</span></td><td>Tez kapsamında değişmez. Sonuç kaydı ileride bu adımı besleyebilir.</td></tr>
+        <tr><td class="nm">Critic döngüsü</td><td><span class="st st-new">Yeni</span></td><td>Öneri analiste gitmeden önce karşı hipotez ve kanıt kontrolünden geçer.</td></tr>
+        <tr><td class="nm">Audit trail</td><td><span class="st st-new">Yeni</span></td><td>Bütün adımlar tek ve değiştirilemez bir kayıtta toplanır.</td></tr>
+        <tr><td class="nm">Analist düzeltme kaydı</td><td><span class="st st-new">Yeni</span></td><td>Analist öneriyi değiştirirse kısa bir gerekçe yazar. Bu anlaşmazlıklar değerlendirme verisi olur. Bankacının uyarısı: öneriye uymamak hata sayılmamalı, yoksa sistem sessiz bir onay mekanizmasına döner (G1).</td></tr>
+        <tr><td class="nm">Sorun sayılmayan işaretler</td><td><span class="st st-new">Yeni</span></td><td>Öneri, dikkate alınıp sorun sayılmayan işaretleri bir cümlelik gerekçeyle gösterir; örneğin yüksek nakit hacminin neden sorun sayılmadığı (G1).</td></tr>
+        <tr><td class="nm">Geçmiş alarmlar</td><td><span class="st st-new">Yeni</span></td><td>Pakette müşterinin önceki alarmları ve nasıl kapandıkları listelenir. Bankacı bunu ilk baktığı bilgiler arasında sayıyor (G1).</td></tr>
+        <tr><td class="nm">Karar anı kaydı</td><td><span class="st st-new">Yeni</span></td><td>Audit trail, karar verildiği anda hangi verinin elde olduğunu da saklar. Bankacıya göre denetçi bunu görmek istiyor; yalnız sonucu yazan bir kapatma notu denetimde zayıf sayılıyor (G1).</td></tr>
+        <tr><td class="nm">Sonuç kaydı</td><td><span class="st st-new">Yeni</span></td><td>Karar, gerekçe, analist düzeltmesi ve QA bulgusu yapılandırılmış biçimde saklanır. AS-IS'teki kurumsal hafıza kaybına karşılık gelir.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Ajanlar ne yapacak?</h2>
+  <p class="prose">İşlem ve ağ analizi yalnız deterministik araçtır. KYC/Policy, Investigator, Critic ve Recommendation LLM rolleridir. Orkestratör agent değildir; durum makinesiyle sıralamayı yönetir. Çıktılar yapılandırılmış nesnelerdir.</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Bileşen</th><th>Kodla yapılan</th><th>LLM'in işi</th><th>Çıktı</th></tr></thead>
+      <tbody>
+        <tr><td class="nm">Orkestratör</td><td class="wide">Veri yükleyiciler, şema doğrulama, evidence ID atama, deterministik durum makinesi</td><td>Yok</td><td class="muted"><code>Case</code> nesnesi ve kanıt listesi</td></tr>
+        <tr><td class="nm">İşlem aracı</td><td class="wide">Hız, tutar dağılımı, tekrar eden tutarlar, giriş-çıkış dengesi</td><td>Yok; sayısal bulgular deterministik hesaplanır</td><td class="muted">Kaynak işlem ID'leriyle araç kanıtı</td></tr>
+        <tr><td class="nm">KYC / profil ajanı</td><td class="wide">Beklenen ve gerçekleşen faaliyet farkı; profilin son güncelleme tarihi</td><td>Profil uyumsuzluğunu yorumlar, eski profil ve dönemsel etki olasılığını not eder</td><td class="muted">Bulgular</td></tr>
+        <tr><td class="nm">Ağ / graf aracı</td><td class="wide">NetworkX: fan-in, fan-out, döngü tanığı ve gözlenen ağ bağlantıları</td><td>Yok; graph bulguları deterministik hesaplanır</td><td class="muted">Kaynak işlem ID'leriyle araç kanıtı ve alt graf</td></tr>
+        <tr><td class="nm">Mevzuat ajanı</td><td class="wide">Seçili korpusta tarih filtreli anahtar sözcük retrieval</td><td>Yalnız getirilen pasajlara dayanarak ilgili maddeleri belirtir</td><td class="muted">Atıflar: kaynak, bölüm, pasaj ID, sürüm</td></tr>
+        <tr><td class="nm">Investigator</td><td class="wide">Yok</td><td>Destekleyen ve karşı kanıtları ayırır, hipotez kurar, eksik bilgiyi listeler, sorun sayılmayan işaretleri gerekçesiyle not eder</td><td class="muted">Taslak gerekçe ve ilk öneri</td></tr>
+        <tr><td class="nm">Critic</td><td class="wide">Her iddianın geçerli bir evidence ID'ye bağlı olup olmadığını kontrol eder</td><td>Karşı hipotez, çelişki ve aşırı güven arar</td><td class="muted">İtiraz listesi ya da onay</td></tr>
+        <tr><td class="nm">Karar ajanı</td><td class="wide">Çıktı şemasını doğrular</td><td>Son öneriyi gerekçesiyle yazar; kapatma gerekçesini bankanın yerleşik düzeninde taslaklar (tetikleyen işlem, toplanan bilgi, gerekçe, sonuç)</td><td class="muted"><span class="chip">CLOSE</span> <span class="chip">MONITOR</span> <span class="chip">FURTHER REVIEW</span> <span class="chip">SEND TO COMPLIANCE REVIEW</span>, öneriyi belirleyen sinyaller, düşük güven işareti, kanıtlar, belirsizlikler</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Darboğazlar nasıl karşılanıyor, nasıl ölçülecek?</h2>
+  <p class="prose">Her iyileştirme iddiası deney planındaki bir metrikle sınanacak. Böylece TO-BE modeli doğrudan tezin değerlendirme bölümüne bağlanıyor. Görüştüğümüz bankacı yalnız hıza bakılmasının tehlikeli olduğunu söylüyor: süre kısalırken kaçırılan vaka artabilir (G1). Bu yüzden süre ölçümleri her zaman kaçırılan vaka ve reddetme oranıyla birlikte raporlanacak.</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>#</th><th>AS-IS darboğazı</th><th>TO-BE çözümü</th><th>Ölçüm</th></tr></thead>
+      <tbody>
+        <tr><td><span class="fix-id">1</span></td><td class="nm">Yanlış pozitif yükü</td><td>Close önerisi kanıtlı gelir, analist hızlı onaylar. Alarm üretimi kapsam dışında kalır.</td><td class="muted">Yanlış kapatma ve yanlış escalation oranı, F1; kaçırılan vaka (Close önerilen ama gerçekte şüpheli olan vakalar)</td></tr>
+        <tr><td><span class="fix-id">2</span></td><td class="nm">Kuyruk ve SLA baskısı</td><td>Araçlar ve uzman roller aynı yapılandırılmış inceleme adımlarını uygular. Yerel v2 akışı sıralıdır; kuyruk yükünün süre ve kaliteye etkisi ayrıca ölçülmelidir.</td><td class="muted">Uçtan uca süre, ajan ve araç çağrı sayısı (RQ4)</td></tr>
+        <tr><td><span class="fix-id">3</span></td><td class="nm">Dağınık ve eskimiş veri</td><td>Orkestratör bağlamı tek vaka şemasında toplar; KYC ajanı profilin ne kadar eski olduğunu belirtir.</td><td class="muted">Kanıt kapsamı (evidence coverage)</td></tr>
+        <tr><td><span class="fix-id">4</span></td><td class="nm">Sınırlı ağ görünümü</td><td>Ağ aracı örüntüleri deterministik olarak çıkarır.</td><td class="muted">Graf modülü çıkarılınca F1 değişimi (RQ1, ablation)</td></tr>
+        <tr><td><span class="fix-id">5</span></td><td class="nm">Analistler arası tutarsızlık</td><td>Yapılandırılmış anlatı, sabit çıktı şeması.</td><td class="muted">Aynı vakanın tekrarlı koşumlarında karar uyumu</td></tr>
+        <tr><td><span class="fix-id">6</span></td><td class="nm">Kanıt ile karar arasında zayıf bağ</td><td>Evidence ID, Critic kontrolü, audit trail.</td><td class="muted">Desteksiz iddia oranı; Critic çıkarılınca değişim (RQ2)</td></tr>
+        <tr><td><span class="fix-id">7</span></td><td class="nm">Dağınık mevzuat bilgisi</td><td>Mevzuat ajanı ve RAG, atıflı gerekçe.</td><td class="muted">Atıf doğruluğu; RAG çıkarılınca değişim (RQ3)</td></tr>
+        <tr><td><span class="fix-id">8</span></td><td class="nm">Geri bildirim döngüsü yok</td><td>Yapılandırılmış sonuç kaydı. Tespit katmanına geri besleme gelecek çalışma.</td><td class="muted">Analistin öneriyi reddetme ya da değiştirme oranı raporlanır</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Kapsam uyarısı: tespit mi, soruşturma mı?</h2>
+  <p class="prose">Literatür sohbetinin sonunda önerilen FinGuardSim tasarımı (işlem simülatörü, kural motoru, XGBoost, Isolation Forest, LSTM, SHAP) <strong>alarm üretmeye</strong> odaklanıyor. Kapsam raporu ve CENG 415 tanımı ise <strong>alarm sonrasına</strong> odaklanıyor ve tespiti tezin katkısı saymıyor. İkisi aynı proje değil. Öneri: soruşturma odağı korunsun, tespit bileşenleri baseline ve veri kaynağı olarak kullanılsın.</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Literatür sohbetinin önerisi</th><th>FinGuardSim'deki yeri</th></tr></thead>
+      <tbody>
+        <tr><td class="nm">İşlem simülatörü</td><td>Sıfırdan yazılmaz; AMLSim ve SynthAML kullanılır (kapsam raporu 11.2).</td></tr>
+        <tr><td class="nm">Kural motoru</td><td>Alarm kaynağı ve B0 baseline'ın parçası.</td></tr>
+        <tr><td class="nm">XGBoost</td><td>B0 baseline.</td></tr>
+        <tr><td class="nm">Isolation Forest</td><td>B0'a tamamlayıcı skor (opsiyonel).</td></tr>
+        <tr><td class="nm">LSTM</td><td>Kapsam dışı; zaman kalırsa.</td></tr>
+        <tr><td class="nm">SHAP</td><td>B0 kararlarının açıklaması. Ajan gerekçeleriyle karşılaştırılabilir.</td></tr>
+        <tr><td class="nm">Alarm önceliklendirme</td><td>Opsiyonel ön katman: orkestratöre hangi vakanın önce işleneceğini söyler.</td></tr>
+        <tr><td class="nm">PR-AUC, Recall@K, FPR</td><td>B0 ve önceliklendirme için. Recall@K "analist kapasitesi sınırlıyken kaç gerçek vaka yakalanıyor" sorusuna iyi uyar.</td></tr>
+        <tr><td class="nm">Zamana göre train/test ayrımı</td><td>Bütün deneylerde; gelecekteki bilginin geçmişe sızmasını önler.</td></tr>
+        <tr><td class="nm">Bi vd. (2024) sonuçları</td><td>Benchmark ya da hedef değer olarak kullanılmaz; sayısal tutarsızlıklar var.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Sınırlar</h2>
+  <ul class="plain prose">
+    <li>Ajanlar müşteriyle temas etmez, müşteriye görünen hiçbir işlem yapmaz. Tipping-off riski bu yüzden doğmaz.</li>
+    <li>Mevzuat ajanı yalnız indekslenmiş kaynakları kullanır. Her kaynağın sürümü ve erişim tarihi kaydedilir.</li>
+    <li>Critic döngüsü en fazla iki tur döner. İtiraz sürerse vaka "belirsiz" işaretiyle analiste gider.</li>
+    <li>Prototip yalnız sentetik ve benchmark veriyle çalışır. Gerçek müşteri verisi ve canlı banka entegrasyonu kapsam dışıdır.</li>
+    <li>Gerçek bir bankada model muhtemelen bankanın kendi sunucusunda çalışmak zorunda kalır; bankacı bulut kullanımının mümkün olmadığını yazdı. Bu cevap cevaplayanın kendi notuna göre örnek içerik olduğu için ayrıca doğrulanacak (G1, soru 17).</li>
+    <li>Sistem müşteri ilişkisini sınırlama ya da sonlandırma önermez; bu karar bankanın ayrı sürecindedir.</li>
+    <li>Further review müşteriye mesaj gönderilmesi demek değildir. Sistem yalnız hangi bilginin eksik olduğunu ve incelemenin neden tamamlanamadığını yazar; bilgi talebini insan başlatır.</li>
+    <li>Sonuçlar "gerçek banka performansı" olarak genellenmez. Sentetik verideki etiketler gerçek vakalardaki belirsizliği tam temsil etmez.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Açık tasarım soruları</h2>
+  <ul class="plain prose">
+    <li><strong>Karar seçenekleri (karara bağlandı):</strong> Close, Monitor, Further review / information needed, Send to compliance review. Bankacının saydığı "müşteri ilişkisini sınırla" sonucu seçeneklere alınmadı; bankanın ayrı sürecinde kalır (G1). Açık kalan: Monitor ile Further review'un sınırı. Öneri: bilgi eksikse Further review, bilgi tam ama şüphe zayıfsa Monitor.</li>
+    <li><strong>Etiketler:</strong> Veri setleri bu dört etiketi vermiyor; AMLSim ve SynthAML yalnız ikili sonuç içeriyor. Monitor ve Further review etiketleri büyük olasılıkla yalnız kendi senaryolarımızda tanımlanabilir. İki kaynak da kapatılan alarmın meşruiyet kanıtı olmadığını söylüyor; geçmiş sonuçlar kesin etiket sayılamaz. Bankacı da yanlış kapatılıp yakalanmayan vakaların sayısının bilinmediğini, MASAK'ın rutin geri dönüş yapmadığını yazdı (G1). Eşleme kuralı karara bağlanmadan karar metrikleri hesaplanamaz.</li>
+    <li><strong>L1 kademesi kalacak mı?</strong> Paket L1'in işini yapıyorsa tek bir analist rolü yeterli olabilir. Öneri: modelde tek analist rolü.</li>
+    <li><strong>Close önerilerinin hepsi mi incelenecek?</strong> Gerçek hayatta düşük riskli Close önerileri örneklemle onaylanabilir. Tezde hepsi incelenecek.</li>
+    <li><strong>Critic tur sınırı (mimari v2):</strong> En fazla bir Investigator gerekçe düzeltmesi. Farklı tur sayıları gelecekte ayrı bir deney koşulu olarak değerlendirilebilir.</li>
+    <li><strong>Güven nasıl hesaplanacak ve gösterilecek?</strong> LLM'in söylediği güven mi, tekrarlı koşumlardaki uyum mu? Kalibrasyon yöntemi belirlenmeli. Bankacıya göre çıplak bir yüzde işe yaramaz; analist öneriyi hangi sinyallerin belirlediğini ve düşük güven işaretini görmek istiyor (G1). Öneri: yüzde yerine sinyaller ve "düşük güven" işareti.</li>
+    <li><strong>Geri bildirim döngüsü tez kapsamına girsin mi?</strong> Öneri: sonuç kaydını üret, tespit katmanına geri beslemeyi gelecek çalışmaya bırak.</li>
+    <li><strong>Alarm önceliklendirme eklensin mi?</strong> Öneri: zaman kalırsa, B0 modeliyle ve Recall@K ölçülerek.</li>
+  </ul>
+  <div class="note prose"><p>Bu model kapsam raporundaki mimariye, iki kaynağın kıyasına ve bir bankacıyla yapılan yazılı görüşmeye (G1, Aralık 2026) dayanır. Ajan sayısı ve sınırları, ablation sonuçlarına göre sadeleştirilebilir.</p></div>
+</section>
+
+<footer>FinGuardSim · Umut Yılmaz, Ahmet Yiğit Korkut, Emre Doğan · Danışman: Prof. Dr. Onur Demirörs. Araştırma amaçlı bir süreç modelidir; hukuki görüş değildir. İlgili sayfalar: <a href="https://claude.ai/artifact/51od9erzfJzypL4UtocDY6">AS-IS</a> · <a href="https://claude.ai/artifact/3zDpV8TbGjRAcaFvUHwrds">Use case'ler</a>.</footer>
+
+</div>

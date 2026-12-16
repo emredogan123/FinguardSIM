@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinGuardSim Use Case Kataloğu</title>
+<meta name="claude:search" content="FinGuardSim kara para aklama alarm soruşturma prototipinin use case kataloğu. Aktörler, UML use case diyagramı ve 22 use case örnek bir vaka üzerinden sade Türkçeyle anlatılır; sonda ekibin tartışacağı açık sorular var.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: same case-file column as the AS-IS/TO-BE pages; diagram scrolls in its own frame, use cases as a two-column card grid */
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --fg: #17212b;
+  --muted: #5a6876;
+  --rule: #d5dce3;
+  --flow: #1d5f8a;
+  --sys: #dce9f4;
+  --chip: #e1ebf3;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10151b; --surface: #182029; --fg: #e3e9ef; --muted: #98a6b4; --rule: #2b3642;
+    --flow: #6fb2dc; --sys: #132536; --chip: #1e2d3b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10151b; --surface: #182029; --fg: #e3e9ef; --muted: #98a6b4; --rule: #2b3642;
+  --flow: #6fb2dc; --sys: #132536; --chip: #1e2d3b;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 15.5px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 72px;
+}
+.wrap { max-width: 1160px; margin: 0 auto; display: grid; gap: 48px; }
+.prose { max-width: 70ch; }
+h1, h2, h3 { line-height: 1.25; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.7rem, 3.6vw, 2.35rem); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.3rem; font-weight: 600; }
+h3 { font-size: 1.02rem; font-weight: 600; }
+p { margin: 0; }
+section { display: grid; gap: 16px; min-width: 0; }
+header.top { display: grid; gap: 14px; }
+.eyebrow {
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 14px;
+}
+.lede { color: var(--muted); font-size: 1.05rem; max-width: 68ch; }
+.changes { font-size: 0.9rem; color: var(--muted); max-width: 80ch; margin: 0; }
+.changes strong { color: var(--fg); font-weight: 600; }
+.related { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.92rem; }
+
+.concepts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 0; }
+.concepts div { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; display: grid; gap: 4px; min-width: 0; }
+.concepts dt { font-weight: 600; }
+.concepts dd { margin: 0; color: var(--muted); font-size: 0.94rem; }
+
+.case { border-left: 3px solid var(--flow); padding: 6px 0 6px 16px; max-width: 75ch; display: grid; gap: 4px; }
+.case strong { font-weight: 600; }
+
+.tbl { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--rule); }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+td.nm { white-space: nowrap; font-weight: 500; }
+td.kind { white-space: nowrap; color: var(--muted); }
+
+figure { margin: 0; display: grid; gap: 10px; }
+.frame { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+.frame svg { display: block; width: 100%; min-width: 900px; height: auto; }
+figcaption { color: var(--muted); font-size: 0.92rem; max-width: 82ch; }
+
+/* diagram */
+.boundary { fill: none; stroke: var(--fg); stroke-width: 1.4; }
+.boundary-label { fill: var(--fg); font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: 0.08em; }
+.actor { stroke: var(--fg); stroke-width: 1.5; fill: none; }
+.actor-head { fill: var(--surface); stroke: var(--fg); stroke-width: 1.5; }
+.actor-label { fill: var(--fg); font-family: var(--font-body); font-size: 12px; font-weight: 600; }
+.sysactor { fill: var(--surface); stroke: var(--fg); stroke-width: 1.3; }
+.stereo { fill: var(--muted); font-family: var(--font-mono); font-size: 10px; }
+.assoc { stroke: var(--muted); stroke-width: 1.1; }
+.rel { stroke: var(--flow); stroke-width: 1.3; fill: none; stroke-dasharray: 5 3; }
+.arrow-open { fill: none; stroke: var(--flow); stroke-width: 1.3; }
+.rel-label { fill: var(--flow); font-family: var(--font-mono); font-size: 10.5px; }
+.uc-must { fill: var(--surface); stroke: var(--fg); stroke-width: 1.6; }
+.uc-nice { fill: var(--surface); stroke: var(--muted); stroke-width: 1; }
+.uc-opt { fill: var(--surface); stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; }
+.uc-core { fill: var(--sys); stroke: var(--flow); stroke-width: 2.2; }
+.uc-t { fill: var(--fg); font-family: var(--font-body); font-size: 11px; }
+.uc-id { fill: var(--flow); font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; }
+svg a { cursor: pointer; }
+svg a:hover ellipse, svg a:focus-visible ellipse { stroke: var(--flow); stroke-width: 2.6; }
+svg a:focus { outline: none; }
+
+/* use case cards */
+.group-head { display: grid; gap: 6px; }
+.group-head p { color: var(--muted); max-width: 70ch; }
+.uc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 430px), 1fr)); gap: 14px; }
+.uc { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 16px 18px; display: grid; gap: 10px; align-content: start; min-width: 0; scroll-margin-top: 16px; }
+.uc:target { border-color: var(--flow); box-shadow: 0 0 0 2px var(--flow); }
+.uc-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.uc-num { font-family: var(--font-mono); font-size: 0.82rem; color: var(--flow); font-weight: 500; }
+.uc-head h3 { flex: 1 1 auto; min-width: 0; }
+.who { font-size: 0.88rem; color: var(--muted); }
+.who b { color: var(--fg); font-weight: 500; }
+.uc dl { margin: 0; display: grid; gap: 8px; }
+.uc dt { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.uc dd { margin: 0; font-size: 0.95rem; }
+.uc ol, .uc ul { margin: 0; padding-left: 1.25em; display: grid; gap: 3px; }
+
+.pri { display: inline-block; font-family: var(--font-mono); font-size: 0.74rem; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.pri-must { background: var(--flow); color: var(--surface); border: 1px solid var(--flow); }
+.pri-nice { color: var(--flow); border: 1px solid var(--flow); }
+.pri-opt { color: var(--muted); border: 1px dashed var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--muted); font-size: 0.9rem; align-items: center; }
+.legend span { display: inline-flex; gap: 8px; align-items: center; }
+
+ol.discuss { margin: 0; padding-left: 1.3em; display: grid; gap: 10px; max-width: 75ch; }
+.chip { display: inline-block; font-family: var(--font-mono); font-size: 0.8rem; background: var(--chip); padding: 1px 7px; border-radius: 4px; white-space: nowrap; }
+a { color: var(--flow); }
+a:focus-visible { outline: 2px solid var(--flow); outline-offset: 2px; }
+footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--rule); padding-top: 16px; }
+</style>
+
+<div class="wrap">
+
+<header class="top">
+  <div class="eyebrow"><span>FinGuardSim</span><span>CENG 415</span><span>Use case kataloğu</span><span>v0.4 taslak · Aralık 2026</span></div>
+  <h1>FinGuardSim'i kim, ne için kullanacak?</h1>
+  <p class="lede">Bu sayfa FinGuardSim'in use case'lerini sade bir dille anlatıyor. Liste TO-BE modelinden çıkarıldı. Her use case aynı örnek vaka üzerinden açıklandı, böylece adımlar birbirine bağlanıyor. Bu bir tartışma taslağıdır; sondaki sorular ekipçe karara bağlanacak.</p>
+  <p class="changes"><strong>v0.4'te değişenler:</strong> Mimari v2 ile eşleştirildi: işlem/ağ araçları LLM rollerinden ayrıldı; Critic sonrası tek Investigator düzeltmesi, zorunlu analist notu ve onaylayan için onay/geri gönderme seçenekleri açıklandı.</p>
+  <p class="changes"><strong>v0.3'te değişenler:</strong> Ekip dört karar seçeneğinde karar kıldı: Close (kapat), Monitor (izlemeye al), Further review / information needed (ek inceleme / bilgi gerekli), Send to compliance review (uyum değerlendirmesine gönder). UC-02, 03, 04, 09, 10, 11, 12 ve 15 buna göre güncellendi.</p>
+  <p class="changes"><strong>v0.2'de değişenler:</strong> Bir bankacıyla yapılan yazılı görüşmenin cevapları işlendi. Vaka paketine geçmiş alarmlar ve sorun sayılmayan işaretler eklendi (UC-05). Güven bir yüzde yerine öneriyi belirleyen sinyaller ve düşük güven işaretiyle gösteriliyor. Öneriye uymamak hata sayılmadan kaydediliyor (UC-09). Denetim izi karar anındaki veriyi de saklıyor (UC-13). Ölçütlere kaçırılan vaka ve reddetme oranı eklendi (UC-18). İzlemeye alınan vaka süre dolunca yeniden analiz ediliyor (UC-03).</p>
+  <div class="related"><a href="https://claude.ai/artifact/51od9erzfJzypL4UtocDY6">AS-IS modeli</a><a href="https://claude.ai/artifact/SGuw89WfUPEF5Qh4HjT3CE">TO-BE modeli</a></div>
+</header>
+
+<section>
+  <h2>Önce 3 kavram</h2>
+  <dl class="concepts">
+    <div><dt>Use case</dt><dd>Bir kullanıcının sistemle yapmak istediği bir iş. "Fiil + nesne" şeklinde yazılır, örneğin "Vaka paketini incele".</dd></div>
+    <div><dt>Aktör</dt><dd>Sistemi kullanan kişi ya da sistemle konuşan başka bir sistem. Sistemin içindeki parçalar, yani yapay zekâ ajanları, aktör değildir.</dd></div>
+    <div><dt>include ve extend</dt><dd><b>include:</b> bu iş her zaman şu alt işi de içerir. <b>extend:</b> bazen, kullanıcı isterse eklenen iş.</dd></div>
+  </dl>
+</section>
+
+<section>
+  <h2>Örnek vaka</h2>
+  <div class="case">
+    <p><strong>ABC Ticaret Ltd.</strong> bir e-ticaret şirketi. Aylık cirosu normalde 80.000 TL. Bir ayda hesabına 400.000 TL giriyor ve paranın büyük kısmı iki gün içinde başka bir şirkete aktarılıyor. İzleme sistemi bu yüzden alarm veriyor.</p>
+    <p>Aşağıdaki her use case bu vakanın başına ne geldiğini anlatıyor. Vaka tamamen kurgusaldır.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Aktörler</h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Aktör</th><th>Tür</th><th>Kim?</th></tr></thead>
+      <tbody>
+        <tr><td class="nm">Analist</td><td class="kind">Kişi</td><td>Vakaları inceleyip karar veren banka çalışanı. L1/L2 ayrımı yerine tek rol öneriliyor.</td></tr>
+        <tr><td class="nm">Onaylayan</td><td class="kind">Kişi</td><td>Analistin kararını kontrol eden ikinci kişi, genelde takım lideri (dört göz ilkesi). Görüştüğümüz bankacıya göre kapatma kararları da bu kontrolden geçiyor.</td></tr>
+        <tr><td class="nm">Uyum görevlisi</td><td class="kind">Kişi</td><td>MASAK'a bildirim yapılıp yapılmayacağına karar veren kişi.</td></tr>
+        <tr><td class="nm">QA uzmanı</td><td class="kind">Kişi</td><td>Kapanmış vakaları sonradan kontrol eden kişi.</td></tr>
+        <tr><td class="nm">Araştırmacı</td><td class="kind">Kişi</td><td>Siz: deneyleri çalıştırıp sonuçları ölçen ekip.</td></tr>
+        <tr><td class="nm">Sistem yöneticisi</td><td class="kind">Kişi</td><td>Belgeleri, modelleri ve ayarları yöneten kişi.</td></tr>
+        <tr><td class="nm">Alarm kaynağı</td><td class="kind">Sistem</td><td>Alarmı gönderen sistem. Prototipte bu bir veri seti.</td></tr>
+        <tr><td class="nm">LLM servisi</td><td class="kind">Dış sistem, ikincil</td><td>Yapay zekâ modelinin API'si. UC-02 onu kullanır.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="prose"><strong>Aktör olmayanlar:</strong> MASAK, müşteri, şube ve kural ekibi FinGuardSim'le doğrudan konuşmuyor. AS-IS'te şeritleri vardı ama use case diyagramına girmezler. Yapay zekâ ajanları da aktör değildir; sistemin içindedirler.</p>
+</section>
+
+<section>
+  <h2>Use case diyagramı</h2>
+  <figure>
+    <div class="frame">
+      <svg viewBox="0 0 1100 740" role="img" aria-label="FinGuardSim use case diyagramı. Solda analist, uyum görevlisi, onaylayan ve QA uzmanı; sağda alarm kaynağı, LLM servisi, araştırmacı ve sistem yöneticisi var. Sistem sınırının içinde 22 use case bulunuyor. Alarmı içe aktar, vakayı yeniden analiz et ve deneyi çalıştır use case'leri, vakayı otomatik analiz et use case'ini içerir. Kanıtın kaynağını görüntüle, vaka paketini incele use case'ini genişletir. Ek belge ekle, vakayı yeniden analiz et use case'ini içerir.">
+        <defs>
+          <marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+            <path class="arrow-open" d="M0,0 L10,5 L0,10"/>
+          </marker>
+        </defs>
+
+        <!-- system boundary -->
+        <rect class="boundary" x="170" y="14" width="760" height="712" rx="10"/>
+        <text class="boundary-label" x="186" y="36">FINGUARDSIM</text>
+
+        <!-- associations: left actors -->
+        <line class="assoc" x1="80" y1="232" x2="230" y2="70"/>
+        <line class="assoc" x1="80" y1="232" x2="230" y2="116"/>
+        <line class="assoc" x1="80" y1="232" x2="230" y2="208"/>
+        <line class="assoc" x1="80" y1="232" x2="230" y2="254"/>
+        <line class="assoc" x1="80" y1="232" x2="230" y2="300"/>
+        <line class="assoc" x1="80" y1="232" x2="230" y2="346"/>
+        <line class="assoc" x1="80" y1="232" x2="230" y2="410"/>
+        <line class="assoc" x1="80" y1="482" x2="230" y2="490"/>
+        <line class="assoc" x1="80" y1="567" x2="230" y2="555"/>
+        <line class="assoc" x1="80" y1="567" x2="230" y2="620"/>
+        <line class="assoc" x1="80" y1="662" x2="230" y2="620"/>
+        <line class="assoc" x1="80" y1="662" x2="230" y2="685"/>
+
+        <!-- associations: right actors -->
+        <line class="assoc" x1="985" y1="70" x2="870" y2="70"/>
+        <line class="assoc" x1="985" y1="160" x2="870" y2="160"/>
+        <line class="assoc" x1="1020" y1="354" x2="870" y2="270"/>
+        <line class="assoc" x1="1020" y1="354" x2="870" y2="316"/>
+        <line class="assoc" x1="1020" y1="354" x2="870" y2="362"/>
+        <line class="assoc" x1="1020" y1="354" x2="870" y2="408"/>
+        <line class="assoc" x1="1020" y1="354" x2="870" y2="454"/>
+        <line class="assoc" x1="1020" y1="598" x2="870" y2="560"/>
+        <line class="assoc" x1="1020" y1="598" x2="870" y2="606"/>
+        <line class="assoc" x1="1020" y1="598" x2="870" y2="652"/>
+
+        <!-- include / extend -->
+        <line class="rel" x1="740" y1="90" x2="740" y2="136" marker-end="url(#open)"/>
+        <text class="rel-label" x="748" y="118">«include»</text>
+        <line class="rel" x1="360" y1="366" x2="360" y2="388" marker-end="url(#open)"/>
+        <text class="rel-label" x="368" y="382">«include»</text>
+        <path class="rel" d="M490 410 H540 V152 H619" marker-end="url(#open)"/>
+        <text class="rel-label" x="580" y="146" text-anchor="middle">«include»</text>
+        <path class="rel" d="M610 362 H590 V170 H625" marker-end="url(#open)"/>
+        <text class="rel-label" x="596" y="228">«include»</text>
+        <path class="rel" d="M490 162 H505 V116 H492" marker-end="url(#open)"/>
+        <text class="rel-label" x="510" y="128">«extend»</text>
+
+        <!-- left column use cases -->
+        <a href="#uc-04"><ellipse class="uc-must" cx="360" cy="70" rx="130" ry="20"/><text class="uc-t" x="360" y="74" text-anchor="middle"><tspan class="uc-id">UC-04</tspan> Vaka kuyruğunu görüntüle</text></a>
+        <a href="#uc-05"><ellipse class="uc-must" cx="360" cy="116" rx="130" ry="20"/><text class="uc-t" x="360" y="120" text-anchor="middle"><tspan class="uc-id">UC-05</tspan> Vaka paketini incele</text></a>
+        <a href="#uc-06"><ellipse class="uc-must" cx="360" cy="162" rx="130" ry="20"/><text class="uc-t" x="360" y="166" text-anchor="middle"><tspan class="uc-id">UC-06</tspan> Kanıtın kaynağını görüntüle</text></a>
+        <a href="#uc-07"><ellipse class="uc-nice" cx="360" cy="208" rx="130" ry="20"/><text class="uc-t" x="360" y="212" text-anchor="middle"><tspan class="uc-id">UC-07</tspan> İşlem ağını incele</text></a>
+        <a href="#uc-08"><ellipse class="uc-must" cx="360" cy="254" rx="130" ry="20"/><text class="uc-t" x="360" y="258" text-anchor="middle"><tspan class="uc-id">UC-08</tspan> Öneriyi kabul et</text></a>
+        <a href="#uc-09"><ellipse class="uc-must" cx="360" cy="300" rx="130" ry="20"/><text class="uc-t" x="360" y="304" text-anchor="middle"><tspan class="uc-id">UC-09</tspan> Öneriyi düzelt</text></a>
+        <a href="#uc-10"><ellipse class="uc-nice" cx="360" cy="346" rx="130" ry="20"/><text class="uc-t" x="360" y="350" text-anchor="middle"><tspan class="uc-id">UC-10</tspan> Ek belge ekle</text></a>
+        <a href="#uc-03"><ellipse class="uc-must" cx="360" cy="410" rx="130" ry="20"/><text class="uc-t" x="360" y="414" text-anchor="middle"><tspan class="uc-id">UC-03</tspan> Vakayı yeniden analiz et</text></a>
+        <a href="#uc-12"><ellipse class="uc-opt" cx="360" cy="490" rx="130" ry="20"/><text class="uc-t" x="360" y="494" text-anchor="middle"><tspan class="uc-id">UC-12</tspan> Bildirim kararını kaydet</text></a>
+        <a href="#uc-11"><ellipse class="uc-must" cx="360" cy="555" rx="130" ry="20"/><text class="uc-t" x="360" y="559" text-anchor="middle"><tspan class="uc-id">UC-11</tspan> Kararı onayla ya da geri gönder</text></a>
+        <a href="#uc-13"><ellipse class="uc-must" cx="360" cy="620" rx="130" ry="20"/><text class="uc-t" x="360" y="624" text-anchor="middle"><tspan class="uc-id">UC-13</tspan> Denetim izini görüntüle</text></a>
+        <a href="#uc-14"><ellipse class="uc-opt" cx="360" cy="685" rx="130" ry="20"/><text class="uc-t" x="360" y="689" text-anchor="middle"><tspan class="uc-id">UC-14</tspan> Örneklem çek, QA bulgusu kaydet</text></a>
+
+        <!-- right column use cases -->
+        <a href="#uc-01"><ellipse class="uc-must" cx="740" cy="70" rx="130" ry="20"/><text class="uc-t" x="740" y="74" text-anchor="middle"><tspan class="uc-id">UC-01</tspan> Alarmı içe aktar</text></a>
+        <a href="#uc-02"><ellipse class="uc-core" cx="740" cy="160" rx="130" ry="22"/><text class="uc-t" x="740" y="164" text-anchor="middle"><tspan class="uc-id">UC-02</tspan> Vakayı otomatik analiz et</text></a>
+        <a href="#uc-15"><ellipse class="uc-must" cx="740" cy="270" rx="130" ry="20"/><text class="uc-t" x="740" y="274" text-anchor="middle"><tspan class="uc-id">UC-15</tspan> Veri setini yükle</text></a>
+        <a href="#uc-16"><ellipse class="uc-must" cx="740" cy="316" rx="130" ry="20"/><text class="uc-t" x="740" y="320" text-anchor="middle"><tspan class="uc-id">UC-16</tspan> Deneyi yapılandır</text></a>
+        <a href="#uc-17"><ellipse class="uc-must" cx="740" cy="362" rx="130" ry="20"/><text class="uc-t" x="740" y="366" text-anchor="middle"><tspan class="uc-id">UC-17</tspan> Deneyi çalıştır</text></a>
+        <a href="#uc-18"><ellipse class="uc-must" cx="740" cy="408" rx="130" ry="20"/><text class="uc-t" x="740" y="412" text-anchor="middle"><tspan class="uc-id">UC-18</tspan> Sonuçları karşılaştır</text></a>
+        <a href="#uc-19"><ellipse class="uc-nice" cx="740" cy="454" rx="130" ry="20"/><text class="uc-t" x="740" y="458" text-anchor="middle"><tspan class="uc-id">UC-19</tspan> İnsan değerlendirmesi yap</text></a>
+        <a href="#uc-20"><ellipse class="uc-must" cx="740" cy="560" rx="130" ry="20"/><text class="uc-t" x="740" y="564" text-anchor="middle"><tspan class="uc-id">UC-20</tspan> Mevzuat belgelerini yönet</text></a>
+        <a href="#uc-21"><ellipse class="uc-nice" cx="740" cy="606" rx="130" ry="20"/><text class="uc-t" x="740" y="610" text-anchor="middle"><tspan class="uc-id">UC-21</tspan> Model ve prompt sürümlerini yönet</text></a>
+        <a href="#uc-22"><ellipse class="uc-opt" cx="740" cy="652" rx="130" ry="20"/><text class="uc-t" x="740" y="656" text-anchor="middle"><tspan class="uc-id">UC-22</tspan> Kullanıcı ve rolleri yönet</text></a>
+
+        <!-- left actors -->
+        <circle class="actor-head" cx="60" cy="214" r="8"/><line class="actor" x1="60" y1="222" x2="60" y2="244"/><line class="actor" x1="46" y1="230" x2="74" y2="230"/><line class="actor" x1="60" y1="244" x2="49" y2="260"/><line class="actor" x1="60" y1="244" x2="71" y2="260"/>
+        <text class="actor-label" x="60" y="276" text-anchor="middle">Analist</text>
+        <circle class="actor-head" cx="60" cy="464" r="8"/><line class="actor" x1="60" y1="472" x2="60" y2="494"/><line class="actor" x1="46" y1="480" x2="74" y2="480"/><line class="actor" x1="60" y1="494" x2="49" y2="510"/><line class="actor" x1="60" y1="494" x2="71" y2="510"/>
+        <text class="actor-label" x="60" y="526" text-anchor="middle">Uyum görevlisi</text>
+        <circle class="actor-head" cx="60" cy="549" r="8"/><line class="actor" x1="60" y1="557" x2="60" y2="579"/><line class="actor" x1="46" y1="565" x2="74" y2="565"/><line class="actor" x1="60" y1="579" x2="49" y2="595"/><line class="actor" x1="60" y1="579" x2="71" y2="595"/>
+        <text class="actor-label" x="60" y="611" text-anchor="middle">Onaylayan</text>
+        <circle class="actor-head" cx="60" cy="644" r="8"/><line class="actor" x1="60" y1="652" x2="60" y2="674"/><line class="actor" x1="46" y1="660" x2="74" y2="660"/><line class="actor" x1="60" y1="674" x2="49" y2="690"/><line class="actor" x1="60" y1="674" x2="71" y2="690"/>
+        <text class="actor-label" x="60" y="706" text-anchor="middle">QA uzmanı</text>
+
+        <!-- right actors -->
+        <rect class="sysactor" x="985" y="48" width="110" height="44" rx="4"/>
+        <text class="stereo" x="1040" y="65" text-anchor="middle">«sistem»</text>
+        <text class="actor-label" x="1040" y="82" text-anchor="middle">Alarm kaynağı</text>
+        <rect class="sysactor" x="985" y="138" width="110" height="44" rx="4"/>
+        <text class="stereo" x="1040" y="155" text-anchor="middle">«dış sistem»</text>
+        <text class="actor-label" x="1040" y="172" text-anchor="middle">LLM servisi</text>
+        <circle class="actor-head" cx="1040" cy="336" r="8"/><line class="actor" x1="1040" y1="344" x2="1040" y2="366"/><line class="actor" x1="1026" y1="352" x2="1054" y2="352"/><line class="actor" x1="1040" y1="366" x2="1029" y2="382"/><line class="actor" x1="1040" y1="366" x2="1051" y2="382"/>
+        <text class="actor-label" x="1040" y="398" text-anchor="middle">Araştırmacı</text>
+        <circle class="actor-head" cx="1040" cy="580" r="8"/><line class="actor" x1="1040" y1="588" x2="1040" y2="610"/><line class="actor" x1="1026" y1="596" x2="1054" y2="596"/><line class="actor" x1="1040" y1="610" x2="1029" y2="626"/><line class="actor" x1="1040" y1="610" x2="1051" y2="626"/>
+        <text class="actor-label" x="1040" y="642" text-anchor="middle">Sistem yöneticisi</text>
+      </svg>
+    </div>
+    <figcaption>Solda operasyon tarafı (analist, onay, uyum, QA), sağda sistem ve araştırma tarafı. Kalın çerçeveli use case'ler mutlaka yapılacaklar, ince çerçeveliler olsa iyi olanlar, kesikliler isteğe bağlı olanlar. Mavi dolgulu UC-02 sistemin özü: alarm gelince de, analist yeniden analiz isteyince de, deney çalıştırılınca da aynı analiz çalışır. Bir use case'e tıklayınca açıklamasına gidersiniz.</figcaption>
+  </figure>
+  <div class="legend">
+    <span><span class="pri pri-must">Mutlaka</span> tez bunsuz olmaz</span>
+    <span><span class="pri pri-nice">Olsa iyi</span> demoyu güçlendirir</span>
+    <span><span class="pri pri-opt">İsteğe bağlı</span> zaman kalırsa</span>
+  </div>
+</section>
+
+<!-- A -->
+<section>
+  <div class="group-head">
+    <h2>A. Sistemin kendi yaptığı işler</h2>
+    <p>Bu işleri kullanıcı tek tek başlatmaz. Alarm gelince sistem kendisi çalışır. UC-03 ise analistin isteğiyle tekrar çalıştırılır.</p>
+  </div>
+  <div class="uc-grid">
+    <article class="uc" id="uc-01">
+      <div class="uc-head"><span class="uc-num">UC-01</span><h3>Alarmı içe aktar</h3><span class="pri pri-must">Mutlaka</span></div>
+      <p class="who">Aktör: <b>Alarm kaynağı</b></p>
+      <dl>
+        <dt>Ne demek?</dt><dd>Bir alarm sisteme girer ve sistem onu bir vaka dosyasına çevirir.</dd>
+        <dt>Nasıl işler?</dt><dd><ol>
+          <li>Alarm gelir: hangi müşteri, hangi işlemler, alarmın nedeni.</li>
+          <li>Sistem müşterinin bilgilerini, ilgili işlemleri, bağlantılı hesapları ve müşterinin önceki alarmlarını tek dosyada toplar.</li>
+          <li>Her veri parçasına bir numara verir (K-1, K-2, ...). Bu numaralar sonra "bu iddia hangi veriye dayanıyor?" sorusunu cevaplamak için kullanılır.</li>
+        </ol></dd>
+        <dt>Örnek</dt><dd>ABC Ticaret için alarm gelir. Sistem 400.000 TL'lik girişleri, şirketin profilini ve parayı alan şirketin bilgilerini aynı dosyaya koyar.</dd>
+      </dl>
+    </article>
+
+    <article class="uc" id="uc-02">
+      <div class="uc-head"><span class="uc-num">UC-02</span><h3>Vakayı otomatik analiz et</h3><span class="pri pri-must">Mutlaka</span></div>
+      <p class="who">Aktör: <b>UC-01 bitince kendiliğinden başlar</b> · LLM servisini kullanır</p>
+      <dl>
+        <dt>Ne demek?</dt><dd>Sistemin asıl işi. Yapay zekâ ajanları vakayı inceler ve bir öneri çıkarır.</dd>
+        <dt>Nasıl işler?</dt><dd><ol>
+          <li>İşlem ve ağ analizi deterministik araçlarla hesaplanır; bu iki bileşen LLM çağırmaz. KYC/profil ve mevzuat/politika ajanları araç bulgularını ve getirilen kaynakları yorumlar. Orkestratör incelemelerin sırasını yönetir.</li>
+          <li>Investigator ajanı bulguları birleştirir.</li>
+          <li>Critic ajanı "bu gerekçede açık var mı?" diye kontrol eder. Açık varsa Investigator gerekçeyi en fazla bir kez düzeltir. Araçlar ve uzman ajanlar baştan çalıştırılmaz; düzeltilen gerekçe Recommendation rolüne geçer.</li>
+          <li>Sonunda dört seçenekten biri önerilir: <b>Close</b> (kapat), <b>Monitor</b> (izlemeye al, süre dolunca yeniden bak), <b>Further review</b> (ek inceleme / bilgi gerekli), <b>Send to compliance review</b> (uyum değerlendirmesine gönder). Öneriyle birlikte onu belirleyen sinyaller ve dikkate alınıp sorun sayılmayan işaretler de yazılır. Sistem emin değilse "düşük güven" işareti koyar.</li>
+        </ol></dd>
+        <dt>Neden tek use case?</dt><dd>Kullanıcı bu adımları tek tek başlatmıyor; hepsi sistemin içinde oluyor. Alt adımlar diyagramda «include» ile gösterilebilir.</dd>
+        <dt>Neden yüzde değil?</dt><dd>Görüştüğümüz bankacıya göre "%72 şüpheli" gibi çıplak bir sayı analiste bir şey söylemiyor. Analist sayının hangi sinyallerden geldiğini görmek istiyor.</dd>
+        <dt>Örnek</dt><dd>"Öneri: Monitor. Belirleyen sinyaller: ciro beyan edilenin 5 katı, para 2 gün içinde başka şirkete çıkmış, belge yok. Sorun sayılmayan: paranın 12 farklı hesaptan gelmesi, çünkü e-ticaret şirketine çok sayıda müşteri ödeme yapar."</dd>
+      </dl>
+    </article>
+
+    <article class="uc" id="uc-03">
+      <div class="uc-head"><span class="uc-num">UC-03</span><h3>Vakayı yeniden analiz et</h3><span class="pri pri-must">Mutlaka</span></div>
+      <p class="who">Aktör: <b>Analist</b> · «include» UC-02</p>
+      <dl>
+        <dt>Ne demek?</dt><dd>Vakaya yeni bilgi eklendiğinde analizin baştan yapılması.</dd>
+        <dt>Nasıl işler?</dt><dd>Analist yeni belge ekler ya da "tekrar analiz et" der. Sistem UC-02'yi yeni bilgiyle tekrar çalıştırır. Eski sonuç silinmez, yeni sürüm olarak saklanır. Monitor kararıyla izlemeye alınan bir vakada süre dolunca sistem de bu analizi başlatır.</dd>
+        <dt>Örnek</dt><dd>ABC Ticaret kampanya faturalarını gönderdi. Yeniden analizde öneri Close'a dönebilir.</dd>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<!-- B -->
+<section>
+  <div class="group-head">
+    <h2>B. Analistin işleri</h2>
+    <p>Analistin her gün kullanacağı ekranlar. Demoda en çok görünen kısım burası.</p>
+  </div>
+  <div class="uc-grid">
+    <article class="uc" id="uc-04">
+      <div class="uc-head"><span class="uc-num">UC-04</span><h3>Vaka kuyruğunu görüntüle</h3><span class="pri pri-must">Mutlaka</span></div>
+      <p class="who">Aktör: <b>Analist</b></p>
+      <dl>
+        <dt>Ne demek?</dt><dd>Analistin gelen kutusu: incelenmeyi bekleyen vakaların listesi.</dd>
+        <dt>Nasıl işler?</dt><dd>Liste öneriye (uyuma gönderilmesi önerilenler üstte), düşük güven işaretine ve tarihe göre sıralanabilir.</dd>
+        <dt>Örnek</dt><dd>30 vakalık listede ABC Ticaret "Monitor" etiketiyle görünür; düşük güven işareti yok.</dd>
+      </dl>
+    </article>
+
+    <article class="uc" id="uc-05">
+      <div class="uc-head"><span class="uc-num">UC-05</span><h3>Vaka paketini incele</h3><span class="pri pri-must">Mutlaka</span></div>
+      <p class="who">Aktör: <b>Analist</b></p>
+      <dl>
+        <dt>Ne demek?</dt><dd>Analist bir vakaya tıklar ve sistemin hazırladığı her şeyi görür.</dd>
+        <dt>Ekranda ne var?</dt><dd><ul>
+          <li>Öneri, onu belirleyen sinyaller ve gerekirse düşük güven işareti</li>
+          <li>Madde madde gerekçe</li>
+          <li>Destekleyen ve karşı çıkan kanıtlar</li>
+          <li>Dikkate alınıp sorun sayılmayan işaretler ve nedenleri</li>
+          <li>Müşterinin geçmiş alarmları ve nasıl kapandıkları</li>
+          <li>Sistemin emin olmadığı noktalar ve eksik bilgiler</li>
+        </ul></dd>
+        <dt>Örnek</dt><dd>Destekleyen: "Ciro 5 kat arttı" (K-4). Karşı: "Şirket e-ticaret yapıyor, kampanya dönemi olabilir" (K-7). Eksik: fatura yok. Geçmiş: geçen yıl aralık ayında benzer bir alarm "kampanya dönemi" gerekçesiyle kapanmış.</dd>
+        <dt>Neden önemli?</dt><dd>Görüştüğümüz bankacıya göre bir incelemede 5–8 ekran açılıyor ve zamanın çoğu bilgi toplamaya gidiyor. Bu bilgilerin tek ekranda toplanması en büyük kazanç.</dd>
+      </dl>
+    </article>
+
+    <article class="uc" id="uc-06">
+      <div class="uc-head"><span class="uc-num">UC-06</span><h3>Kanıtın kaynağını görüntüle</h3><span class="pri pri-must">Mutlaka</span></div>
+      <p class="who">Aktör: <b>Analist</b> · «extend» UC-05</p>
+      <dl>
+        <dt>Ne demek?</dt><dd>Gerekçedeki bir iddiaya tıklayıp o iddianın dayandığı gerçek veriyi görmek.</dd>
+        <dt>Nasıl işler?</dt><dd>"Ciro 5 kat arttı (K-4)" yazısına tıklanınca K-4 numaralı işlem listesi açılır. Mevzuat atfına tıklanınca ilgili rehberin paragrafı açılır.</dd>
+        <dt>Neden önemli?</dt><dd>Projenin ana iddialarından biri "her iddia kanıta dayanacak". Bu use case o iddiayı kullanıcının gözüyle gösteren yer. Bankacı da kaynağı tek tıkla açılmayan bir öneriye güvenilmeyeceğini söyledi. Analist her zaman tıklamaz, istediğinde kullanır; bu yüzden extend.</dd>
+      </dl>
+    </article>
+
+    <article class="uc" id="uc-07">
+      <div class="uc-head"><span class="uc-num">UC-07</span><h3>İşlem ağını incele</h3><span class="pri pri-nice">Olsa iyi</span></div>
+      <p class="who">Aktör: <b>Analist</b></p>
+      <dl>
+        <dt>Ne demek?</dt><dd>Paranın hesaplar arasında nasıl dolaştığını çizim olarak görmek.</dd>
+        <dt>Nasıl işler?</dt><dd>Hesaplar nokta, transferler ok olarak çizilir. Şüpheli örüntüler renkle vurgulanır; örneğin birçok hesaptan gelip tek hesapta toplanan para.</dd>
+        <dt>Örnek</dt><dd>ABC Ticaret'e para yatıran 12 hesap ve paranın çıktığı tek şirket ekranda görünür.</dd>
+      </dl>
+    </article>
+
+    <article class="uc" id="uc-08">
+      <div class="uc-head"><span class="uc-num">UC-08</span><h3>Öneriyi kabul et</h3><span class="pri pri-must">Mutlaka</span></div>
+      <p class="who">Aktör: <b>Analist</b></p>
+      <dl>
+        <dt>Ne demek?</dt><dd>Analist sistemin önerisine katılır.</dd>
+        <dt>Nasıl işler?</dt><dd>Analist öneriyi kabul ederken kendi değerlendirme notunu yazar; not boş bırakılamaz ve en az üç karakter olmalıdır. MONITOR için izlenecek sinyaller ile yeniden değerlendirme tarihi veya olay koşulu, FURTHER_REVIEW için istenen ek bilgi de belirtilir. Karar sabit veri snapshot'ıyla kaydedilir ve ikinci incelemeye gider.</dd>
+      </dl>
+    </article>
+
+    <article class="uc" id="uc-09">
+      <div class="uc-head"><span class="uc-num">UC-09</span><h3>Öneriyi düzelt</h3><span class="pri pri-must">Mutlaka</span></div>
+      <p class="who">Aktör: <b>Analist</b></p>
+      <dl>
+        <dt>Ne demek?</dt><dd>Analist sistemin önerisine katılmaz ve kendi kararını verir.</dd>
+        <dt>Nasıl işler?</dt><dd>Yeni karar seçilir (örneğin Monitor yerine Send to compliance review). Kısa bir gerekçe yazılır. Sistemle analistin anlaşmadığı kayda geçer.</dd>
+        <dt>Neden önemli?</dt><dd>Bu anlaşmazlık kayıtları tezde veri olur: sistem nerede yanılıyor, analist nerede farklı düşünüyor?</dd>
+        <dt>Dikkat</dt><dd>Bankacının uyarısı: öneriye uymamak ekranda hata ya da performans sorunu gibi görünmemeli. Yoksa analist öneriyi sorgulamadan onaylamaya başlar ve sistem sessiz bir onay mekanizmasına döner. Sorumluluk her zaman analistte kalır.</dd>
+      </dl>
+    </article>
+
+    <article class="uc" id="uc-10">
+      <div class="uc-head"><span class="uc-num">UC-10</span><h3>Ek belge ekle</h3><span class="pri pri-nice">Olsa iyi</span></div>
+      <p class="who">Aktör: <b>Analist</b> · «include» UC-03</p>
+      <dl>
+        <dt>Ne demek?</dt><dd>Müşteriden gelen belgeyi vakaya eklemek. Genelde Further review önerisinden sonra gelir.</dd>
+        <dt>Nasıl işler?</dt><dd><ol>
+          <li>Bilgiyi şube, rutin bir müşteri bilgi güncellemesi gibi ister; müşteriye şüphe sezdirilmez. Sistem müşteriyle hiçbir zaman konuşmaz.</li>
+          <li>Gelen fatura ya da sözleşmeyi analist sisteme yükler.</li>
+          <li>Belge yeni bir kanıt numarası alır ve UC-03 otomatik başlar.</li>
+        </ol></dd>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<!-- C -->
+<section>
+  <div class="group-head">
+    <h2>C. Onay ve uyum</h2>
+    <p>Kararın kesinleşmesi ve bildirim kararı. Bu adımlar her zaman insanda kalır.</p>
+  </div>
+  <div class="uc-grid">
+    <article class="uc" id="uc-11">
+      <div class="uc-head"><span class="uc-num">UC-11</span><h3>Kararı onayla ya da geri gönder</h3><span class="pri pri-must">Mutlaka</span></div>
+      <p class="who">Aktör: <b>Onaylayan</b></p>
+      <dl>
+        <dt>Ne demek?</dt><dd>Dört göz ilkesi: analistin kararını ikinci bir kişi kontrol eder.</dd>
+        <dt>Nasıl işler?</dt><dd>Onaylayan karar anındaki sabit veri snapshot'ını ve analistin kararını görür. İki seçeneği vardır: inceleme notuyla onaylamak (APPROVE) veya notla yeniden inceleme istemek (RETURN). Not en az üç karakter olmalıdır. Onaylayan kaydedilmiş analist kararını doğrudan değiştirmez; farklı karar gerektiğinde analiste geri gönderir ve analist yeni bir karar kaydı oluşturur. Close kararları da bu kontrolden geçer. Monitor onaylanırsa vaka izlemeye alınır ve süre dolunca UC-03 ile yeniden analiz edilir.</dd>
+        <dt>Örnek</dt><dd>"Fatura eklenmeden Close olmaz" notuyla vakayı analiste geri gönderir.</dd>
+      </dl>
+    </article>
+
+    <article class="uc" id="uc-12">
+      <div class="uc-head"><span class="uc-num">UC-12</span><h3>Bildirim kararını kaydet</h3><span class="pri pri-opt">İsteğe bağlı</span></div>
+      <p class="who">Aktör: <b>Uyum görevlisi</b></p>
+      <dl>
+        <dt>Ne demek?</dt><dd>Uyum değerlendirmesine gönderilen (Send to compliance review) vakada MASAK'a bildirim (ŞİB) yapılıp yapılmayacağı kararının sisteme yazılması.</dd>
+        <dt>Önemli</dt><dd>Sistem MASAK'a hiçbir şey göndermez. Yalnızca "ŞİB kararı verildi ya da verilmedi, gerekçesi şu" bilgisini kaydeder. Yapılmasa da tez çalışır.</dd>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<!-- D -->
+<section>
+  <div class="group-head">
+    <h2>D. Denetim</h2>
+    <p>Sistemin ve insanların yaptıklarının sonradan izlenebilmesi.</p>
+  </div>
+  <div class="uc-grid">
+    <article class="uc" id="uc-13">
+      <div class="uc-head"><span class="uc-num">UC-13</span><h3>Denetim izini görüntüle</h3><span class="pri pri-must">Mutlaka</span></div>
+      <p class="who">Aktör: <b>QA uzmanı, Onaylayan</b></p>
+      <dl>
+        <dt>Ne demek?</dt><dd>Bir vakada sistemin ve insanların attığı bütün adımları sırayla görmek: kim, ne zaman, ne yaptı?</dd>
+        <dt>Nasıl işler?</dt><dd>Bir zaman çizelgesi gösterilir: alarm geldi, ajanlar çalıştı (hangi model, hangi sürüm, ne kadar sürdü), Critic itiraz etti, analist düzeltti, onaylandı. Her kararda o an hangi verinin elde olduğu da saklanır. Kayıtlar değiştirilemez.</dd>
+        <dt>Bankacı ne diyor?</dt><dd>Denetçi şunları görmek istiyor: karar anında hangi veri vardı, kararı kim verdi, gerekçe neydi, onay ne zaman verildi. Yalnız "sorun yok" yazan bir kapatma notu denetimde zayıf sayılıyor.</dd>
+        <dt>Neden önemli?</dt><dd>Denetim izi (audit trail) projenin ana katkılarından biri. Bu ekran onu görünür kılıyor.</dd>
+      </dl>
+    </article>
+
+    <article class="uc" id="uc-14">
+      <div class="uc-head"><span class="uc-num">UC-14</span><h3>Örneklem çek ve QA bulgusu kaydet</h3><span class="pri pri-opt">İsteğe bağlı</span></div>
+      <p class="who">Aktör: <b>QA uzmanı</b></p>
+      <dl>
+        <dt>Ne demek?</dt><dd>Kapanmış vakalardan rastgele birkaçını seçip tekrar kontrol etmek.</dd>
+        <dt>Nasıl işler?</dt><dd>"Geçen ay kapanan vakalardan 20 tane seç" denir. QA uzmanı her birini inceler ve "doğru / hatalı" kararını notuyla kaydeder. Bankalarda riski yüksek müşteri gruplarından daha çok vaka seçiliyor; seçim buna göre ağırlıklandırılabilir.</dd>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<!-- E -->
+<section>
+  <div class="group-head">
+    <h2>E. Araştırma ve deney</h2>
+    <p>Tezin ölçüm kısmı. Bütün sonuç tabloları ve araştırma sorularının cevapları buradan çıkar.</p>
+  </div>
+  <div class="uc-grid">
+    <article class="uc" id="uc-15">
+      <div class="uc-head"><span class="uc-num">UC-15</span><h3>Veri setini yükle</h3><span class="pri pri-must">Mutlaka</span></div>
+      <p class="who">Aktör: <b>Araştırmacı</b></p>
+      <dl>
+        <dt>Ne demek?</dt><dd>Hazır sentetik (yapay olarak üretilmiş) veri setlerini sisteme almak.</dd>
+        <dt>Nasıl işler?</dt><dd><ol>
+          <li>AMLSim, SynthAML ya da kendi küçük senaryolarınızdan biri seçilir.</li>
+          <li>Farklı formatlardaki veriler tek bir ortak vaka formatına çevrilir.</li>
+          <li>Vakanın "doğru cevabı" (etiket) varsa o da saklanır.</li>
+        </ol></dd>
+        <dt>Not</dt><dd>Veri setlerindeki ikili etiketlerin dört seçeneğe nasıl çevrileceği hâlâ açık bir karar. Monitor ve Further review büyük olasılıkla yalnız kendi senaryolarımızda tanımlanabilir.</dd>
+      </dl>
+    </article>
+
+    <article class="uc" id="uc-16">
+      <div class="uc-head"><span class="uc-num">UC-16</span><h3>Deneyi yapılandır</h3><span class="pri pri-must">Mutlaka</span></div>
+      <p class="who">Aktör: <b>Araştırmacı</b></p>
+      <dl>
+        <dt>Ne demek?</dt><dd>"Hangi yöntemi, hangi vakalarda, kaç kez çalıştıracağım?" sorusunun ayarlarını yapmak.</dd>
+        <dt>Neler seçilir?</dt><dd><ul>
+          <li><b>Yöntem:</b> B0 basit makine öğrenmesi, B1 tek yapay zekâ, B2 Critic olmadan çoklu ajan, B3 tam sistem.</li>
+          <li><b>Çıkarılacak parça (ablation):</b> örneğin graf ajanı kapatılır ve farkın ne olduğu ölçülür.</li>
+          <li><b>Model</b> ve <b>tekrar sayısı</b>.</li>
+          <li><b>Seed:</b> rastgeleliği sabitleyen sayı. Aynı deney tekrar çalıştırıldığında aynı sonucu versin diye.</li>
+        </ul></dd>
+      </dl>
+    </article>
+
+    <article class="uc" id="uc-17">
+      <div class="uc-head"><span class="uc-num">UC-17</span><h3>Deneyi çalıştır</h3><span class="pri pri-must">Mutlaka</span></div>
+      <p class="who">Aktör: <b>Araştırmacı</b> · «include» UC-02</p>
+      <dl>
+        <dt>Ne demek?</dt><dd>Yapılandırılan deneyi yüzlerce vaka üzerinde toplu çalıştırmak.</dd>
+        <dt>Nasıl işler?</dt><dd>Sistem vakaları sırayla ya da aynı anda işler. Her vaka için UC-02'deki analizin aynısı çalışır. Her sonuç, süre ve token sayısı (yapay zekâ kullanım miktarı) kaydedilir. Yarıda kalırsa kaldığı yerden devam edebilmeli.</dd>
+      </dl>
+    </article>
+
+    <article class="uc" id="uc-18">
+      <div class="uc-head"><span class="uc-num">UC-18</span><h3>Sonuçları karşılaştır</h3><span class="pri pri-must">Mutlaka</span></div>
+      <p class="who">Aktör: <b>Araştırmacı</b></p>
+      <dl>
+        <dt>Ne demek?</dt><dd>Yöntemlerin birbirine göre ne kadar iyi olduğunu tablolarla görmek.</dd>
+        <dt>Hangi ölçütler?</dt><dd><ul>
+          <li>Doğruluk (F1)</li>
+          <li>Kanıtsız iddia oranı</li>
+          <li>Tutarlılık: aynı vakada her seferinde aynı karar çıkıyor mu?</li>
+          <li>Kaçırılan vaka: sistemin Close önerdiği ama gerçekte şüpheli olan vakalar</li>
+          <li>Reddetme oranı: analistin öneriyi değiştirdiği vakaların oranı (UC-09)</li>
+          <li>Süre ve maliyet</li>
+        </ul></dd>
+        <dt>Dikkat</dt><dd>Bankacıya göre yalnız hıza bakmak tehlikeli: süre kısalırken kaçırılan vaka artabilir. Süre her zaman kaçırılan vaka ve reddetme oranıyla birlikte raporlanmalı.</dd>
+        <dt>Örnek</dt><dd>"Critic'li sistem kanıtsız iddiaları %X azalttı ama süreyi %Y uzattı."</dd>
+      </dl>
+    </article>
+
+    <article class="uc" id="uc-19">
+      <div class="uc-head"><span class="uc-num">UC-19</span><h3>İnsan değerlendirmesi yap</h3><span class="pri pri-nice">Olsa iyi</span></div>
+      <p class="who">Aktör: <b>Araştırmacı</b> (değerlendirici olarak)</p>
+      <dl>
+        <dt>Ne demek?</dt><dd>Sistemin yazdığı gerekçeleri insanların puanlaması.</dd>
+        <dt>Nasıl işler?</dt><dd>Değerlendiren kişi bir puanlama formuna göre 1–5 puan verir: eksiksiz mi, konuyla ilgili mi, anlaşılır mı, kanıta bağlı mı? Gerekçeyi hangi yöntemin yazdığını bilmemesi daha adil olur (kör değerlendirme).</dd>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<!-- F -->
+<section>
+  <div class="group-head">
+    <h2>F. Yönetim</h2>
+    <p>Sistemin çalışması için gereken ayarlar ve belgeler.</p>
+  </div>
+  <div class="uc-grid">
+    <article class="uc" id="uc-20">
+      <div class="uc-head"><span class="uc-num">UC-20</span><h3>Mevzuat belgelerini yönet</h3><span class="pri pri-must">Mutlaka</span></div>
+      <p class="who">Aktör: <b>Sistem yöneticisi</b></p>
+      <dl>
+        <dt>Ne demek?</dt><dd>Mevzuat ajanının okuyacağı belgeleri (FATF, MASAK rehberleri vb.) sisteme eklemek.</dd>
+        <dt>Nasıl işler?</dt><dd>Belge yüklenir, parçalara bölünür ve aranabilir hale getirilir. Sürümü ve tarihi kaydedilir. Ajan yalnızca buradaki belgeleri kullanabilir.</dd>
+      </dl>
+    </article>
+
+    <article class="uc" id="uc-21">
+      <div class="uc-head"><span class="uc-num">UC-21</span><h3>Model ve prompt sürümlerini yönet</h3><span class="pri pri-nice">Olsa iyi</span></div>
+      <p class="who">Aktör: <b>Sistem yöneticisi</b></p>
+      <dl>
+        <dt>Ne demek?</dt><dd>Hangi yapay zekâ modelinin ve hangi talimat metninin (prompt) kullanılacağını ayarlamak.</dd>
+        <dt>Neden önemli?</dt><dd>Prompt değişirse sonuç da değişir. Deneylerin tekrarlanabilmesi için hangi sürümle çalışıldığı bilinmeli.</dd>
+      </dl>
+    </article>
+
+    <article class="uc" id="uc-22">
+      <div class="uc-head"><span class="uc-num">UC-22</span><h3>Kullanıcı ve rolleri yönet</h3><span class="pri pri-opt">İsteğe bağlı</span></div>
+      <p class="who">Aktör: <b>Sistem yöneticisi</b></p>
+      <dl>
+        <dt>Ne demek?</dt><dd>Kimin analist, kimin onaylayan olduğunu ayarlamak.</dd>
+        <dt>Not</dt><dd>Prototipte birkaç sabit kullanıcı tanımlamak da yeterli olabilir.</dd>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<section>
+  <h2>Tartışmamız gerekenler</h2>
+  <ol class="discuss">
+    <li><strong>MASAK, müşteri ve şube aktör değil.</strong> Sistemle doğrudan konuşmuyorlar. Bu konuda hemfikir miyiz?</li>
+    <li><strong>Ajanlar da aktör değil.</strong> "Critic'i çalıştır" ayrı bir use case olamaz, UC-02'nin içinde kalır. Hocaya bu ayrımı nasıl göstereceğiz: «include» ile mi, yoksa sadece açıklamada mı?</li>
+    <li><strong>E grubu çok önemli.</strong> Tezin bütün sonuçları oradan çıkıyor. Analist ekranları demoya yetecek kadar sade olabilir, ama deney tarafı eksiksiz olmalı. İş bölümü buna göre mi yapılsın?</li>
+    <li><strong>UC-01'in aktörü kim olsun?</strong> Prototipte alarmları siz yüklüyorsunuz. Soyut olarak "Alarm kaynağı" mı diyelim, yoksa doğrudan "Araştırmacı" mı?</li>
+    <li><strong>Monitor ile Further review'un sınırı nerede?</strong> Dört seçenek karara bağlandı. Öneri: bilgi eksikse Further review (UC-10 ile bilgi gelince UC-03), bilgi tam ama şüphe zayıfsa Monitor.</li>
+    <li><strong>Geçmiş alarmlar ve sorun sayılmayan işaretler ayrı use case mi olsun?</strong> Şimdilik UC-05'in içinde. Demoda ayrı ekran olarak gösterilecekse diyagrama ayrı use case olarak eklenebilir.</li>
+    <li><strong>Hangilerini ayrıntılı yazacağız?</strong> Öneri: <span class="chip">UC-02</span> <span class="chip">UC-06</span> <span class="chip">UC-09</span> <span class="chip">UC-17</span>. Bunlar projenin en önemli dört fikrini temsil ediyor: otomatik analiz, kanıta bağlılık, insan-sistem anlaşmazlığı ve ölçüm.</li>
+  </ol>
+</section>
+
+<footer>FinGuardSim · Umut Yılmaz, Ahmet Yiğit Korkut, Emre Doğan · Danışman: Prof. Dr. Onur Demirörs. Tartışma taslağıdır. İlgili sayfalar: <a href="https://claude.ai/artifact/51od9erzfJzypL4UtocDY6">AS-IS</a> · <a href="https://claude.ai/artifact/SGuw89WfUPEF5Qh4HjT3CE">TO-BE</a>.</footer>
+
+</div>

@@ -90,6 +90,8 @@ Canlı model deneyleri, kör uzman referans kararları ve insan tarafından anla
 
 ## Geliştirme
 
+Sıradaki işler ve kimin ne yaptığı: [`docs/roadmap.md`](docs/roadmap.md).
+
 Backend komutunu bir terminalde çalıştırın. Başka terminalde `cd frontend; npm.cmd run dev` ile Vite arayüzü <http://127.0.0.1:5173> adresinde açılır; `/api` backend'e yönlendirilir. Python model değişikliğinden sonra `PYTHONPATH=backend` ile `scripts/export_schemas.py` sözleşmeleri yeniden üretir.
 
 ## V2 veri ve yaşam döngüsü
