@@ -55,4 +55,6 @@ Bir site otomatik indirmeyi engellerse dosyayı tarayıcıdan indirip `raw/<sour
 
 Sayfa altı dipnotları için iki ayar var: `footnote_start` (dipnotun ilk satırına uyan desen; o satırdan sayfa sonuna kadar atılır) ve `numbered_footnotes` (dipnotları 1, 2, 3 … diye sırayla numaralanan yayınlar; sıradaki numarayla başlayan satırdan sayfa sonuna kadar atılır, kelimelere yapışık dipnot işaretleri de silinir). `numbered_paragraphs` ayrıca "1. Introduction" gibi numaralı bölüm başlığını, aynı numaralı paragrafın başlığı olarak alır. `summary_from_page` verilirse o sayfadan 1. paragrafa kadarki numarasız metin (yönetici özeti) `summary` kimliğiyle ayrı pasaj olur.
 
+`skip_sections` ile kapsam dışı bölümler (ör. banka dışı sektörlere ayrılmış bölümler) derlemeye alınmaz.
+
 Uzun bölümler cümle sınırından `max_chars` uzunluğunda parçalara bölünür; birden fazla parça varsa kimliğin sonuna `:1`, `:2` … eklenir.

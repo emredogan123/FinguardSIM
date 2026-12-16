@@ -90,10 +90,20 @@
           3,
           3
         ],
-        "body_start_page": 4
+        "body_start_page": 4,
+        "skip_sections": [
+          "H.2",
+          "H.3",
+          "H.4",
+          "H.5",
+          "H.6",
+          "H.7",
+          "H.8",
+          "H.9"
+        ]
       },
       "status": "active",
-      "notes": "Bölüm başlıkları içindekiler tablosundan alınır; pasaj kimliği D.1 gibi bölüm numarasıdır."
+      "notes": "Bölüm başlıkları içindekiler tablosundan alınır; pasaj kimliği D.1 gibi bölüm numarasıdır. Banka dışı sektör bölümleri (H.2-H.9: ödeme ve e-para, kripto, yetkili müesseseler, kuyumcular, sermaye piyasası, mali müşavirler, noterler, avukatlar) alınmaz; vakalar banka vakası."
     },
     {
       "source_id": "MASAK-ST-2025-09",
@@ -119,10 +129,16 @@
           2,
           2
         ],
-        "body_start_page": 3
+        "body_start_page": 3,
+        "skip_sections": [
+          "4.5",
+          "4.6",
+          "4.7",
+          "4.8"
+        ]
       },
       "status": "active",
-      "notes": null
+      "notes": "Kripto varlık ve ödeme kuruluşu bölümleri (4.5-4.8) alınmaz; vakalar banka vakası."
     },
     {
       "source_id": "TR-5549",

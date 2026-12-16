@@ -171,6 +171,12 @@ def test_numbered_paragraphs_keep_summary_take_chapter_title_and_drop_footnotes(
         ("TEST-SRC:p2", None, "Banks monitor customers continuously and report risks.")]
 
 
+def test_skip_sections_drops_out_of_scope_sections():
+    page = "T-1.1 Bankalar için gösterge.\nT-1.2 Kuyumcular için gösterge."
+    passages, _ = build_source(spec(options={"code_pattern": r"T-\d+\.\d+", "skip_sections": ["T-1.2"]}), [page], 1500)
+    assert [p.section for p in passages] == ["T-1.1"]
+
+
 def test_long_sections_are_split_with_numbered_passage_ids():
     sentence = "Bu cümle bölünme testi içindir ve yeterince uzundur. "
     page = "T-1.1 " + sentence * 60 + "\nT-1.2 Kısa."

@@ -21,7 +21,7 @@ from pydantic import Field, model_validator
 
 from .models import StrictModel
 
-BUILDER_VERSION = "corpus-builder-1.2"
+BUILDER_VERSION = "corpus-builder-1.3"
 USER_AGENT = "FinGuardSim-research-prototype"
 
 Line = tuple[int, str]  # (1-based page number, stripped text)
@@ -474,8 +474,11 @@ def build_source(spec: SourceSpec, pages: list[str], max_chars: int) -> tuple[li
                                                     bool(options.get("numbered_footnotes"))),
                                              options.get("id_prefix", "p"), options.get("keep"),
                                              options.get("summary_from_page"))
+    skip = set(options.get("skip_sections", []))  # e.g. sections written for other sectors
     passages: list[Passage] = []
     for section in sections:
+        if section.key in skip:
+            continue
         text = _join(section.lines)
         if options.get("numbered_footnotes"):
             # in-text footnote markers glued to a word: "intelligence.1", "Recommendations25"
