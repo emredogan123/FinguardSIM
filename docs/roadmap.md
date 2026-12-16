@@ -60,8 +60,11 @@ Karar doğruluğu şu an ölçülemiyor. Kontrollü kümede her sınıftan çok 
 **4b. Kontrollü vakaları çoğalt** (profili tam; CLOSE ve MONITOR'u ölçebilmek için)
 - [ ] Her sınıf için dev ve testte birden fazla kontrollü vaka yaz, özellikle CLOSE ve MONITOR; referansları model çıktısı görmeden belirle; manifesti yeni sürümle kilitle (eski kilidi silmeden, tarih ve gerekçe yazarak). Sahip: Ahmet
 
-### 5. Agent mimarisi v3: yedi agent ve LangGraph
-Tasarım ve gerekçeler: [`docs/architecture-v3-langgraph.md`](architecture-v3-langgraph.md). Bugün kodda 5 LLM rolü var (KYC, Policy, Investigator, Critic, Recommendation); Transaction ve Network LLM'siz araç; roller tek cümlelik talimatla ayrılıyor ve hepsi bütün paketi görüyor. Canlı LLM deneyinden önce bitmeli. Orkestratör Emre'nin kodu olduğu için geçiş onunla birlikte yapılmalı.
+### 5. Agent mimarisi: önce v3 (sabit akış), sonra Model C
+Tasarım ve gerekçeler: [`docs/architecture-v3-langgraph.md`](architecture-v3-langgraph.md). Model C: Umut'un belgesi (`docs/FinGuardSim_Model_C_Agent_Mimarisi.md`, şimdilik `feat/model-c-agents` dalında). İkisi aynı kodda iki aşamadır: v3 yedi agent'ı sabit akışla çalıştırır (deneyde B3); Model C aynı agent'lara dinamik iş birliği ekler (B4). Bugün kodda 5 LLM rolü var (KYC, Policy, Investigator, Critic, Recommendation); Transaction ve Network LLM'siz araç; roller tek cümlelik talimatla ayrılıyor ve hepsi bütün paketi görüyor. Orkestratör Emre'nin kodu olduğu için geçiş onunla birlikte yapılmalı.
+- [ ] Ekip onayı: önce 5a (v3, B3) bitirilir, sonra 5b (Model C, B4) aynı grafın üstüne kurulur. Gerekçe tasarım belgesinde "Model C ile ilişkisi". Sahip: Ahmet, Umut, Emre
+
+**5a. Aşama 1: v3, sabit akış (B3).** Canlı LLM deneyinden önce bitmeli.
 - [x] Ekip kararı (15 Aralık 2026): yedi agent (Transaction, KYC, Network, Regulation, Investigator, Critic, Recommendation); Transaction ve Network LLM agent'ı ama hesap kodda kalır; Critic sonrası en fazla bir Investigator düzeltmesi; akış LangGraph ile; audit, `validate_references`, demo modu ve bütçe korunur; insan kararı `workflow.py`'de kalır.
 - [ ] LangGraph iskeleti: `build_graph(variant, ablation)`. İlk adımda yalnız mevcut akış taşınır; demo modda bütün testler ve demo deney sonuçları değişmeden kalmalı. `langgraph` kilit dosyasına sabit sürümle eklenir; LangSmith kullanılmaz. Sahip: — (öneri: Emre)
 - [ ] Transaction ve Network agent'ları: araç çıktısını yorumlar, sayı üretmez; araç bulgusu ile agent yorumu ayrı saklanır ve ekranda ayrı gösterilir. Sahip: —
@@ -70,6 +73,16 @@ Tasarım ve gerekçeler: [`docs/architecture-v3-langgraph.md`](architecture-v3-l
 - [ ] Deney koşulları protokol 3.0: B0, B1, B2, B3, B3/no_graph, B3/no_rag; B3/no_critic B2 ile aynı olduğu için kaldırılır. `docs/experiment-protocol.md` güncellenir; 2.0 raporları silinmez. Sahip: —
 - [ ] Testler: her koşulun düğüm listesi ve beklenen çağrı sayısı, Critic döngüsünün en fazla bir tur olması, paralel uzmanların sabit sıralı birleşmesi, demo modu, kanıt/pasaj kimliği doğrulaması. Sahip: —
 - [ ] `docs/architecture-v2.md`'deki "Transaction/Network LLM çağırmaz" kısmı v3'e göre güncellenir; süreç sayfaları (TO-BE, use case) yedi agent'a göre düzeltilir. Sahip: —
+
+**5b. Aşama 2: Model C, dinamik iş birliği (B4).** 5a bittikten sonra başlar. Her adımda B3 testleri değişmeden geçmeli.
+- [ ] Model C belgesi `main`'e alınır; belgedeki açık kararlar (15. bölüm: Investigator yetkisi, Critic bağımsızlığı, bütçe ve tur sınırları, görev öncelikleri) netleşir. Sahip: — (öneri: Umut)
+- [ ] Mesaj ve görev sözleşmeleri (Pydantic) ve ortak vaka durumu: `REQUEST_ANALYSIS`, `SHARE_FINDING`, `CHALLENGE_FINDING` vb. Gönderen kimliği modelin beyanından değil, yürütme bağlamından alınır. Sahip: — (öneri: Umut)
+- [ ] Orkestratör denetimleri: yetki, aynı veri üzerinde aynı isteğin tekrarını engelleme, vaka başına çağrı/token/süre üst sınırı, bitiş koşulları. Bütçe biterse sonuç başarılı analiz gibi gösterilmez. Sahip: —
+- [ ] İlk dinamik adım: yalnız Transaction, KYC ve Network birbirinden ek analiz isteyebilir. Bu çalışınca Investigator ve Critic istekleri eklenir. Sahip: —
+- [ ] Regulation'a sonradan gelen istekler aynı pasaj havuzunda cevaplanır; yeni arama gerekirse tarih filtreli arama aracından geçer ve audit'e yazılır. Sahip: —
+- [ ] B4 koşulu protokol 3.0'a eklenir: B3 ile aynı vakalar, model, veri erişimi ve Critic; çağrı üst sınırı deneyden önce yazılır; çağrı, token, süre ve tekrar istekleri B3 ile yan yana raporlanır. Sahip: —
+- [ ] Testler: tur ve bütçe sınırı, tekrar engeli, yetkisiz isteğin reddi, bitiş, demo modu. Sahip: —
+- [ ] Dashboard: açılır "Agent iş birliği" paneli (kim kimden ne istedi, görev durumu, itirazlar); analist konuşmaların tamamını okumak zorunda kalmaz. Sahip: — (öneri: Umut)
 
 ### 6. Rehber korpusu ve RAG (Regulation agent'ı için)
 Şu an korpusta iki kısa FATF özeti ve rubrik var; arama anahtar kelimeyle yapılıyor. Regulation agent'ının ayrıntılı analiz yapabilmesi için gerçek rehberler yüklenecek. Ayrıntı: tasarım belgesinde "Kaynak korpusu ve RAG".
@@ -90,7 +103,7 @@ Tasarım ve gerekçeler: [`docs/architecture-v3-langgraph.md`](architecture-v3-l
 ## Sonraki aşama
 
 - [ ] Gemini'yi gerçek anahtarla dene: tek vakada B1, sonra B3; hata, kota ve token kayıtları doğru mu? Ücretsiz katmanda yalnız sentetik veri kullanılır.
-- [ ] Canlı LLM ile (demo değil) tam deney (4., 5. ve 6. maddeler bitince; Gemini ücretsiz kotası ya da OpenAI): protokol 3.0 koşulları, tekrar tutarlılığı, maliyet ve süre tablosu
+- [ ] Canlı LLM ile (demo değil) tam deney (4., 5a ve 6. maddeler bitince; 5b bitince B4 de eklenir; Gemini ücretsiz kotası ya da OpenAI): protokol 3.0 koşulları, tekrar tutarlılığı, maliyet ve süre tablosu
 - [ ] İnsan değerlendirmesi: desteksiz iddia ve kaynak doğruluğu için örneklem üzerinde rubrikle puanlama (ekip, mümkünse danışman)
 - [ ] Analist–AI metrikleri için gerçek kullanım: birkaç vakayı ekip analist ve onaylayıcı rolünde baştan sona geçirsin, override ve geri gönderme sayıları kayda girsin
 - [ ] PostgreSQL ile çalıştırmayı doğrula (yerel doğrulamalar şu an SQLite üzerinde)
