@@ -1,6 +1,6 @@
-# Rehber korpusu: kaynak listesi (taslak)
+# Rehber korpusu: kaynak listesi
 
-Durum: **taslak, ekip onayı bekliyor.** Roadmap 6. maddenin ilk iki alt işi (kaynak listesi, telif kontrolü). Kaynaklar ve kullanım koşulları 16 Aralık 2026'da resmî sitelerden kontrol edildi. Tasarımın geri kalanı için bkz. [architecture-v3-langgraph.md](architecture-v3-langgraph.md), "Kaynak korpusu ve RAG".
+Durum: **Öncelik 1 listesi 16 Aralık 2026'da kabul edildi.** Liste kapalı değil; gerekirse yeni kaynak eklenir (bkz. "Sonradan kaynak ekleme"). Bu belge roadmap 6. maddenin ilk iki alt işini kapsar: kaynak listesi ve telif kontrolü. Kaynaklar ve kullanım koşulları 16 Aralık 2026'da resmî sitelerden kontrol edildi. Tasarımın geri kalanı için bkz. [architecture-v3-langgraph.md](architecture-v3-langgraph.md), "Kaynak korpusu ve RAG".
 
 ## Seçim ölçütleri
 
@@ -62,7 +62,18 @@ Durum: **taslak, ekip onayı bekliyor.** Roadmap 6. maddenin ilk iki alt işi (k
 - **Dil:** MASAK kaynakları Türkçe, FATF kaynakları İngilizce, vaka metinleri Türkçe. Gömme modeli iki dili de desteklemeli; seçim ekipte.
 - **Hash:** Betik indirdiği her dosyanın SHA-256'sını listedeki değerle karşılaştırır. Değer tutmazsa durur: kaynak sessizce değişmiş olabilir.
 
-## Ekibin karar vermesi gerekenler
+## Sonradan kaynak ekleme
 
-1. Öncelik 1 listesi uygun mu? Çıkarılacak ya da eklenecek kaynak var mı?
-2. MASAK rehberleri için yalnız yerel indirme yeterli mi, yoksa MASAK'tan yazılı izin isteyelim mi? İzin gelirse pasaj metinleri de repoda tutulabilir; deney başkaları tarafından daha kolay tekrarlanır.
+Öncelik 2'deki bir kaynak ya da yeni bir kaynak şu adımlarla eklenir:
+
+1. Bu belgedeki öncelik 1 tablosuna bir satır eklenir: kimlik, kaynak, yayımlayan, sürüm, tarih, dil, ne işe yaradığı, kullanım koşulu.
+2. Kaynağın kullanım koşulu kontrol edilir ve yukarıdaki üç türden birine göre karar verilir: metin repoya konur ya da yalnız kimlik, URL ve hash tutulur.
+3. Hazırlama betiğinin kaynak listesine URL ve SHA-256 eklenir.
+4. Retrieval değerlendirmesi yeniden çalıştırılır. Yeni kaynak recall@5'i düşürürse nedeni not edilir.
+5. Korpusun sürüm numarası artırılır.
+
+**Deney sırasında korpus değişmez.** Her deney çıktısı kullandığı korpus sürümünü kaydeder. Deney koşulurken eklenen bir kaynak, bir sonraki deney sürümüne girer. Böylece koşullar arasındaki fark korpus değişikliğinden değil, mimari farkından gelir.
+
+## Açık soru
+
+MASAK rehberleri için yalnız yerel indirme yeterli mi, yoksa MASAK'tan yazılı izin isteyelim mi? İzin gelirse pasaj metinleri de repoda tutulabilir; deney başkaları tarafından daha kolay tekrarlanır.

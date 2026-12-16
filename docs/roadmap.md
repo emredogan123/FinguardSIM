@@ -73,7 +73,7 @@ Tasarım ve gerekçeler: [`docs/architecture-v3-langgraph.md`](architecture-v3-l
 
 ### 6. Rehber korpusu ve RAG (Regulation agent'ı için)
 Şu an korpusta iki kısa FATF özeti ve rubrik var; arama anahtar kelimeyle yapılıyor. Regulation agent'ının ayrıntılı analiz yapabilmesi için gerçek rehberler yüklenecek. Ayrıntı: tasarım belgesinde "Kaynak korpusu ve RAG".
-- [ ] Kaynak listesi: MASAK rehberleri ve ilgili düzenlemeler, FATF Tavsiyeleri ve risk temelli yaklaşım rehberleri, FATF gösterge raporları. Her kaynak için yayımlayan, tarih, `available_at`, URL, dil ve kullanım koşulu. Taslak hazır: [rag-kaynak-listesi.md](rag-kaynak-listesi.md). Öncelik 1'de 4 MASAK rehberi, 2 mevzuat metni ve 3 FATF yayını var; ekip onayı bekliyor. Sahip: Ahmet
+- [x] Kaynak listesi: MASAK rehberleri ve ilgili düzenlemeler, FATF Tavsiyeleri ve risk temelli yaklaşım rehberleri, FATF gösterge raporları. Her kaynak için yayımlayan, tarih, `available_at`, URL, dil ve kullanım koşulu. Liste: [rag-kaynak-listesi.md](rag-kaynak-listesi.md). Öncelik 1 (4 MASAK rehberi, 2 mevzuat metni, 3 FATF yayını) 16 Aralık'ta kabul edildi. Liste kapalı değil; yeni kaynak belgedeki "Sonradan kaynak ekleme" adımlarıyla eklenir. Sahip: Ahmet
 - [ ] Telif kontrolü: yeniden yayıma izin vermeyen belge repoya konmaz; repoda kimlik, URL, hash ve indirme betiği tutulur. Sonuç taslakta:
   - Mevzuat metinleri serbest (FSEK md. 31).
   - FATF yayınları CC BY 4.0; atıfla repoya konabilir.
