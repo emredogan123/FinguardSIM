@@ -1,6 +1,6 @@
 # FinGuardSim yol haritası
 
-Son güncelleme: 15 Aralık 2026. Projenin tek iş listesi bu dosyadır.
+Son güncelleme: 16 Aralık 2026. Projenin tek iş listesi bu dosyadır.
 
 ## Bu dosyayla nasıl çalışılır
 
@@ -73,8 +73,14 @@ Tasarım ve gerekçeler: [`docs/architecture-v3-langgraph.md`](architecture-v3-l
 
 ### 6. Rehber korpusu ve RAG (Regulation agent'ı için)
 Şu an korpusta iki kısa FATF özeti ve rubrik var; arama anahtar kelimeyle yapılıyor. Regulation agent'ının ayrıntılı analiz yapabilmesi için gerçek rehberler yüklenecek. Ayrıntı: tasarım belgesinde "Kaynak korpusu ve RAG".
-- [ ] Kaynak listesi: MASAK rehberleri ve ilgili düzenlemeler, FATF Tavsiyeleri ve risk temelli yaklaşım rehberleri, FATF gösterge raporları. Her kaynak için yayımlayan, tarih, `available_at`, URL, dil ve kullanım koşulu. Sahip: —
-- [ ] Telif kontrolü: yeniden yayıma izin vermeyen belge repoya konmaz; repoda kimlik, URL, hash ve indirme betiği tutulur. Sahip: —
+- [ ] Kaynak listesi: MASAK rehberleri ve ilgili düzenlemeler, FATF Tavsiyeleri ve risk temelli yaklaşım rehberleri, FATF gösterge raporları. Her kaynak için yayımlayan, tarih, `available_at`, URL, dil ve kullanım koşulu. Taslak hazır: [rag-kaynak-listesi.md](rag-kaynak-listesi.md). Öncelik 1'de 4 MASAK rehberi, 2 mevzuat metni ve 3 FATF yayını var; ekip onayı bekliyor. Sahip: Ahmet
+- [ ] Telif kontrolü: yeniden yayıma izin vermeyen belge repoya konmaz; repoda kimlik, URL, hash ve indirme betiği tutulur. Sonuç taslakta:
+  - Mevzuat metinleri serbest (FSEK md. 31).
+  - FATF yayınları CC BY 4.0; atıfla repoya konabilir.
+  - MASAK rehberlerinin metni repoya konmaz.
+
+  Açık soru: MASAK'tan yazılı izin istensin mi? Sahip: Ahmet
+- [ ] Mevcut iki FATF özetine (`data/policies.json`) FATF'ın atıf biçimi ve uyarlama uyarısı eklenir (CC BY 4.0 şartı). Sahip: —
 - [ ] Hazırlama betiği: indirme, hash doğrulama, bölüm/madde bazlı parçalama, pasaj kimlikleri. Sahip: —
 - [ ] Hibrit arama (anahtar kelime + gömme), Türkçe/İngilizce; tarih filtresi korunur. Gömme modeli seçimi (API mi yerel mi) ekipçe yapılır. Sahip: —
 - [ ] Retrieval değerlendirmesi: 20–30 soruluk set, recall@5; mevcut anahtar kelime aramasıyla karşılaştırma. Sahip: —
