@@ -161,11 +161,16 @@ _PAGE_NUMBER = re.compile(r"^\d{1,3}$")
 _LEADER = re.compile(r"\s*(?:\.\s*){3,}\s*(\d{1,3})\s*$|\s*…+\s*(\d{1,3})\s*$")
 
 
-def _lines(pages: list[str], first: int, last: int, drop: list[re.Pattern[str]]) -> list[Line]:
+def _lines(pages: list[str], first: int, last: int, drop: list[re.Pattern[str]],
+           footnote_start: re.Pattern[str] | None = None) -> list[Line]:
+    """Cleaned lines of the page range. A line matching footnote_start and the rest of
+    its page are dropped (page-bottom footnotes, e.g. amendment notes in legislation)."""
     result: list[Line] = []
     for number in range(max(first, 1), min(last, len(pages)) + 1):
         for raw in pages[number - 1].splitlines():
             text = re.sub(r"\s+", " ", raw).strip()
+            if footnote_start and footnote_start.search(text):
+                break
             if not text or _PAGE_NUMBER.match(text) or any(p.search(text) for p in drop):
                 continue
             result.append((number, text))
@@ -340,8 +345,13 @@ def parse_articles(lines: list[Line], keep: list[str] | None = None) -> list[Sec
     """Turkish legislation split at 'MADDE n –'. The short line right before an article
     is its title (e.g. 'Şüpheli işlem bildirimi')."""
     sections: list[Section] = []
+    skip_part_title = False
     for page, text in lines:
-        if _PART_HEADING.match(text):
+        if _PART_HEADING.match(text):  # "İKİNCİ BÖLÜM" and the part title on the next line
+            skip_part_title = True
+            continue
+        if skip_part_title:
+            skip_part_title = False
             continue
         match = _ARTICLE.match(text)
         if not match:
@@ -350,9 +360,12 @@ def parse_articles(lines: list[Line], keep: list[str] | None = None) -> list[Sec
             continue
         title = None
         if sections and sections[-1].lines:
-            last = sections[-1].lines[-1][1]
-            if len(last) <= 80 and not last.endswith((".", ":", ";", ",")):
-                title = sections[-1].lines.pop()[1]
+            # drop footnote markers such as "tanınması8" or "transferler (1)(2)"
+            last = re.sub(r"(?:\s*\(\d{1,2}\))+$", "", sections[-1].lines[-1][1])
+            last = re.sub(r"(?<=[^\d\s(])\d{1,2}$", "", last).strip()
+            if last and len(last) <= 80 and not last.endswith((".", ":", ";", ",", ")")):
+                sections[-1].lines.pop()
+                title = last
         prefix = {"EK ": "ekmd", "GEÇİCİ ": "gmd"}.get(match["kind"] or "", "md")
         section = Section(key=f"{prefix}{match['num'].replace('/', '')}", title=title,
                           number=None if match["kind"] else match["num"])
@@ -392,6 +405,7 @@ def build_source(spec: SourceSpec, pages: list[str], max_chars: int) -> tuple[li
     options = spec.options
     first, last = options.get("pages", [1, len(pages)])
     drop = [re.compile(p) for p in options.get("drop_lines", [])]
+    footnote = re.compile(options["footnote_start"]) if options.get("footnote_start") else None
     warnings: list[str] = []
     if spec.parser == "coded_items":
         sections = parse_coded_items(_lines(pages, first, last, drop), options["code_pattern"],
@@ -401,7 +415,7 @@ def build_source(spec: SourceSpec, pages: list[str], max_chars: int) -> tuple[li
         sections, warnings = parse_outline(_lines(pages, toc_first, toc_last, drop),
                                            _lines(pages, options["body_start_page"], last, drop))
     elif spec.parser == "articles":
-        sections = parse_articles(_lines(pages, first, last, drop), options.get("articles"))
+        sections = parse_articles(_lines(pages, first, last, drop, footnote), options.get("articles"))
     else:
         sections = parse_numbered_paragraphs(_lines(pages, first, last, drop),
                                              options.get("id_prefix", "p"), options.get("keep"))

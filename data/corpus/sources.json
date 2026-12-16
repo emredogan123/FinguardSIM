@@ -124,16 +124,16 @@
       "source_id": "TR-5549",
       "title": "5549 sayılı Suç Gelirlerinin Aklanmasının Önlenmesi Hakkında Kanun",
       "publisher": "TBMM; metin: Mevzuat Bilgi Sistemi",
-      "version": "güncel birleştirilmiş metin",
-      "version_date": null,
-      "available_at": null,
-      "date_basis": "Birleştirilmiş metnin içerdiği son değişikliğin tarihi, dosya sabitlenirken yazılacak. İlk yayım: RG 18.10.2006 / 26323.",
+      "version": "birleştirilmiş metin; son değişiklik 7521 sayılı Kanun",
+      "version_date": "2024-07-26",
+      "available_at": "2024-07-26T23:59:59+03:00",
+      "date_basis": "Mevzuat Bilgi Sistemi metnindeki değişiklik tablosuna göre son değişiklik 7521 sayılı Kanun, yürürlük 26.07.2024. İlk yayım: RG 18.10.2006 / 26323.",
       "language": "tr",
       "jurisdiction": "Türkiye; kanun",
       "url": "https://www.mevzuat.gov.tr/MevzuatMetin/1.5.5549.pdf",
       "page_url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=5549&MevzuatTur=1&MevzuatTertip=5",
-      "sha256": null,
-      "retrieved_on": null,
+      "sha256": "b0dacc3bf4148e3aa6e6abeb77d6afebc6f3246ff8a290b8da0abe906de52429",
+      "retrieved_on": "2026-12-16",
       "license": "tr-official-text",
       "redistribute": true,
       "attribution": "5549 sayılı Kanun, Mevzuat Bilgi Sistemi (mevzuat.gov.tr)",
@@ -141,35 +141,52 @@
       "options": {
         "articles": [
           "3",
-          "4"
-        ]
+          "4",
+          "15",
+          "19/A"
+        ],
+        "footnote_start": "^(?:\\(\\d{1,3}\\)|\\d{1,3})\\s+\\d{1,2}/\\d{1,2}/\\d{4}\\s+tarihli"
       },
-      "status": "pending",
-      "notes": "Henüz indirilip sabitlenmedi."
+      "status": "active",
+      "notes": "md. 3 müşterinin tanınması, md. 4 şüpheli işlem bildirimi, md. 15 başkası hesabına işlem yapıldığının beyan edilmemesi, md. 19/A işlemlerin ertelenmesi. Sayfa altındaki değişiklik dipnotları metinden çıkarılır."
     },
     {
       "source_id": "TR-OTY",
       "title": "Suç Gelirlerinin Aklanmasının ve Terörün Finansmanının Önlenmesine Dair Tedbirler Hakkında Yönetmelik",
       "publisher": "Bakanlar Kurulu; metin: Mevzuat Bilgi Sistemi",
-      "version": "güncel birleştirilmiş metin",
-      "version_date": null,
-      "available_at": null,
-      "date_basis": "Birleştirilmiş metnin içerdiği son değişikliğin tarihi, dosya sabitlenirken yazılacak. İlk yayım: RG 09.01.2008 / 26751.",
+      "version": "birleştirilmiş metin; son değişiklik 11845 sayılı Cumhurbaşkanı Kararı",
+      "version_date": "2026-10-07",
+      "available_at": "2026-10-07T23:59:59+03:00",
+      "date_basis": "Mevzuat Bilgi Sistemi metnindeki değişiklik tablosuna göre son değişiklik 6.10.2026 tarihli ve 11845 sayılı Cumhurbaşkanı Kararı, yürürlük 07.10.2026 (RG 33393). İlk yayım: RG 09.01.2008 / 26751.",
       "language": "tr",
       "jurisdiction": "Türkiye; yönetmelik",
       "url": "https://www.mevzuat.gov.tr/MevzuatMetin/21.5.200713012.pdf",
       "page_url": "https://www.mevzuat.gov.tr/anasayfa/MevzuatFihristDetayIframe?MevzuatTur=21&MevzuatNo=200713012&MevzuatTertip=5",
-      "sha256": null,
-      "retrieved_on": null,
+      "sha256": "6410abe9724e3f2e3ba4c427d85d2c980a528526a16e5d71869c384f80cf71f6",
+      "retrieved_on": "2026-12-16",
       "license": "tr-official-text",
       "redistribute": true,
       "attribution": "Tedbirler Hakkında Yönetmelik, Mevzuat Bilgi Sistemi (mevzuat.gov.tr)",
       "parser": "articles",
       "options": {
-        "articles": null
+        "articles": [
+          "17",
+          "18",
+          "19",
+          "22",
+          "25",
+          "26/A",
+          "27",
+          "28"
+        ],
+        "footnote_start": "^(?:\\(\\d{1,3}\\)|\\d{1,3})\\s+\\d{1,2}/\\d{1,2}/\\d{4}\\s+tarihli",
+        "drop_lines": [
+          "^[–_—-]{5,}$",
+          "^\\d{4}(?:-\\d{1,3})?$"
+        ]
       },
-      "status": "pending",
-      "notes": "Henüz indirilip sabitlenmedi. Hangi maddelerin alınacağı sabitlenirken daraltılabilir."
+      "status": "active",
+      "notes": "md. 17 başkası hesabına hareket edenler, md. 18 özel dikkat gerektiren işlemler, md. 19 müşteri durumunun ve işlemlerin izlenmesi, md. 22 işlemin reddi, md. 25 riskli ülkeler, md. 26/A sıkılaştırılmış tedbirler, md. 27-28 şüpheli işlem bildirimi. Sayfa altındaki değişiklik dipnotları metinden çıkarılır."
     },
     {
       "source_id": "FATF-REC-2026-06",

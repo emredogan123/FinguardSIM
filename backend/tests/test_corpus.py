@@ -122,6 +122,20 @@ def test_articles_take_title_from_preceding_line_and_filter():
     assert [t for _, t in sections[0].lines][-1] == "(2) Usul yönetmelikle belirlenir."
 
 
+def test_legislation_drops_page_footnotes_part_titles_and_footnote_markers():
+    footnote = r"^(?:\(\d{1,3}\)|\d{1,3})\s+\d{1,2}/\d{1,2}/\d{4}\s+tarihli"
+    pages = ["Amaç\nMADDE 1 – (1) Amaç metni.\nİKİNCİ BÖLÜM\nYükümlülükler\nMüşterinin tanınması8\n"
+             "8 27/12/2020 tarihli ve 7262 sayılı Kanunla değiştirilmiştir.\nbu dipnot devam eder",
+             "MADDE 3 – (1) Yükümlüler kimliği tespit eder.\n(Değişik: 24/2/2021) (2) İkinci fıkra.\n"
+             "Şüpheli işlem bildirimi (1)(2)\nMADDE 4 – (1) Bildirim yapılır."]
+    source = spec(parser="articles", options={"articles": ["3", "4"], "footnote_start": footnote})
+    passages, _ = build_source(source, pages, 1500)
+    assert [(p.passage_id, p.title) for p in passages] == [
+        ("TEST-SRC:md3", "Müşterinin tanınması"), ("TEST-SRC:md4", "Şüpheli işlem bildirimi")]
+    assert passages[0].text == "(1) Yükümlüler kimliği tespit eder. (Değişik: 24/2/2021) (2) İkinci fıkra."
+    assert (passages[0].page_start, passages[0].page_end) == (2, 2)
+
+
 def test_numbered_paragraphs_ignore_contents_lines_and_out_of_sequence_numbers():
     sections = parse_numbered_paragraphs(lines(
         "1. Introduction ........ 3", "Foreword text.",
@@ -163,3 +177,16 @@ def test_real_bank_guide_yields_all_173_coded_types():
     assert len(coded) == 173 and warnings == []
     assert {p.title for p in coded} >= {"MÜŞTERİ PROFİLİNE İLİŞKİN TİPLER",
                                         "BANKACILIK İŞLEMLERİNE İLİŞKİN TİPLER"}
+
+
+@pytest.mark.skipif(not (RAW / "TR-5549.pdf").exists(), reason="local source file not present")
+def test_real_law_yields_selected_articles_without_footnotes():
+    source = next(s for s in load_manifest(MANIFEST).sources if s.source_id == "TR-5549")
+    path = RAW / "TR-5549.pdf"
+    verify(source, path)
+    passages, _ = build_source(source, extract_pages(path), 1500)
+    assert [(p.section, p.title) for p in passages] == [
+        ("md3", "Müşterinin tanınması"), ("md4", "Şüpheli işlem bildirimi"),
+        ("md15", "Başkası hesabına işlem yapıldığının beyan edilmemesi"),
+        ("md19A", "İşlemlerin ertelenmesi")]
+    assert not any("tarihli ve 7262 sayılı" in p.text for p in passages)
