@@ -145,6 +145,20 @@ def test_numbered_paragraphs_ignore_contents_lines_and_out_of_sequence_numbers()
     assert [t for _, t in sections[0].lines] == ["Monitoring is ongoing."]
 
 
+def test_numbered_paragraphs_keep_summary_take_chapter_title_and_drop_footnotes():
+    pages = ["Table of Contents\nExecutive Summary ........ 2",
+             "Executive Summary\nFraud is a growing crime.\n1. Introduction\n1. Fraud is growing.1 Criminals adapt.\n"
+             "1  See Europol (2023) and\nINTERPOL (2022).",
+             "2. Banks monitor customers2 continuously and report risks3.\n2  FATF (2012).\n3  INR 10."]
+    source = spec(parser="numbered_paragraphs", language="en",
+                  options={"id_prefix": "p", "numbered_footnotes": True, "summary_from_page": 2})
+    passages, _ = build_source(source, pages, 1500)
+    assert [(p.passage_id, p.title, p.text) for p in passages] == [
+        ("TEST-SRC:summary", "Executive Summary", "Fraud is a growing crime."),
+        ("TEST-SRC:p1", "Introduction", "Fraud is growing. Criminals adapt."),
+        ("TEST-SRC:p2", None, "Banks monitor customers continuously and report risks.")]
+
+
 def test_long_sections_are_split_with_numbered_passage_ids():
     sentence = "Bu cümle bölünme testi içindir ve yeterince uzundur. "
     page = "T-1.1 " + sentence * 60 + "\nT-1.2 Kısa."
@@ -190,3 +204,15 @@ def test_real_law_yields_selected_articles_without_footnotes():
         ("md15", "Başkası hesabına işlem yapıldığının beyan edilmemesi"),
         ("md19A", "İşlemlerin ertelenmesi")]
     assert not any("tarihli ve 7262 sayılı" in p.text for p in passages)
+
+
+@pytest.mark.parametrize("source_id, paragraphs", [("FATF-RBA-BANK-2014", 87), ("FATF-CEF-2023-11", 109)])
+def test_real_fatf_publications_yield_every_numbered_paragraph(source_id, paragraphs):
+    path = RAW / f"{source_id}.pdf"
+    if not path.exists():
+        pytest.skip("local source file not present")
+    source = next(s for s in load_manifest(MANIFEST).sources if s.source_id == source_id)
+    verify(source, path)
+    passages, _ = build_source(source, extract_pages(path), 1500)
+    assert sorted({int(p.section[1:]) for p in passages if p.section != "summary"}) == list(range(1, paragraphs + 1))
+    assert not any("ILLICIT FINANCIAL FLOWS FROM" in p.text or "See Europol" in p.text for p in passages)

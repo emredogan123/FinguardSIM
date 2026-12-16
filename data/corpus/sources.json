@@ -229,17 +229,27 @@
       "jurisdiction": "International guidance; not Turkish binding law",
       "url": "https://www.fatf-gafi.org/content/dam/fatf-gafi/guidance/Risk-Based-Approach-Banking-Sector.pdf.coredownload.pdf",
       "page_url": "https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Risk-based-approach-banking-sector.html",
-      "sha256": null,
-      "retrieved_on": null,
+      "sha256": "cd6b8ee7edc61434a61491debbd727dd2eb0adca53d52a5003e67d01a8a317a1",
+      "retrieved_on": "2026-12-16",
       "license": "cc-by-4.0",
       "redistribute": true,
       "attribution": "FATF (October 2014), Risk-Based Approach Guidance for the Banking Sector, https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Risk-based-approach-banking-sector.html",
       "parser": "numbered_paragraphs",
       "options": {
-        "id_prefix": "p"
+        "id_prefix": "p",
+        "pages": [
+          1,
+          28
+        ],
+        "footnote_start": "^\\d{1,3}\\s{2,}\\S",
+        "drop_lines": [
+          "^RISK-BASED APPROACH GUIDANCE FOR THE BANKING SECTOR$",
+          "^\\d{0,3}\\s*\\S?\\s*2014\\s*\\d{0,3}$"
+        ],
+        "numbered_footnotes": true
       },
-      "status": "pending",
-      "notes": "fatf-gafi.org otomatik indirmeyi engelleyebilir; o durumda dosya tarayıcıdan indirilip raw klasörüne konur."
+      "status": "active",
+      "notes": "Paragraf 1-87 (s. 5-28; içindekiler ve kısaltmalar alınmaz); ekler alınmaz. PDF içindeki eski 'All rights reserved' notunun yerini FATF'ın güncel CC BY 4.0 koşulu alıyor (kontrol: 16.12.2026). fatf-gafi.org otomatik indirmeyi engellediği için dosya tarayıcıdan indirildi."
     },
     {
       "source_id": "FATF-CEF-2023-11",
@@ -253,17 +263,29 @@
       "jurisdiction": "International report; not Turkish binding law",
       "url": "https://www.fatf-gafi.org/content/dam/fatf-gafi/reports/Illicit-financial-flows-cyber-enabled-fraud.pdf",
       "page_url": null,
-      "sha256": null,
-      "retrieved_on": null,
-      "license": "cc-by-4.0",
-      "redistribute": true,
+      "sha256": "6888bb2e4d14d6935d2cb17bbd145b818bb10e6116f70675a8aeeb7e765356e6",
+      "retrieved_on": "2026-12-16",
+      "license": "all-rights-reserved",
+      "redistribute": false,
       "attribution": "FATF (November 2023), Illicit Financial Flows from Cyber-Enabled Fraud, https://www.fatf-gafi.org/content/dam/fatf-gafi/reports/Illicit-financial-flows-cyber-enabled-fraud.pdf",
       "parser": "numbered_paragraphs",
       "options": {
-        "id_prefix": "p"
+        "id_prefix": "p",
+        "pages": [
+          1,
+          63
+        ],
+        "footnote_start": "^\\d{1,3}\\s{2,}\\S",
+        "drop_lines": [
+          "^\\d{1,3} \\| ILLICIT FINANCIAL FLOWS FROM CYBER-ENABLED FRAUD$",
+          "^ILLICIT FINANCIAL FLOWS FROM CYBER-ENABLED FRAUD \\| \\d{1,3}$",
+          "^© 2023 FATF/OECD, Interpol and Egmont Group"
+        ],
+        "numbered_footnotes": true,
+        "summary_from_page": 5
       },
-      "status": "pending",
-      "notes": "fatf-gafi.org otomatik indirmeyi engelleyebilir; o durumda dosya tarayıcıdan indirilip raw klasörüne konur."
+      "status": "active",
+      "notes": "Yönetici özeti (s. 5-6, pasaj kimliği 'summary') ve paragraf 1-109 (s. 7-63); ekler alınmaz. Ortak yayın: telif FATF/OECD, Interpol ve Egmont Group'ta. FATF'ın CC BY 4.0 koşulu üçüncü tarafların haklarını kapsamayabileceği için temkinli davranılıyor: metin repoya konmaz. fatf-gafi.org otomatik indirmeyi engellediği için dosya tarayıcıdan indirildi."
     }
   ]
 }

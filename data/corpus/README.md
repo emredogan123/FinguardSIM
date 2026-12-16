@@ -10,7 +10,7 @@ Regulation agent'ının atıf yapacağı rehber pasajları burada hazırlanır. 
 | `raw/` | Hayır | İndirilen kaynak dosyaları (`<source_id>.pdf`) |
 | `build/` | Hayır | `passages.jsonl` (pasajlar) ve `report.json` (sayılar, uyarılar, korpus hash'i) |
 
-MASAK rehberlerinin metni yeniden yayımlanamadığı için `raw/` ve `build/` repoya girmez. Herkes dosyaları kendi bilgisayarına indirir; hash kontrolü herkesin aynı metinle çalıştığını garanti eder.
+MASAK rehberlerinin ve FATF-CEF-2023-11'in metni yeniden yayımlanamadığı için `raw/` ve `build/` repoya girmez. Herkes dosyaları kendi bilgisayarına indirir; hash kontrolü herkesin aynı metinle çalıştığını garanti eder.
 
 ## Komutlar
 
@@ -22,7 +22,7 @@ python scripts/build_corpus.py build     # doğrulanmış dosyalardan pasajları
 
 `--source <kimlik>` ile tek kaynak seçilebilir. Hash tutmazsa betik durur: kaynak sessizce değişmiş olabilir.
 
-Bir site otomatik indirmeyi engellerse (fatf-gafi.org engelleyebilir), dosyayı tarayıcıdan indirip `raw/<source_id>.pdf` adıyla kaydedin. Hash kontrolü aynı şekilde çalışır.
+Bir site otomatik indirmeyi engellerse dosyayı tarayıcıdan indirip `raw/<source_id>.pdf` adıyla kaydedin. Hash kontrolü aynı şekilde çalışır. fatf-gafi.org otomatik indirmeyi engelliyor (HTTP 403); FATF dosyaları bu yolla alınır. Engeli aşmaya (tarayıcı taklidi vb.) çalışılmaz.
 
 ## Yeni kaynak ekleme
 
@@ -40,5 +40,7 @@ Bir site otomatik indirmeyi engellerse (fatf-gafi.org engelleyebilir), dosyayı 
 | `outline` | İçindekiler tablosu olan rehberler; başlıklar içindekilerden alınır | `MASAK-KH-2026-10:D.1:2` |
 | `articles` | Mevzuat metinleri (`MADDE n –`) | `TR-5549:md4` |
 | `numbered_paragraphs` | Numaralı paragraflı FATF yayınları | `FATF-RBA-BANK-2014:p59` |
+
+Sayfa altı dipnotları için iki ayar var: `footnote_start` (dipnotun ilk satırına uyan desen; o satırdan sayfa sonuna kadar atılır) ve `numbered_footnotes` (dipnotları 1, 2, 3 … diye sırayla numaralanan yayınlar; sıradaki numarayla başlayan satırdan sayfa sonuna kadar atılır, kelimelere yapışık dipnot işaretleri de silinir). `numbered_paragraphs` ayrıca "1. Introduction" gibi numaralı bölüm başlığını, aynı numaralı paragrafın başlığı olarak alır. `summary_from_page` verilirse o sayfadan 1. paragrafa kadarki numarasız metin (yönetici özeti) `summary` kimliğiyle ayrı pasaj olur.
 
 Uzun bölümler cümle sınırından `max_chars` uzunluğunda parçalara bölünür; birden fazla parça varsa kimliğin sonuna `:1`, `:2` … eklenir.

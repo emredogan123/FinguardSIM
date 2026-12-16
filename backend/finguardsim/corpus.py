@@ -161,16 +161,29 @@ _PAGE_NUMBER = re.compile(r"^\d{1,3}$")
 _LEADER = re.compile(r"\s*(?:\.\s*){3,}\s*(\d{1,3})\s*$|\s*…+\s*(\d{1,3})\s*$")
 
 
+_FOOTNOTE_NUMBER = re.compile(r"^(\d{1,3})\s+\S")
+_FOOTNOTE_MARKER = re.compile(r"(?<=[a-z])([’”)]?[.,;:]?)\d{1,3}(?=[.,;:]?(?:\s|$))")
+
+
 def _lines(pages: list[str], first: int, last: int, drop: list[re.Pattern[str]],
-           footnote_start: re.Pattern[str] | None = None) -> list[Line]:
-    """Cleaned lines of the page range. A line matching footnote_start and the rest of
-    its page are dropped (page-bottom footnotes, e.g. amendment notes in legislation)."""
+           footnote_start: re.Pattern[str] | None = None, numbered_footnotes: bool = False) -> list[Line]:
+    """Cleaned lines of the page range. Page-bottom footnotes are dropped: from the first
+    line matching footnote_start, or (numbered_footnotes) from the first line that starts
+    with the next expected footnote number, to the end of that page."""
     result: list[Line] = []
+    footnote = 0  # last footnote number seen, for documents numbering footnotes 1, 2, 3 …
     for number in range(max(first, 1), min(last, len(pages)) + 1):
-        for raw in pages[number - 1].splitlines():
-            text = re.sub(r"\s+", " ", raw).strip()
-            if footnote_start and footnote_start.search(text):
+        raw_lines = [raw.strip() for raw in pages[number - 1].splitlines()]
+        for index, raw in enumerate(raw_lines):
+            # footnote_start sees the raw spacing: footnotes often are "12  Text" (two spaces)
+            starts = _FOOTNOTE_NUMBER.match(raw) if numbered_footnotes else None
+            if (footnote_start and footnote_start.search(raw)) or (starts and int(starts.group(1)) == footnote + 1):
+                for rest in raw_lines[index:]:
+                    later = _FOOTNOTE_NUMBER.match(rest)
+                    if later and footnote < int(later.group(1)) <= footnote + 3:
+                        footnote = int(later.group(1))
                 break
+            text = re.sub(r"\s+", " ", raw).strip()
             if not text or _PAGE_NUMBER.match(text) or any(p.search(text) for p in drop):
                 continue
             result.append((number, text))
@@ -380,21 +393,43 @@ def parse_articles(lines: list[Line], keep: list[str] | None = None) -> list[Sec
 _PARAGRAPH = re.compile(r"^(\d{1,3})\.\s+(\S.*)$")
 
 
-def parse_numbered_paragraphs(lines: list[Line], prefix: str = "p", keep: list[int] | None = None) -> list[Section]:
+def _is_heading(text: str) -> bool:
+    return len(text) <= 80 and not text.endswith((".", ":", ";", ","))
+
+
+def parse_numbered_paragraphs(lines: list[Line], prefix: str = "p", keep: list[int] | None = None,
+                              summary_from_page: int | None = None) -> list[Section]:
     """Paragraphs numbered 1., 2., 3. … in strict sequence; table-of-contents lines and
-    out-of-sequence numbers (lists inside paragraphs) do not start a paragraph."""
+    out-of-sequence numbers (lists inside paragraphs) do not start a paragraph. A numbered
+    chapter heading ("1. Introduction") directly followed by the paragraph with the same
+    number becomes that paragraph's title. With summary_from_page, the unnumbered text from
+    that page up to paragraph 1 (an executive summary) becomes the section "summary"."""
     sections: list[Section] = []
+    summary: Section | None = None
     expected = 1
     for page, text in lines:
         match = _PARAGRAPH.match(text)
-        if match and int(match.group(1)) == expected and not _LEADER.search(text):
+        if (not sections and summary_from_page is not None and page >= summary_from_page
+                and not (match and int(match.group(1)) == 1)):
+            if summary is None:
+                summary = Section(key="summary", title=text if _is_heading(text) else None)
+                if summary.title:
+                    continue
+            summary.lines.append((page, text))
+            continue
+        last = sections[-1] if sections else None
+        if (match and last and int(match.group(1)) == last.number and len(last.lines) == 1
+                and last.title is None and _is_heading(last.lines[0][1])):
+            last.title = last.lines[0][1]
+            last.lines = [(page, match.group(2))]
+        elif match and int(match.group(1)) == expected and not _LEADER.search(text):
             sections.append(Section(key=f"{prefix}{expected}", lines=[(page, match.group(2))], number=expected))
             expected += 1
         elif sections:
             sections[-1].lines.append((page, text))
     if keep is not None:
         sections = [s for s in sections if s.number in set(keep)]
-    return sections
+    return ([summary] if summary and summary.lines else []) + sections
 
 
 # --- build ------------------------------------------------------------------
@@ -417,11 +452,16 @@ def build_source(spec: SourceSpec, pages: list[str], max_chars: int) -> tuple[li
     elif spec.parser == "articles":
         sections = parse_articles(_lines(pages, first, last, drop, footnote), options.get("articles"))
     else:
-        sections = parse_numbered_paragraphs(_lines(pages, first, last, drop),
-                                             options.get("id_prefix", "p"), options.get("keep"))
+        sections = parse_numbered_paragraphs(_lines(pages, first, last, drop, footnote,
+                                                    bool(options.get("numbered_footnotes"))),
+                                             options.get("id_prefix", "p"), options.get("keep"),
+                                             options.get("summary_from_page"))
     passages: list[Passage] = []
     for section in sections:
         text = _join(section.lines)
+        if options.get("numbered_footnotes"):
+            # in-text footnote markers glued to a word: "intelligence.1", "Recommendations25"
+            text = _FOOTNOTE_MARKER.sub(r"\1", text)
         if not text:  # e.g. a parent heading followed directly by its first subsection
             continue
         page_numbers = [page for page, _ in section.lines]
