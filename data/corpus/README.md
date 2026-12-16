@@ -6,11 +6,23 @@ Regulation agent'ının atıf yapacağı rehber pasajları burada hazırlanır. 
 
 | Yol | Repoda mı | İçerik |
 |---|---|---|
-| `sources.json` | Evet | Kaynak manifesti: kimlik, URL, SHA-256, yayım tarihi (`available_at`), lisans, parçalama ayarı |
+| `sources.json` | Evet | Kaynak manifesti: kimlik, tür (`kind`), sürüm, URL, SHA-256, yayım tarihi (`available_at`), lisans, parçalama ayarı |
 | `raw/` | Hayır | İndirilen kaynak dosyaları (`<source_id>.pdf`) |
 | `build/` | Hayır | `passages.jsonl` (pasajlar) ve `report.json` (sayılar, uyarılar, korpus hash'i) |
 
 MASAK rehberlerinin ve FATF-CEF-2023-11'in metni yeniden yayımlanamadığı için `raw/` ve `build/` repoya girmez. Herkes dosyaları kendi bilgisayarına indirir; hash kontrolü herkesin aynı metinle çalıştığını garanti eder.
+
+## Kaynak türü
+
+Her pasaj kaynağın türünü (`kind`) ve sürümünü (`version`) taşır. Regulation agent'ı bağlayıcı mevzuatı rehberden, gerçek kaynağı sentetik politikadan bu alanla ayırır.
+
+| `kind` | Anlamı | Örnek |
+|---|---|---|
+| `tr-law` | Kanun; bağlayıcı | 5549 sayılı Kanun |
+| `tr-regulation` | Yönetmelik veya tebliğ; bağlayıcı | Tedbirler Yönetmeliği |
+| `tr-regulator-guidance` | MASAK rehberi; uygulama rehberi | Bankalar ŞİB rehberi |
+| `international-guidance` | Uluslararası rehber; Türk hukukunda bağlayıcı değil | FATF yayınları |
+| `synthetic-policy` | Proje için yazılmış sentetik kurum politikası; gerçek mevzuat değil | Kimliği `SYN-` ile başlamak zorunda |
 
 ## Komutlar
 

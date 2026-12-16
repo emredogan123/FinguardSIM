@@ -21,16 +21,28 @@ from pydantic import Field, model_validator
 
 from .models import StrictModel
 
-BUILDER_VERSION = "corpus-builder-1.0"
+BUILDER_VERSION = "corpus-builder-1.1"
 USER_AGENT = "FinGuardSim-research-prototype"
 
 Line = tuple[int, str]  # (1-based page number, stripped text)
+
+
+# What kind of text a source is, so binding law is never presented like guidance and a
+# simulated institutional policy is never presented like real regulation.
+SourceKind = Literal[
+    "tr-law",                  # kanun (5549)
+    "tr-regulation",           # yönetmelik, tebliğ
+    "tr-regulator-guidance",   # MASAK rehberleri
+    "international-guidance",  # FATF; not Turkish binding law
+    "synthetic-policy",        # simulated bank policy written for the project; IDs start with SYN-
+]
 
 
 class SourceSpec(StrictModel):
     source_id: str = Field(pattern=r"^[A-Z0-9][A-Z0-9-]*$")
     title: str
     publisher: str
+    kind: SourceKind
     version: str
     version_date: str | None
     available_at: datetime | None
@@ -57,6 +69,8 @@ class SourceSpec(StrictModel):
             raise ValueError(f"{self.source_id}: all-rights-reserved text cannot be redistributed")
         if self.license == "cc-by-4.0" and not self.attribution:
             raise ValueError(f"{self.source_id}: CC BY 4.0 requires an attribution line")
+        if (self.kind == "synthetic-policy") != self.source_id.startswith("SYN-"):
+            raise ValueError(f"{self.source_id}: synthetic policies, and only they, use the SYN- prefix")
         if self.status == "active":
             missing = [name for name in ("url", "sha256", "available_at", "retrieved_on")
                        if getattr(self, name) is None]
@@ -81,6 +95,8 @@ class CorpusManifest(StrictModel):
 class Passage(StrictModel):
     passage_id: str
     source_id: str
+    kind: SourceKind
+    version: str
     section: str
     title: str | None
     text: str
@@ -470,7 +486,7 @@ def build_source(spec: SourceSpec, pages: list[str], max_chars: int) -> tuple[li
             suffix = f":{index}" if len(parts) > 1 else ""
             passages.append(Passage(
                 passage_id=f"{spec.source_id}:{section.key}{suffix}", source_id=spec.source_id,
-                section=section.key, title=section.title, text=part,
+                kind=spec.kind, version=spec.version, section=section.key, title=section.title, text=part,
                 page_start=min(page_numbers), page_end=max(page_numbers), language=spec.language,
                 available_at=spec.available_at, license=spec.license,
                 redistribute=spec.redistribute, url=spec.url))
