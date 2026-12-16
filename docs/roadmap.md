@@ -74,14 +74,15 @@ Tasarım ve gerekçeler: [`docs/architecture-v3-langgraph.md`](architecture-v3-l
 ### 6. Rehber korpusu ve RAG (Regulation agent'ı için)
 Şu an korpusta iki kısa FATF özeti ve rubrik var; arama anahtar kelimeyle yapılıyor. Regulation agent'ının ayrıntılı analiz yapabilmesi için gerçek rehberler yüklenecek. Ayrıntı: tasarım belgesinde "Kaynak korpusu ve RAG".
 - [x] Kaynak listesi: MASAK rehberleri ve ilgili düzenlemeler, FATF Tavsiyeleri ve risk temelli yaklaşım rehberleri, FATF gösterge raporları. Her kaynak için yayımlayan, tarih, `available_at`, URL, dil ve kullanım koşulu. Liste: [rag-kaynak-listesi.md](rag-kaynak-listesi.md). Öncelik 1 (4 MASAK rehberi, 2 mevzuat metni, 3 FATF yayını) 16 Aralık'ta kabul edildi. Liste kapalı değil; yeni kaynak belgedeki "Sonradan kaynak ekleme" adımlarıyla eklenir. Sahip: Ahmet
-- [ ] Telif kontrolü: yeniden yayıma izin vermeyen belge repoya konmaz; repoda kimlik, URL, hash ve indirme betiği tutulur. Sonuç taslakta:
+- [x] Telif kontrolü: yeniden yayıma izin vermeyen belge repoya konmaz; repoda kimlik, URL, hash ve indirme betiği tutulur. Sonuç kaynak listesi belgesinde:
   - Mevzuat metinleri serbest (FSEK md. 31).
   - FATF yayınları CC BY 4.0; atıfla repoya konabilir.
   - MASAK rehberlerinin metni repoya konmaz.
 
-  Açık soru: MASAK'tan yazılı izin istensin mi? Sahip: Ahmet
+  Sahip: Ahmet
+- [ ] **Ekip sorusu (isteğe bağlı):** MASAK'tan rehber metinlerini repoda tutmak için yazılı izin isteyelim mi? Şart değil; korpus izin olmadan da çalışır (metin yerelde indirilir). İzin gelirse pasaj metinleri de repoya konur ve deneyi başkaları daha kolay tekrarlar. Sahip: —
 - [ ] Mevcut iki FATF özetine (`data/policies.json`) FATF'ın atıf biçimi ve uyarlama uyarısı eklenir (CC BY 4.0 şartı). Sahip: —
-- [ ] Hazırlama betiği: indirme, hash doğrulama, bölüm/madde bazlı parçalama, pasaj kimlikleri. Sahip: —
+- [ ] Hazırlama betiği: indirme, hash doğrulama, bölüm/madde bazlı parçalama, pasaj kimlikleri. Sahip: Ahmet (dal: `ahmet-rag-korpus`)
 - [ ] Hibrit arama (anahtar kelime + gömme), Türkçe/İngilizce; tarih filtresi korunur. Gömme modeli seçimi (API mi yerel mi) ekipçe yapılır. Sahip: —
 - [ ] Retrieval değerlendirmesi: 20–30 soruluk set, recall@5; mevcut anahtar kelime aramasıyla karşılaştırma. Sahip: —
 - [ ] Regulation agent'ı pasaj kimlikleriyle atıf yapar; `validate_references` pasaj kimliklerini de kontrol eder. Sahip: —
