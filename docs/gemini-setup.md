@@ -12,7 +12,7 @@
    ```
 
 3. Backend'i yeniden başlatın: `scripts/start.ps1`. Dashboardu yenileyin. Anahtar/model mevcutsa Google Gemini seçeneği açılır; varsayılan sağlayıcı kullanılabilir durumdaysa otomatik seçilir. Anahtar tarayıcıya gönderilmez.
-4. İlk bağlantı için açık bir sentetik vakada **Analiz ayarları → Yöntem B1 → Sağlayıcı Google Gemini → Analizi çalıştır** kullanın. B1 tek çağrıdır. Sonra **B3** ile KYC, Policy, Investigator, Critic ve Recommendation rollerini deneyin; düzeltmesiz akış beş çağrıdır, bir düzeltmeyle altıya çıkar. Transaction/Network araçları LLM çağırmaz.
+4. İlk bağlantı için açık bir sentetik vakada **Analiz ayarları → Yöntem B1 → Sağlayıcı Google Gemini → Analizi çalıştır** kullanın. B1 tek çağrıdır. Sonra **B3** ile Transaction, KYC, Network, Policy, Investigator, Critic ve Recommendation rollerini deneyin; düzeltmesiz akış yedi çağrıdır, bir düzeltmeyle sekize çıkar. Sayısal/graph araçları LLM çağırmaz; Transaction/Network ajanları bu araçların sonuçlarını yorumlar. `LLM_MAX_PARALLEL_AGENTS=1` ile ücretsiz kotada eşzamanlılığı azaltabilirsiniz.
 
 HTTP 429 kota/hız sınırıdır. Uygulama hatayı gösterir; demo sağlayıcıya veya ücretli modele otomatik geçmez ve otomatik tekrar yapmaz. HTTP 403 anahtar/proje/bölge izniyle; 404 model erişimiyle ilgili olabilir. Tam hata gövdeleri veya anahtarlar audit'e yazılmaz. Eksik, bloklanan veya şemayı geçmeyen yanıt başarılı karar olarak sunulmaz.
 
@@ -20,4 +20,4 @@ HTTP 429 kota/hız sınırıdır. Uygulama hatayı gösterir; demo sağlayıcıy
 
 Google, ücretsiz katman içeriğinin ürün geliştirmede kullanılabileceğini belirtiyor; bu projedeki sentetik vakalarla deneyin. Kaynak: [Gemini fiyatlandırması](https://ai.google.dev/gemini-api/docs/pricing). Gerçek banka verisiyle deneme kapsamı yoktur.
 
-Bağlantı denetimleri sahte HTTP yanıtlarıyla test edilmiştir; gerçek hesaba bağlantı anahtar eklenince ayrıca doğrulanmalıdır. Tam deney CLI'si de `--provider gemini` kabul eder; ücretsiz kota üzerinde ilk bağlantı için 56 koşulu birden başlatmayın.
+Bağlantı denetimleri sahte HTTP yanıtlarıyla test edilmiştir; gerçek hesaba bağlantı anahtar eklenince ayrıca doğrulanmalıdır. Tam deney CLI'si de `--provider gemini` kabul eder; ücretsiz kota üzerinde ilk bağlantı için 48 koşulu birden başlatmayın.

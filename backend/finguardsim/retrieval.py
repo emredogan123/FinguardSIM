@@ -40,6 +40,8 @@ def retrieve(case: Case, evidence: list[Evidence], policies: list[Policy], limit
                 query.add("network")
     scored = []
     for policy in policies:
+        if policy.kind == "local_research_rubric":
+            continue
         if policy.available_at is not None:
             if policy.available_at.tzinfo is None:
                 raise ValueError("Policy availability must include a timezone")

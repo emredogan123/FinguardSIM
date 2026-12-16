@@ -5,7 +5,7 @@ from finguardsim.models import Critique
 
 
 def nodes(calls):
-    names = ("load_case", "tools", "retrieve", "rule_decision", "single_agent", "specialists",
+    names = ("load_case", "tools", "retrieve", "rule_decision", "single_agent", "transaction", "kyc", "network", "policy", "join_specialists",
              "investigator", "critic", "revision", "recommendation", "validate")
     def bind(name):
         def call(state):

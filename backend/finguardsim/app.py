@@ -195,7 +195,7 @@ def create_app(settings: Settings | None = None):
         if PERSONAS[who]["role"]!="researcher":
             raise HTTPException(403,"Bu ekran araştırmacı rolüne aittir")
         import json
-        report_file=ROOT/"artifacts"/"experiments-v2-demo.json"
+        report_file=ROOT/"artifacts"/"experiments-v3-demo.json"
         report=json.loads(report_file.read_text(encoding="utf-8")) if report_file.exists() else None
         decisions=[];reviews=[];events=[]
         for c in store.cases():

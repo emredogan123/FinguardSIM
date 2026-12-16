@@ -1,18 +1,18 @@
-# Güncel protokol v2
+# Güncel protokol v3
 
-Bu protokol kontrollü fixture karşılaştırmasına aittir. Ana dashboard kaynağı [AMLSim 20K](amlsim-integration.md) için ayrı `data/amlsim_evaluation_manifest.json` etiketleme taslağı vardır; bağımsız kararlar girilmeden doğruluk raporu üretilmez. `artifacts/amlsim-validation.json` yalnız mekanik entegrasyon sonuçlarını içerir.
+[Uygulanan yedi ajan mimarisi](langgraph-migration.md). Dört test vakası × altı koşul × iki tekrar = 48 run. B0: 0, B1: 1, B2: 6, B3: 7–8, no_graph/no_rag: 6–7 gerçek model çağrısı; demo her zaman sıfır gerçek çağrıdır. B2 ile aynı olan no_critic yeni koşullardan kaldırıldı. B1 uzmanların aynı girdi paketlerini ve aynı pasajları tek çağrıda alır. Yerel rubrik retrieval değildir, no_rag sırasında da korunur.
 
-Dört sınıf: CLOSE, MONITOR, FURTHER_REVIEW, SEND_TO_COMPLIANCE. Ayrık dev/test kümelerine birer MONITOR fixture eklenmiştir. Kilitli testte 4 vaka x 7 koşul x 2 tekrar = 56 run. V1 raporu tarihsel `artifacts/experiments-demo.json` içinde korunur; yeni rapor `artifacts/experiments-v2-demo.json` olur. Transaction/Network deterministik araçtır; bu roller için LLM çağrısı eklenmez. Tüm koşullar aynı aggregator paketiyle başlar.
+Yeni rapor `artifacts/experiments-v3-demo.json`; v1/v2 raporları korunur. Farklı protokoldeki dosyanın üzerine yazılması CLI tarafından reddedilir. Protokol 2/3 sonuçları doğrudan karşılaştırılmaz. AMLSim için bağımsız dört sonuçlu referans etiketleri henüz yoktur; kontrollü fixture sonuçları AMLSim doğruluğu değildir.
 
 # FinGuardSim deney protokolü
 
-`python -m finguardsim.experiments --provider demo --split test --repeats 2 --output artifacts/experiments-v2-demo.json` kilitli test listesi üzerinde B0, B1, B2, B3 ve B3/no_critic, B3/no_graph, B3/no_rag koşullarını çalıştırır. Komutun `finguardsim` paketini bulabilmesi için kurulum belgesindeki backend ortamını kullanın. `--provider openai` canlı koşudur; backend API anahtarı ve model adı yoksa başlamaz. Model sürümünü sabit bir model kimliğiyle yapılandırın. Tüm LLM koşulları aynı ayarı kullanır; dönen model kimlikleri değişirse karşılaştırma bütünlüğü geçmez.
+`python -m finguardsim.experiments --provider demo --split test --repeats 2 --output artifacts/experiments-v3-demo.json` kilitli test listesi üzerinde B0, B1, B2, B3 ve B3/no_graph, B3/no_rag koşullarını çalıştırır. Komutun `finguardsim` paketini bulabilmesi için kurulum belgesindeki backend ortamını kullanın. `--provider openai` canlı koşudur; backend API anahtarı ve model adı yoksa başlamaz. Model sürümünü sabit bir model kimliğiyle yapılandırın. Tüm LLM koşulları aynı ayarı kullanır; dönen model kimlikleri değişirse karşılaştırma bütünlüğü geçmez.
 
 CLI, dashboardun `DATABASE_URL` ayarından ayrı olarak varsayılan `artifacts/experiments.db` veritabanını kullanır. `--database-url` veya `EXPERIMENT_DATABASE_URL` ile deney deposu değiştirilebilir; PostgreSQL için ayrı bir deney veritabanı verilebilir. Yerel API tek worker ile çalıştırılmalıdır. API başlangıç kurtarması kendi deposundaki yarım kalan RUNNING kayıtlarını FAILED yapar; bu nedenle deney ve API süreçlerine aynı veritabanını verip biri çalışırken diğerini başlatmayın. Mevcut raporun `--evaluate-report` ile anotasyon değerlendirmesi hiçbir veritabanını veya modeli çağırmaz.
 
 Deney, `data/evaluation_manifest.json` içindeki dev/test ayrımını ve referans önerileri okur. İki bölümün kesişimi reddedilir. Referans dosyası Case, retrieval, Orchestrator ve sağlayıcıya verilmez. Referanslar karar kalitesi değerlendirmesi içindir; AML detection etiketleri otomatik olarak CLOSE/MONITOR/FURTHER_REVIEW/SEND_TO_COMPLIANCE etiketine dönüştürülmez. Referansların belirlenme yöntemi ve sınırlamaları veri kaynakları belgesinde tutulur. Kontrollü vaka sonuçları benchmarkın özgün verileriyle elde edilmiş başarı olarak yorumlanamaz.
 
-Başlangıçta vaka listesi, vakaların içerikleri, politika koleksiyonu ve referans dosyası hashlenir. Referans dosyasının çalışma sırasında değişmesi reddedilir. Her koşul aynı kilitli vaka listesine ve tekrar sayısına sahiptir. Sıra, vaka ve tekrar indeksine göre sabit biçimde döndürülür. Normal B0–B3 koşullarının fiilen ürettiği kanıt paketleri hash ile karşılaştırılır. Etiketler bu paketlere eklenmez. Graph ve RAG çıkarılması bilgi erişimini de değiştirir; bu fark yalnız ajan mimarisinin etkisi olarak yorumlanamaz. no_critic koşulu, B2 ile aynı sorumlulukları taşır ve açık ablation kontrolü olarak ayrıca kaydedilir.
+Başlangıçta vaka listesi, vakaların içerikleri, politika koleksiyonu ve referans dosyası hashlenir. Referans dosyasının çalışma sırasında değişmesi reddedilir. Her koşul aynı kilitli vaka listesine ve tekrar sayısına sahiptir. Sıra, vaka ve tekrar indeksine göre sabit biçimde döndürülür. Normal B0–B3 koşullarının fiilen ürettiği kanıt paketleri hash ile karşılaştırılır. Etiketler bu paketlere eklenmez. Graph ve RAG çıkarılması bilgi erişimini de değiştirir; bu fark yalnız ajan mimarisinin etkisi olarak yorumlanamaz. no_critic tarihsel runları okunur; yeni deneylerde B2 bu kontrolü sağlar.
 
 Toplam token/çağrı bütçesi eşitlenmez. Her çağrının üst sınırı ve toplam çağrı sınırı tüm koşullarda aynı backend konfigürasyonundan gelir. B1'in bir çağrısı ile uzman rollerin birden çok çağrısı arasında süre ve kullanım farkı raporlanır. B0 hiçbir LLM çağrısı yapmaz. Demo adaptörü de LLM çağırmaz; sıfır gerçek çağrı/token ve sıfır çağrı maliyeti raporlanır. Demo varyantları aynı deterministik araştırma ölçütünden beslendiği için bunlardan gerçek model kalitesi veya çok ajanlı yaklaşım üstünlüğü çıkarılamaz.
 
@@ -33,7 +33,7 @@ Kanıt/kaynak kimliğinin varlığı mekanik bir kontroldür. Gerçek iddia dest
 İnsan değerlendirmesi için mevcut rapordaki run kimliklerine göre aşağıdaki biçimde bir JSON listesi hazırlayın. Her `claims` elemanı değerlendirilen bir iddiayı temsil eder; metin/kimlik gibi ek açıklamalar eklenebilir. Bilinmeyen alanı atlayın veya null kullanın. Sonra mevcut raporu yeniden puanlayın; yeni model çağrısı yapılmaz:
 
 ```powershell
-python -m finguardsim.experiments --evaluate-report artifacts/experiments-v2-demo.json --annotations artifacts/manual-annotations.json --output artifacts/experiments-annotated.json
+python -m finguardsim.experiments --evaluate-report artifacts/experiments-v3-demo.json --annotations artifacts/manual-annotations.json --output artifacts/experiments-annotated.json
 ```
 
 ```json

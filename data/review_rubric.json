@@ -1,0 +1,23 @@
+{
+  "policy_id": "FGS-RUBRIC-2",
+  "title": "FinGuardSim önceden tanımlanmış araştırma inceleme ölçütü",
+  "section": "Yerel rubrik 2: dört inceleme önerisi",
+  "jurisdiction": "Local research protocol; no legal force",
+  "version": "local-rubric-2.0 / frozen 2026-12-12",
+  "kind": "local_research_rubric",
+  "source_url": "/api/research-rubric",
+  "text": "Yerel araştırma ölçütü; hukuki yükümlülük değildir. CLOSE: önemli bağlam mevcut ve açıklanmamış gösterge yok. MONITOR: önemli bağlam mevcut, tekil ağ/profil göstergesi var ama birleşik uyum incelemesi koşulu yok; izlenecek sinyal ve yeniden değerlendirme koşulu belirtilir. FURTHER_REVIEW: karar açısından önemli bilgi eksik. SEND_TO_COMPLIANCE: yüksek giriş-çıkış oranı (en az 0.8), ağ göstergesi ve birleşik toplama/dağıtma veya normalize profil uyumsuzluğu birlikte mevcut. Tüm öneriler insan kararını destekler; resmî bildirim değildir.",
+  "keywords": [
+    "transaction",
+    "transfer",
+    "evidence",
+    "review",
+    "alternative",
+    "missing",
+    "network",
+    "cycle",
+    "fan_in",
+    "fan_out"
+  ],
+  "available_at": "2026-12-12T00:00:00Z"
+}

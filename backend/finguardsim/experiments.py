@@ -20,8 +20,8 @@ from .store import Store
 
 LABELS = ("CLOSE", "MONITOR", "FURTHER_REVIEW", "SEND_TO_COMPLIANCE")
 VARIANTS = [("B0", None), ("B1", None), ("B2", None), ("B3", None),
-            ("B3", "no_critic"), ("B3", "no_graph"), ("B3", "no_rag")]
-PROTOCOL_VERSION = "locked-comparison-2.0"
+            ("B3", "no_graph"), ("B3", "no_rag")]
+PROTOCOL_VERSION = "locked-comparison-3.0"
 
 
 def sha256_json(value: Any) -> str:
@@ -294,7 +294,7 @@ def main() -> None:
         help="Isolated experiment store; defaults to artifacts/experiments.db, not the dashboard database")
     parser.add_argument("--evaluate-report", type=Path, help="Re-evaluate an existing report without generating new runs")
     parser.add_argument("--annotations", type=Path, help="Optional manual annotations; requires --evaluate-report")
-    parser.add_argument("--output", type=Path, default=ROOT / "artifacts" / "experiments-demo.json")
+    parser.add_argument("--output", type=Path, default=ROOT / "artifacts" / "experiments-v3-demo.json")
     args = parser.parse_args()
     try:
         if args.annotations and not args.evaluate_report:
@@ -315,6 +315,10 @@ def main() -> None:
                                     args.manifest)
     except (ValueError, KeyError, FileNotFoundError, json.JSONDecodeError) as exc:
         parser.exit(2, f"Experiment could not start: {exc}\n")
+    if args.output.exists():
+        existing = json.loads(args.output.read_text(encoding="utf-8-sig"))
+        if existing.get("protocol", {}).get("version") != report.get("protocol", {}).get("version"):
+            parser.exit(2, "Refusing to overwrite a report from a different protocol version.\n")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({"output": str(args.output.resolve()), "runs": len(report["runs"]),

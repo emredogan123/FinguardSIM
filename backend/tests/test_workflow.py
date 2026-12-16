@@ -24,7 +24,7 @@ def test_all_variants_and_ablations_record_finite_separate_runs(setup):
     store, case, settings = setup
     orchestrator = Orchestrator(store, settings, [])
     for variant, ablation in [(v, None) for v in ("B0", "B1", "B2", "B3")] + [
-        ("B3", a) for a in ("no_graph", "no_rag", "no_critic")]:
+        ("B3", a) for a in ("no_graph", "no_rag")]:
         run = orchestrator.create(case, RunRequest(variant=variant, ablation=ablation))
         result = orchestrator.execute(run.run_id)
         assert result.status == "SUCCEEDED", result.error
@@ -37,10 +37,10 @@ def test_all_variants_and_ablations_record_finite_separate_runs(setup):
             assert not any(e.kind == "graph" for e in result.evidence)
         if ablation == "no_rag":
             assert not result.decision.policy_refs
-        if variant in ("B0", "B1", "B2") or ablation == "no_critic":
+        if variant in ("B0", "B1", "B2"):
             assert result.critique is None
-    assert len(store.runs(case.case_id)) == 7
-    assert len({r.run_id for r in store.runs()}) == 7
+    assert len(store.runs(case.case_id)) == 6
+    assert len({r.run_id for r in store.runs()}) == 6
 
 
 def test_critic_detects_unsupported_claim_certainty_and_missing_alternative(setup):

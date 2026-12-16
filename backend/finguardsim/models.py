@@ -178,7 +178,7 @@ class Policy(StrictModel):
 class RunRequest(StrictModel):
     variant: Literal["B0", "B1", "B2", "B3"] = "B3"
     provider: Literal["demo", "openai", "gemini"] = "demo"
-    ablation: Literal["no_critic", "no_graph", "no_rag"] | None = None
+    ablation: Literal["no_graph", "no_rag"] | None = None
     network_view: Literal["provided", "bank_visible"] = "provided"
 
 
@@ -231,7 +231,7 @@ def validate_references(case: Case, evidence: list[Evidence], findings: list[Fin
     for finding in findings:
         refs = finding.supporting_evidence_ids + finding.opposing_evidence_ids
         refs += [ref for claim in finding.claims for ref in claim.evidence_ids]
-        if not set(refs) <= evidence_ids:
+        if not set(refs) <= evidence_ids | policy_ids:
             raise ValueError("Unknown finding evidence reference")
     if not set(decision.supporting_evidence_ids + decision.opposing_evidence_ids) <= evidence_ids:
         raise ValueError("Unknown decision evidence reference")
@@ -244,3 +244,5 @@ def validate_references(case: Case, evidence: list[Evidence], findings: list[Fin
         raise ValueError("Decision discarded known missing information")
     if not decision.supporting_evidence_ids:
         raise ValueError("Decision requires at least one supporting evidence reference")
+    if decision.recommendation == "MONITOR" and (not decision.monitoring_signals or not (decision.reassessment_condition or "").strip()):
+        raise ValueError("MONITOR requires monitoring signals and a reassessment condition")

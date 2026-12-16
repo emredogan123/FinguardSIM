@@ -4,6 +4,7 @@ import hashlib
 import json
 from time import perf_counter
 from uuid import uuid4
+from threading import RLock
 
 from .analysis import (analyze_graph, analyze_kyc, analyze_transactions,
                        rule_decision, rule_findings, RULE_VERSION, TOOL_VERSION)
@@ -13,7 +14,9 @@ from .models import (AuditEvent, Case, Claim, Critique, DecisionProposal, Findin
                      Run, RunRequest, validate_references)
 from .retrieval import policy_evidence, retrieve
 from .aggregation import aggregate
-from .graphs import build_graph, invoke_local
+from .graphs import build_graph, invoke_local, GRAPH_VERSION
+from .agents import SPECIALISTS, load_rubric, payload_for, validate_scope
+from .prompting import freeze_prompts
 
 
 def now():
@@ -24,8 +27,8 @@ def digest(data):
     return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
-def mechanical_critique(case: Case, evidence, investigator: Finding) -> Critique:
-    ids = {e.evidence_id for e in evidence}
+def mechanical_critique(case: Case, evidence, investigator: Finding, policies=()) -> Critique:
+    ids = {e.evidence_id for e in evidence} | {p.policy_id for p in policies}
     unsupported = [c.text for c in investigator.claims if not c.evidence_ids or not set(c.evidence_ids) <= ids]
     issues = []
     required_missing = set(case.missing_fields)
@@ -66,8 +69,10 @@ class Orchestrator:
                             "case_sha256": digest(case.model_dump(mode="json")),
                             "policies_sha256": digest([p.model_dump(mode="json") for p in self.policies]),
                             "mode": "rules" if request.variant == "B0" else request.provider,
-                            "architecture": "human-in-the-loop-2.0", "engine": "langgraph", "graph_version": "v2-parity-1", "network_view": request.network_view,
+                            "architecture": "seven-agent-3.0", "protocol": "locked-comparison-3.0", "engine": "langgraph", "graph_version": GRAPH_VERSION,
+                            "prompt_files_sha256": freeze_prompts()[1], "rubric_sha256": digest(load_rubric()), "network_view": request.network_view,
                             "budget": {"max_calls": self.settings.max_calls,
+                                       "max_parallel_agents": max(1, min(4, self.settings.max_parallel_agents)),
                                        "max_output_tokens_per_call": self.settings.max_output_tokens,
                                        "max_input_chars_per_call": self.settings.max_input_chars},
                             "prices_usd_per_million": {"input": self.settings.prices(request.provider)[0] or None,
@@ -80,13 +85,16 @@ class Orchestrator:
         if run is None or run.status != "RUNNING":
             return
         start = perf_counter()
+        lock = RLock()
         def audit(step, details):
-            run.audit.append(AuditEvent(timestamp=now(), step=step, details=details))
-            self.store.save(run)
-        runtime = _Execution(self, run, audit)
+            with lock:
+                run.audit.append(AuditEvent(timestamp=now(), step=step, details=details))
+                self.store.save(run)
+        audit.lock = lock
         try:
+            runtime = _Execution(self, run, audit)
             graph = build_graph(run.variant, run.ablation, runtime.nodes())
-            invoke_local(graph, {"revision_count": 0})
+            invoke_local(graph, {"revision_count": 0}, self.settings.max_parallel_agents)
             run.status = "SUCCEEDED"
         except Exception as exc:
             run.status, run.decision = "FAILED", None
@@ -107,16 +115,25 @@ class _Execution:
     def __init__(self, orchestrator, run, audit):
         self.owner, self.run, self.audit = orchestrator, run, audit
         self.provider = None
+        self.rubric = load_rubric()
+        if run.versions.get("rubric_sha256") != digest(self.rubric):
+            raise RuntimeError("Review rubric changed after the run was created")
 
     def nodes(self):
-        names = ("load_case", "tools", "retrieve", "rule_decision", "single_agent", "specialists",
+        names = ("load_case", "tools", "retrieve", "rule_decision", "single_agent", "join_specialists",
                  "investigator", "critic", "revision", "recommendation", "validate")
         def bind(name):
             def call(state):
-                self.audit("graph_node", {"node": name, "graph_version": "v2-parity-1"})
+                self.audit("graph_node", {"node": name, "graph_version": GRAPH_VERSION})
                 return getattr(self, name)(state)
             return call
-        return {name: bind(name) for name in names}
+        result = {name: bind(name) for name in names}
+        for role in SPECIALISTS:
+            def specialist(state, role=role):
+                self.audit("graph_node", {"node": role, "graph_version": GRAPH_VERSION})
+                return self.specialist(role, state)
+            result[role] = specialist
+        return result
 
     def load_case(self, state):
         case = self.owner.store.case(self.run.case_id)
@@ -149,13 +166,9 @@ class _Execution:
                                  "no_supporting_source": not bool(policies),
                                  "ablation_changes_information": self.run.ablation in ("no_graph", "no_rag")})
         expected = rule_decision(case, self.run.evidence, policies)
-        bundle = {"case": case.model_dump(mode="json"), "evidence": [e.model_dump(mode="json") for e in self.run.evidence],
-                  "policies": [p.model_dump(mode="json") for p in policies], "context": state["context"],
-                  "required_missing_information": sorted(set(case.missing_fields) | {
-                      field for e in self.run.evidence for field in e.finding.get("missing_information", [])})}
         self.provider = self.owner.provider_class(self.owner.settings, self.run, self.audit)
         return {"policies": policies, "expected": expected, "demo_specialists": rule_findings(case, self.run.evidence),
-                "bundle": bundle, "evidence": self.run.evidence}
+                "evidence": self.run.evidence}
 
     def rule_decision(self, state):
         self.run.findings = state["demo_specialists"]
@@ -165,29 +178,38 @@ class _Execution:
 
     def single_agent(self, state):
         self.run.decision = self.provider.complete("single_agent", "Assess the complete evidence bundle and produce the final proposal.",
-            DecisionProposal, state["bundle"], lambda: state["expected"].model_dump())
+            DecisionProposal, payload_for("single_agent", state, self.run, self.rubric), lambda: state["expected"].model_dump())
         return {}
 
-    def specialists(self, state):
-        self.run.findings.extend(f for f in state["demo_specialists"] if f.role in ("Transaction Analysis", "Network / Graph Analysis"))
-        roles = [("kyc", "Compare observed behaviour to known customer profile")]
-        if self.run.ablation != "no_rag":
-            roles.append(("policy", "Assess applicability and limits of retrieved policy excerpts"))
-        for role, instruction in roles:
-            relevant = [e for e in self.run.evidence if e.kind == role]
-            def demo_specialist(role=role, relevant=relevant):
+    def specialist(self, role, state):
+        # Collect errors into state so all parallel branches finish before finalizing a failed run.
+        try:
+            payload = payload_for(role, state, self.run, self.rubric)
+            relevant = [e for e in self.run.evidence if e.kind == {"network": "graph"}.get(role, role)]
+            def demo():
                 found = next(iter(rule_findings(state["case"], relevant)), None)
-                return (found or Finding(role=role, summary="Kontrollü demo: araç/kaynak gözlemleri incelendi.",
-                    supporting_evidence_ids=[e.evidence_id for e in relevant], missing_information=list(state["case"].missing_fields),
+                return (found or Finding(role=role, summary="Kontrollü demo: kaynak gözlemleri incelendi.",
+                    supporting_evidence_ids=[e.evidence_id for e in relevant],
+                    missing_information=list(state["case"].missing_fields),
                     alternative_explanations=list(state["expected"].alternative_explanations),
-                    claims=[Claim(text="Araç gözlemi", evidence_ids=[e.evidence_id]) for e in relevant])).model_dump()
-            finding = self.provider.complete(role, instruction + "; retain ALL known missing fields. Return a role finding.",
-                                             Finding, state["bundle"], demo_specialist)
+                    claims=[Claim(text="Kaynak gözlemi", evidence_ids=[e.evidence_id]) for e in relevant])).model_dump()
+            finding = self.provider.complete(role, "Return a concise specialist finding using only visible inputs.", Finding, payload, demo)
             finding.role = role
-            self.run.findings.append(finding)
-            self.audit("specialist_finding", finding.model_dump(mode="json"))
-        state["bundle"]["specialist_findings"] = [f.model_dump(mode="json") for f in self.run.findings]
-        return {"bundle": state["bundle"]}
+            validate_scope(finding, payload)
+            return {"specialist_results": {role: finding}}
+        except Exception as exc:
+            return {"specialist_errors": {role: f"{type(exc).__name__}: {exc}"}}
+
+    def join_specialists(self, state):
+        for role in SPECIALISTS:
+            finding = state.get("specialist_results", {}).get(role)
+            if finding:
+                self.run.findings.append(finding)
+                self.audit("specialist_finding", finding.model_dump(mode="json"))
+        errors = state.get("specialist_errors", {})
+        if errors:
+            raise RuntimeError("; ".join(f"{role}: {errors[role]}" for role in SPECIALISTS if role in errors))
+        return {}
 
     def demo_investigator(self, state):
         expected = state["expected"]
@@ -198,41 +220,41 @@ class _Execution:
 
     def investigator(self, state):
         finding = self.provider.complete("investigator", "Synthesize support, counter-evidence, missing facts and hypothetical alternatives. Do not finalize guilt.",
-            Finding, state["bundle"], lambda: self.demo_investigator(state))
+            Finding, payload_for("investigator", state, self.run, self.rubric), lambda: self.demo_investigator(state))
+        validate_scope(finding, payload_for("investigator", state, self.run, self.rubric))
         finding.role = "investigator"
         self.run.findings.append(finding)
         self.audit("investigator", finding.model_dump(mode="json"))
         return {"investigator": finding}
 
     def critic(self, state):
-        bundle = {**state["bundle"], "investigator": state["investigator"].model_dump(mode="json")}
-        mechanical = mechanical_critique(state["case"], self.run.evidence, state["investigator"])
+        bundle = payload_for("critic", state, self.run, self.rubric)
+        mechanical = mechanical_critique(state["case"], self.run.evidence, state["investigator"], state["policies"])
         critique = self.provider.complete("critic", "Audit unsupported factual claims, contradictions, missed legitimate hypotheses and certainty with missing information. Return issues only; add no facts.",
             Critique, bundle, lambda: mechanical.model_dump())
         critique.issues = list(dict.fromkeys(critique.issues + mechanical.issues))
         critique.unsupported_claims = list(dict.fromkeys(critique.unsupported_claims + mechanical.unsupported_claims))
         critique.overlooked_alternatives = list(dict.fromkeys(critique.overlooked_alternatives + mechanical.overlooked_alternatives))
         critique.requires_revision = critique.requires_revision or mechanical.requires_revision
-        if not set(critique.counter_evidence_ids) <= {e.evidence_id for e in self.run.evidence}:
+        if not set(critique.counter_evidence_ids) <= {e.evidence_id for e in self.run.evidence} | {p.policy_id for p in state["policies"]}:
             raise ValueError("Unknown critic evidence reference")
         self.run.critique = critique
         self.audit("critic", critique.model_dump(mode="json"))
-        bundle["critique"] = critique.model_dump(mode="json")
-        return {"bundle": bundle, "critique": critique}
+        return {"critique": critique}
 
     def revision(self, state):
         self.run.revision_count = 1
         finding = self.provider.complete("investigator_revision", "Revise once using the critique. Remove unsupported claims and preserve missing fields. No new facts.",
-            Finding, state["bundle"], lambda: self.demo_investigator(state))
+            Finding, payload_for("investigator_revision", state, self.run, self.rubric), lambda: self.demo_investigator(state))
+        validate_scope(finding, payload_for("investigator_revision", state, self.run, self.rubric))
         finding.role = "investigator_revision"
         self.run.findings.append(finding)
         self.audit("revision", finding.model_dump(mode="json"))
-        bundle = {**state["bundle"], "revised_investigator": finding.model_dump(mode="json")}
-        return {"bundle": bundle, "investigator": finding, "revision_count": 1}
+        return {"investigator": finding, "revision_count": 1}
 
     def recommendation(self, state):
         self.run.decision = self.provider.complete("recommendation", "Produce CLOSE / MONITOR / FURTHER_REVIEW / SEND_TO_COMPLIANCE proposal from evidence and critique. MONITOR requires explicit signals and reassessment condition. Never decide legal reporting. Preserve uncertainty and source limits.",
-            DecisionProposal, state["bundle"], lambda: state["expected"].model_dump())
+            DecisionProposal, payload_for("recommendation", state, self.run, self.rubric), lambda: state["expected"].model_dump())
         return {}
 
     def validate(self, state):

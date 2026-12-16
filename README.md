@@ -1,6 +1,6 @@
 # FinGuardSim
 
-Güncel sürüm: **mimari v2**. [Karar eşlemesi ve yerel kullanım](docs/architecture-v2.md). [Güncel tasarım belgesi](FinGuardSim_Guncellenmis_Sistem_ve_Dashboard_Tasarimi.md).
+Güncel geliştirme sürümü: **LangGraph ve yedi ajan, protokol v3**. [Uygulanan mimari](docs/langgraph-migration.md). [Karar eşlemesi ve yerel kullanım](docs/architecture-v2.md). [Güncel tasarım belgesi](FinGuardSim_Guncellenmis_Sistem_ve_Dashboard_Tasarimi.md).
 
 LangGraph geçişi `codex/langgraph-v3` dalında aşamalı uygulanır: [geçiş ve doğrulama notları](docs/langgraph-migration.md).
 
@@ -57,7 +57,7 @@ Adaptör OpenAI Responses veya Gemini generateContent API'sini yapılandırılm�
 - FastAPI + Pydantic: vaka/kanıt/run/karar sözleşmeleri ve arka plan çalıştırma.
 - Decimal + NetworkX: para birimi bazında sayısal ve graph hesapları.
 - Sabit yerel koleksiyon üzerinde kontrollü anahtar sözcük retrieval.
-- Sonlu akış: deterministik araçlar + KYC/Policy yorumları → Investigator → Critic → en fazla bir düzeltme → Recommendation → analist → ikinci inceleme.
+- Sonlu akış: LangGraph: deterministik araçlar → paralel Transaction/KYC/Network/Policy ajanları → Investigator → Critic → en fazla bir düzeltme → Recommendation → analist → ikinci inceleme.
 - SQLAlchemy: vaka, run, kanıt ve audit tabloları. Audit eklenir; geçmiş satırları yeniden yazılmaz.
 - React + TypeScript: vaka listesi ve ayrıntısı, kaynak bağlantıları ve audit.
 
@@ -81,10 +81,10 @@ Kaynaklar, lisanslar, alan eşlemeleri ve sınırlamalar [docs/sources.md](docs/
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
 $env:PYTHONPATH='backend'
-.\.venv\Scripts\python.exe -m finguardsim.experiments --provider demo --split test --repeats 2 --output artifacts/experiments-v2-demo.json
+.\.venv\Scripts\python.exe -m finguardsim.experiments --provider demo --split test --repeats 2 --output artifacts/experiments-v3-demo.json
 ```
 
-Aynı komutta `--provider openai` canlı deney yapar. API anahtarı/model yoksa başlamadan hata verir. Kilitli test listesi tüm B0–B3 ve `no_critic`/`no_graph`/`no_rag` koşullarında aynıdır. Geliştirme ve test vakaları ayrıdır. Özel referans öneriler modele veya retrieval'a aktarılmaz. Graph/RAG çıkarımı bilgi erişimini de değiştirir; etkiler yalnız ajan mimarisine atfedilemez. Toplam token bütçesi varyantlar arasında eşitlenmemiştir; sınırlar ve tüketim açık kaydedilir.
+Aynı komutta `--provider openai` canlı deney yapar. API anahtarı/model yoksa başlamadan hata verir. Kilitli test listesi tüm B0–B3 ve `no_graph`/`no_rag` koşullarında aynıdır. Geliştirme ve test vakaları ayrıdır. Özel referans öneriler modele veya retrieval'a aktarılmaz. Graph/RAG çıkarımı bilgi erişimini de değiştirir; etkiler yalnız ajan mimarisine atfedilemez. Toplam token bütçesi varyantlar arasında eşitlenmemiştir; sınırlar ve tüketim açık kaydedilir.
 
 Rapor; confusion matrix, sınıf başına precision/recall/F1, yanlış kapatma, gereksiz escalation, REVIEW, tekrar tutarlılığı, hata oranları, süre ve kullanım ölçümlerini içerir. Her oran paydasını belirtir. İddia desteği ve kaynak ilgililiği için insan anotasyonu yoksa değerler `null` kalır. Protokol ve mevcut raporu insan anotasyonlarıyla puanlama komutları [docs/experiment-protocol.md](docs/experiment-protocol.md) içindedir.
 
@@ -100,4 +100,4 @@ Dört öneri sözleşmesi ve insan karar şemaları `docs/schemas` altındadır.
 
 Analist ve reviewer demo kişileri ayrıdır. Override gerekçesi, değerlendirme notu ve MONITOR planı veya ek bilgi listesi backend tarafından doğrulanır. Karar onaylanana kadar ilgili kuyrukta bekler. Kapatma, izleme ve uyum sevki insan onayından sonra uygulanır. İzleme tarihi/olayı kaydedilir; gerçek banka olay aboneliği ve otomatik zamanlayıcı yoktur.
 
-Deney v2: 4 test vakası x 7 koşul x 2 tekrar = 56 kontrollü demo run. Yeni MONITOR örnekleri mekanik test içindir. İnsan bilgi toplama/rapor yazma süresi ölçülmedi; gerçek LLM ve çalışan PostgreSQL doğrulaması bu yerel çalıştırmanın dışındadır.
+Deney v3: 4 test vakası x 6 koşul x 2 tekrar = 48 kontrollü demo run. V2 raporu tarihsel olarak korunur; protokoller arasında doğrudan kalite karşılaştırması yapılmaz. Yeni MONITOR örnekleri mekanik test içindir. İnsan bilgi toplama/rapor yazma süresi ölçülmedi; gerçek LLM ve çalışan PostgreSQL doğrulaması bu yerel çalıştırmanın dışındadır.
