@@ -1,0 +1,316 @@
+{
+  "corpus_version": "0.1.0",
+  "max_chars": 1500,
+  "sources": [
+    {
+      "source_id": "MASAK-SIB-001-2",
+      "title": "Şüpheli İşlem Bildirim Rehberi (Bankalar ve Bankacılık Faaliyeti ile Sınırlı Olmak Üzere PTT), MSK-RHB-ŞİB-001",
+      "publisher": "MASAK",
+      "kind": "tr_regulator_guidance",
+      "version": "2.0",
+      "version_date": "2024-05-08",
+      "available_at": "2024-05-31T23:59:59+03:00",
+      "date_basis": "Belgedeki sürüm tarihi 08.05.2024. Yayım günü doğrulanmadı; yükleme ayının son günü kullanıldı.",
+      "language": "tr",
+      "jurisdiction": "Türkiye; MASAK rehberi (5549 sayılı Kanun ve ikincil düzenlemeler çerçevesinde)",
+      "url": "https://ms.hmb.gov.tr/uploads/sites/12/2024/05/MSK-RHB-SIB-001-2.pdf",
+      "page_url": "https://masak.hmb.gov.tr/sektorel-sib-rehberleri",
+      "sha256": "23f394c04cbccc724bb1ef10d6e500d75259bb305e2fb2cdaf29e2f3c9234ed2",
+      "retrieved_on": "2026-12-16",
+      "license": "all-rights-reserved",
+      "redistribute": false,
+      "attribution": null,
+      "parser": "coded_items",
+      "options": {
+        "pages": [
+          34,
+          45
+        ],
+        "code_pattern": "T-001-\\d+\\.\\d+",
+        "group_suffix": "TİPLER",
+        "drop_lines": [
+          "^Şüpheli İşlem Bildirim Rehberi \\(Bankalar",
+          "^KOD\\s+AÇIKLAMA$",
+          "^Tablo \\d+ [-–]"
+        ]
+      },
+      "status": "active",
+      "notes": "6. bölüm: şüpheli işlem tipleri. Her kod bir pasajdır."
+    },
+    {
+      "source_id": "MASAK-SK-2026-08",
+      "title": "Şüphe Kategorileri Referans Tablosu",
+      "publisher": "MASAK",
+      "kind": "tr_regulator_guidance",
+      "version": "2026-08",
+      "version_date": "2026-08-21",
+      "available_at": "2026-08-31T23:59:59+03:00",
+      "date_basis": "PDF tarihi 21.08.2026. Yayım günü doğrulanmadı; ayın son günü kullanıldı.",
+      "language": "tr",
+      "jurisdiction": "Türkiye; MASAK referans tablosu",
+      "url": "https://ms.hmb.gov.tr/uploads/sites/12/2026/08/SK-KODLAR-21082026-3dcdc4482c3cd056.pdf",
+      "page_url": "https://masak.hmb.gov.tr/sektorel-sib-rehberleri",
+      "sha256": "ff6a09ea2843589ababd58ffffe0358838245f9ff5a039755c3947c55c6c8cb6",
+      "retrieved_on": "2026-12-16",
+      "license": "all-rights-reserved",
+      "redistribute": false,
+      "attribution": null,
+      "parser": "coded_items",
+      "options": {
+        "code_pattern": "SK-\\d{2}",
+        "drop_lines": [
+          "^Şüphe Kategorileri Referans Tablosu$",
+          "^KOD\\s+AD\\s+AÇIKLAMA"
+        ]
+      },
+      "status": "active",
+      "notes": "Her şüphe kategorisi kodu bir pasajdır."
+    },
+    {
+      "source_id": "MASAK-KH-2026-10",
+      "title": "Kiralık Hesaplarla Mücadele Şüpheli İşlem Bildirimi Rehberi",
+      "publisher": "MASAK",
+      "kind": "tr_regulator_guidance",
+      "version": "2026-10",
+      "version_date": "2026-10-09",
+      "available_at": "2026-10-31T23:59:59+03:00",
+      "date_basis": "PDF tarihi 09.10.2026. Yayım günü doğrulanmadı; ayın son günü kullanıldı.",
+      "language": "tr",
+      "jurisdiction": "Türkiye; MASAK tematik ŞİB rehberi",
+      "url": "https://ms.hmb.gov.tr/uploads/sites/12/2026/10/KIRALIK-HESAP-SIB-REHBERI-2eda448ac6d123d7.pdf",
+      "page_url": "https://masak.hmb.gov.tr/sektorel-sib-rehberleri",
+      "sha256": "5774602602f39c93daf2b90f679cabeda2eb76417dab4a0b8d114d88f1e5620c",
+      "retrieved_on": "2026-12-16",
+      "license": "all-rights-reserved",
+      "redistribute": false,
+      "attribution": null,
+      "parser": "outline",
+      "options": {
+        "toc_pages": [
+          3,
+          3
+        ],
+        "body_start_page": 4,
+        "skip_sections": [
+          "H.2",
+          "H.3",
+          "H.4",
+          "H.5",
+          "H.6",
+          "H.7",
+          "H.8",
+          "H.9"
+        ]
+      },
+      "status": "active",
+      "notes": "Bölüm başlıkları içindekiler tablosundan alınır; pasaj kimliği D.1 gibi bölüm numarasıdır. Banka dışı sektör bölümleri (H.2-H.9: ödeme ve e-para, kripto, yetkili müesseseler, kuyumcular, sermaye piyasası, mali müşavirler, noterler, avukatlar) alınmaz; vakalar banka vakası."
+    },
+    {
+      "source_id": "MASAK-ST-2025-09",
+      "title": "Sıkılaştırılmış Tedbirler Rehberi",
+      "publisher": "MASAK",
+      "kind": "tr_regulator_guidance",
+      "version": "2025-09",
+      "version_date": "2025-09-29",
+      "available_at": "2025-09-30T23:59:59+03:00",
+      "date_basis": "PDF tarihi 29.09.2025. Yayım günü doğrulanmadı; ayın son günü kullanıldı.",
+      "language": "tr",
+      "jurisdiction": "Türkiye; MASAK rehberi",
+      "url": "https://ms.hmb.gov.tr/uploads/sites/12/2025/09/SIKILASTIRILMIS-TEDBIRLER-REHBER-63e723d5abb0de9b.pdf",
+      "page_url": "https://masak.hmb.gov.tr/rehberler",
+      "sha256": "d75f0ffb71642004a90be215db5f5096d547c9fa90b17f2bdbad7022b82e5de9",
+      "retrieved_on": "2026-12-16",
+      "license": "all-rights-reserved",
+      "redistribute": false,
+      "attribution": null,
+      "parser": "outline",
+      "options": {
+        "toc_pages": [
+          2,
+          2
+        ],
+        "body_start_page": 3,
+        "skip_sections": [
+          "4.5",
+          "4.6",
+          "4.7",
+          "4.8"
+        ]
+      },
+      "status": "active",
+      "notes": "Kripto varlık ve ödeme kuruluşu bölümleri (4.5-4.8) alınmaz; vakalar banka vakası."
+    },
+    {
+      "source_id": "TR-5549",
+      "title": "5549 sayılı Suç Gelirlerinin Aklanmasının Önlenmesi Hakkında Kanun",
+      "publisher": "TBMM; metin: Mevzuat Bilgi Sistemi",
+      "kind": "tr_law",
+      "version": "birleştirilmiş metin; son değişiklik 7521 sayılı Kanun",
+      "version_date": "2024-07-26",
+      "available_at": "2024-07-26T23:59:59+03:00",
+      "date_basis": "Mevzuat Bilgi Sistemi metnindeki değişiklik tablosuna göre son değişiklik 7521 sayılı Kanun, yürürlük 26.07.2024. İlk yayım: RG 18.10.2006 / 26323.",
+      "language": "tr",
+      "jurisdiction": "Türkiye; kanun",
+      "url": "https://www.mevzuat.gov.tr/MevzuatMetin/1.5.5549.pdf",
+      "page_url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=5549&MevzuatTur=1&MevzuatTertip=5",
+      "sha256": "b0dacc3bf4148e3aa6e6abeb77d6afebc6f3246ff8a290b8da0abe906de52429",
+      "retrieved_on": "2026-12-16",
+      "license": "tr-official-text",
+      "redistribute": true,
+      "attribution": "5549 sayılı Kanun, Mevzuat Bilgi Sistemi (mevzuat.gov.tr)",
+      "parser": "articles",
+      "options": {
+        "articles": [
+          "3",
+          "4",
+          "15",
+          "19/A"
+        ],
+        "footnote_start": "^(?:\\(\\d{1,3}\\)|\\d{1,3})\\s+\\d{1,2}/\\d{1,2}/\\d{4}\\s+tarihli"
+      },
+      "status": "active",
+      "notes": "md. 3 müşterinin tanınması, md. 4 şüpheli işlem bildirimi, md. 15 başkası hesabına işlem yapıldığının beyan edilmemesi, md. 19/A işlemlerin ertelenmesi. Sayfa altındaki değişiklik dipnotları metinden çıkarılır."
+    },
+    {
+      "source_id": "TR-OTY",
+      "title": "Suç Gelirlerinin Aklanmasının ve Terörün Finansmanının Önlenmesine Dair Tedbirler Hakkında Yönetmelik",
+      "publisher": "Bakanlar Kurulu; metin: Mevzuat Bilgi Sistemi",
+      "kind": "tr_regulation",
+      "version": "birleştirilmiş metin; son değişiklik 11845 sayılı Cumhurbaşkanı Kararı",
+      "version_date": "2026-10-07",
+      "available_at": "2026-10-07T23:59:59+03:00",
+      "date_basis": "Mevzuat Bilgi Sistemi metnindeki değişiklik tablosuna göre son değişiklik 6.10.2026 tarihli ve 11845 sayılı Cumhurbaşkanı Kararı, yürürlük 07.10.2026 (RG 33393). İlk yayım: RG 09.01.2008 / 26751.",
+      "language": "tr",
+      "jurisdiction": "Türkiye; yönetmelik",
+      "url": "https://www.mevzuat.gov.tr/MevzuatMetin/21.5.200713012.pdf",
+      "page_url": "https://www.mevzuat.gov.tr/anasayfa/MevzuatFihristDetayIframe?MevzuatTur=21&MevzuatNo=200713012&MevzuatTertip=5",
+      "sha256": "6410abe9724e3f2e3ba4c427d85d2c980a528526a16e5d71869c384f80cf71f6",
+      "retrieved_on": "2026-12-16",
+      "license": "tr-official-text",
+      "redistribute": true,
+      "attribution": "Tedbirler Hakkında Yönetmelik, Mevzuat Bilgi Sistemi (mevzuat.gov.tr)",
+      "parser": "articles",
+      "options": {
+        "articles": [
+          "17",
+          "18",
+          "19",
+          "22",
+          "25",
+          "26/A",
+          "27",
+          "28"
+        ],
+        "footnote_start": "^(?:\\(\\d{1,3}\\)|\\d{1,3})\\s+\\d{1,2}/\\d{1,2}/\\d{4}\\s+tarihli",
+        "drop_lines": [
+          "^[–_—-]{5,}$",
+          "^\\d{4}(?:-\\d{1,3})?$"
+        ]
+      },
+      "status": "active",
+      "notes": "md. 17 başkası hesabına hareket edenler, md. 18 özel dikkat gerektiren işlemler, md. 19 müşteri durumunun ve işlemlerin izlenmesi, md. 22 işlemin reddi, md. 25 riskli ülkeler, md. 26/A sıkılaştırılmış tedbirler, md. 27-28 şüpheli işlem bildirimi. Sayfa altındaki değişiklik dipnotları metinden çıkarılır."
+    },
+    {
+      "source_id": "FATF-REC-2026-06",
+      "title": "The FATF Recommendations",
+      "publisher": "FATF",
+      "kind": "international_guidance",
+      "version": "As amended June 2026",
+      "version_date": "2026-06",
+      "available_at": "2026-06-30T23:59:59Z",
+      "date_basis": "Yayın sayfasındaki 'As amended June 2026'; ayın son günü kullanıldı.",
+      "language": "en",
+      "jurisdiction": "International standard; not Turkish binding law",
+      "url": null,
+      "page_url": "https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Fatf-recommendations.html",
+      "sha256": null,
+      "retrieved_on": null,
+      "license": "cc-by-4.0",
+      "redistribute": true,
+      "attribution": "FATF (June 2026), The FATF Recommendations, https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Fatf-recommendations.html",
+      "parser": "numbered_paragraphs",
+      "options": {
+        "keep": [
+          1,
+          10,
+          20
+        ],
+        "id_prefix": "R"
+      },
+      "status": "pending",
+      "notes": "Haziran 2026 metninin PDF adresi doğrulanmadı. Yalnız tavsiye metinleri alınır; yorum notları sonra eklenebilir."
+    },
+    {
+      "source_id": "FATF-RBA-BANK-2014",
+      "title": "Risk-Based Approach Guidance for the Banking Sector",
+      "publisher": "FATF",
+      "kind": "international_guidance",
+      "version": "October 2014",
+      "version_date": "2014-10",
+      "available_at": "2014-10-31T23:59:59Z",
+      "date_basis": "Yayın sayfasındaki Ekim 2014; ayın son günü kullanıldı. FATF notu: 2025'teki R.1 değişikliklerini yansıtmaz.",
+      "language": "en",
+      "jurisdiction": "International guidance; not Turkish binding law",
+      "url": "https://www.fatf-gafi.org/content/dam/fatf-gafi/guidance/Risk-Based-Approach-Banking-Sector.pdf.coredownload.pdf",
+      "page_url": "https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Risk-based-approach-banking-sector.html",
+      "sha256": "cd6b8ee7edc61434a61491debbd727dd2eb0adca53d52a5003e67d01a8a317a1",
+      "retrieved_on": "2026-12-16",
+      "license": "cc-by-4.0",
+      "redistribute": true,
+      "attribution": "FATF (October 2014), Risk-Based Approach Guidance for the Banking Sector, https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Risk-based-approach-banking-sector.html",
+      "parser": "numbered_paragraphs",
+      "options": {
+        "id_prefix": "p",
+        "pages": [
+          1,
+          28
+        ],
+        "footnote_start": "^\\d{1,3}\\s{2,}\\S",
+        "drop_lines": [
+          "^RISK-BASED APPROACH GUIDANCE FOR THE BANKING SECTOR$",
+          "^\\d{0,3}\\s*\\S?\\s*2014\\s*\\d{0,3}$"
+        ],
+        "numbered_footnotes": true
+      },
+      "status": "active",
+      "notes": "Paragraf 1-87 (s. 5-28; içindekiler ve kısaltmalar alınmaz); ekler alınmaz. PDF içindeki eski 'All rights reserved' notunun yerini FATF'ın güncel CC BY 4.0 koşulu alıyor (kontrol: 16.12.2026). fatf-gafi.org otomatik indirmeyi engellediği için dosya tarayıcıdan indirildi."
+    },
+    {
+      "source_id": "FATF-CEF-2023-11",
+      "title": "Illicit Financial Flows from Cyber-Enabled Fraud",
+      "publisher": "FATF",
+      "kind": "international_guidance",
+      "version": "November 2023",
+      "version_date": "2023-11",
+      "available_at": "2023-11-30T23:59:59Z",
+      "date_basis": "Raporun kapağındaki Kasım 2023; ayın son günü kullanıldı.",
+      "language": "en",
+      "jurisdiction": "International report; not Turkish binding law",
+      "url": "https://www.fatf-gafi.org/content/dam/fatf-gafi/reports/Illicit-financial-flows-cyber-enabled-fraud.pdf",
+      "page_url": null,
+      "sha256": "6888bb2e4d14d6935d2cb17bbd145b818bb10e6116f70675a8aeeb7e765356e6",
+      "retrieved_on": "2026-12-16",
+      "license": "all-rights-reserved",
+      "redistribute": false,
+      "attribution": "FATF (November 2023), Illicit Financial Flows from Cyber-Enabled Fraud, https://www.fatf-gafi.org/content/dam/fatf-gafi/reports/Illicit-financial-flows-cyber-enabled-fraud.pdf",
+      "parser": "numbered_paragraphs",
+      "options": {
+        "id_prefix": "p",
+        "pages": [
+          1,
+          63
+        ],
+        "footnote_start": "^\\d{1,3}\\s{2,}\\S",
+        "drop_lines": [
+          "^\\d{1,3} \\| ILLICIT FINANCIAL FLOWS FROM CYBER-ENABLED FRAUD$",
+          "^ILLICIT FINANCIAL FLOWS FROM CYBER-ENABLED FRAUD \\| \\d{1,3}$",
+          "^© 2023 FATF/OECD, Interpol and Egmont Group"
+        ],
+        "numbered_footnotes": true,
+        "summary_from_page": 5
+      },
+      "status": "active",
+      "notes": "Yönetici özeti (s. 5-6, pasaj kimliği 'summary') ve paragraf 1-109 (s. 7-63); ekler alınmaz. Ortak yayın: telif FATF/OECD, Interpol ve Egmont Group'ta. FATF'ın CC BY 4.0 koşulu üçüncü tarafların haklarını kapsamayabileceği için temkinli davranılıyor: metin repoya konmaz. fatf-gafi.org otomatik indirmeyi engellediği için dosya tarayıcıdan indirildi."
+    }
+  ]
+}

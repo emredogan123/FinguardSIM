@@ -17,3 +17,7 @@ frontend/dist/
 frontend/.npm-cache/
 frontend/*.tsbuildinfo
 artifacts/screenshots/
+
+# Guidance corpus: source files and built passages stay local (see data/corpus/README.md)
+data/corpus/raw/
+data/corpus/build/
