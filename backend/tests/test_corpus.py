@@ -18,7 +18,7 @@ RAW = ROOT / "data" / "corpus" / "raw"
 
 def spec(**overrides) -> SourceSpec:
     base = dict(
-        source_id="TEST-SRC", title="Test source", publisher="Test", kind="tr-regulator-guidance",
+        source_id="TEST-SRC", title="Test source", publisher="Test", kind="tr_regulator_guidance",
         version="1", version_date=None,
         available_at="2026-01-31T23:59:59+03:00", date_basis="test", language="tr",
         jurisdiction="test", url="https://example.org/source.pdf", page_url=None,
@@ -39,9 +39,9 @@ def test_manifest_is_valid_and_masak_text_stays_local():
     for source in manifest.sources:
         if source.publisher == "MASAK":
             assert source.license == "all-rights-reserved" and not source.redistribute
-            assert source.kind == "tr-regulator-guidance"
+            assert source.kind == "tr_regulator_guidance"
         if source.publisher.startswith("FATF"):
-            assert source.kind == "international-guidance"
+            assert source.kind == "international_guidance"
         if source.status == "active":
             assert source.sha256 and source.available_at and source.available_at.tzinfo
 
@@ -63,10 +63,10 @@ def test_licence_rules_are_enforced():
 
 def test_synthetic_policies_are_marked_in_their_id():
     with pytest.raises(ValidationError, match="SYN- prefix"):
-        spec(kind="synthetic-policy")
+        spec(kind="synthetic_policy")
     with pytest.raises(ValidationError, match="SYN- prefix"):
         spec(source_id="SYN-BANK-POLICY")
-    spec(source_id="SYN-BANK-POLICY", kind="synthetic-policy")
+    spec(source_id="SYN-BANK-POLICY", kind="synthetic_policy")
 
 
 def test_hash_mismatch_stops_the_build(tmp_path):
@@ -178,7 +178,7 @@ def test_long_sections_are_split_with_numbered_passage_ids():
     ids = [p.passage_id for p in passages]
     assert ids[0] == "TEST-SRC:T-1.1:1" and ids[-1] == "TEST-SRC:T-1.2"
     assert all(len(p.text) <= 400 for p in passages)
-    assert {(p.kind, p.version) for p in passages} == {("tr-regulator-guidance", "1")}
+    assert {(p.kind, p.jurisdiction, p.version) for p in passages} == {("tr_regulator_guidance", "test", "1")}
     assert passages[0].available_at.isoformat() == "2026-01-31T23:59:59+03:00"
 
 

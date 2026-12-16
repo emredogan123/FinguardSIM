@@ -21,20 +21,21 @@ from pydantic import Field, model_validator
 
 from .models import StrictModel
 
-BUILDER_VERSION = "corpus-builder-1.1"
+BUILDER_VERSION = "corpus-builder-1.2"
 USER_AGENT = "FinGuardSim-research-prototype"
 
 Line = tuple[int, str]  # (1-based page number, stripped text)
 
 
 # What kind of text a source is, so binding law is never presented like guidance and a
-# simulated institutional policy is never presented like real regulation.
+# simulated institutional policy is never presented like real regulation. Same naming
+# style as Policy.kind in data/policies.json (e.g. international_guidance_paraphrase).
 SourceKind = Literal[
-    "tr-law",                  # kanun (5549)
-    "tr-regulation",           # yönetmelik, tebliğ
-    "tr-regulator-guidance",   # MASAK rehberleri
-    "international-guidance",  # FATF; not Turkish binding law
-    "synthetic-policy",        # simulated bank policy written for the project; IDs start with SYN-
+    "tr_law",                  # kanun (5549)
+    "tr_regulation",           # yönetmelik, tebliğ
+    "tr_regulator_guidance",   # MASAK rehberleri
+    "international_guidance",  # FATF; not Turkish binding law
+    "synthetic_policy",        # simulated bank policy written for the project; IDs start with SYN-
 ]
 
 
@@ -69,7 +70,7 @@ class SourceSpec(StrictModel):
             raise ValueError(f"{self.source_id}: all-rights-reserved text cannot be redistributed")
         if self.license == "cc-by-4.0" and not self.attribution:
             raise ValueError(f"{self.source_id}: CC BY 4.0 requires an attribution line")
-        if (self.kind == "synthetic-policy") != self.source_id.startswith("SYN-"):
+        if (self.kind == "synthetic_policy") != self.source_id.startswith("SYN-"):
             raise ValueError(f"{self.source_id}: synthetic policies, and only they, use the SYN- prefix")
         if self.status == "active":
             missing = [name for name in ("url", "sha256", "available_at", "retrieved_on")
@@ -96,6 +97,7 @@ class Passage(StrictModel):
     passage_id: str
     source_id: str
     kind: SourceKind
+    jurisdiction: str
     version: str
     section: str
     title: str | None
@@ -486,7 +488,8 @@ def build_source(spec: SourceSpec, pages: list[str], max_chars: int) -> tuple[li
             suffix = f":{index}" if len(parts) > 1 else ""
             passages.append(Passage(
                 passage_id=f"{spec.source_id}:{section.key}{suffix}", source_id=spec.source_id,
-                kind=spec.kind, version=spec.version, section=section.key, title=section.title, text=part,
+                kind=spec.kind, jurisdiction=spec.jurisdiction, version=spec.version,
+                section=section.key, title=section.title, text=part,
                 page_start=min(page_numbers), page_end=max(page_numbers), language=spec.language,
                 available_at=spec.available_at, license=spec.license,
                 redistribute=spec.redistribute, url=spec.url))
