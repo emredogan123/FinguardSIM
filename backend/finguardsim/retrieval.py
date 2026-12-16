@@ -5,6 +5,7 @@ import json
 import re
 from pathlib import Path
 
+from .corpus_search import CORPUS_KINDS, CORPUS_RETRIEVAL_VERSION, search_corpus
 from .models import Case, Evidence, Policy
 
 RETRIEVAL_VERSION = "controlled-keyword-1.0"
@@ -25,6 +26,9 @@ def _terms(value: str) -> set[str]:
 def retrieve(case: Case, evidence: list[Evidence], policies: list[Policy], limit: int = 3) -> list[Policy]:
     if not 0 <= limit <= 20:
         raise ValueError("Retrieval limit must be between 0 and 20")
+    # Corpus passages (RETRIEVAL_COLLECTION=corpus) are ranked separately; see corpus_search.py.
+    corpus = [p for p in policies if p.kind in CORPUS_KINDS]
+    policies = [p for p in policies if p.kind not in CORPUS_KINDS]
     # Untrusted descriptions/source text never control retrieval or agent roles.
     query = {"transaction", "transfer", "evidence", "review"}
     if case.missing_fields:
@@ -50,15 +54,24 @@ def retrieve(case: Case, evidence: list[Evidence], policies: list[Policy], limit
         score = len(query & keywords)
         if score:
             scored.append((score, policy.policy_id, policy))
-    return [item[2] for item in sorted(scored, key=lambda item: (-item[0], item[1]))[:limit]]
+    curated = [item[2] for item in sorted(scored, key=lambda item: (-item[0], item[1]))[:limit]]
+    return curated + search_corpus(case, evidence, corpus)
+
+
+def _ranking(policy: Policy) -> tuple[str, dict]:
+    if policy.kind in CORPUS_KINDS:
+        return CORPUS_RETRIEVAL_VERSION, {
+            "collection_only": True,
+            "ranking": "BM25 over a query built only from tool indicators (corpus_search.indicators)"}
+    return RETRIEVAL_VERSION, {"collection_only": True, "ranking": "curated keyword overlap"}
 
 
 def policy_evidence(case: Case, policies: list[Policy]) -> list[Evidence]:
     return [Evidence(
         evidence_id=f"{case.case_id}:policy:{p.policy_id}", case_id=case.case_id,
-        kind="policy", producer=f"retrieval/{RETRIEVAL_VERSION}",
+        kind="policy", producer=f"retrieval/{_ranking(p)[0]}",
         source_refs=[p.policy_id], category="source",
-        parameters={"collection_only": True, "ranking": "curated keyword overlap"},
+        parameters=_ranking(p)[1],
         finding={"policy_id": p.policy_id, "title": p.title, "section": p.section,
                  "jurisdiction": p.jurisdiction, "version": p.version, "kind": p.kind,
                  "available_at": p.available_at.isoformat() if p.available_at else None,

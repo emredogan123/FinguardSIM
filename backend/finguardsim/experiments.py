@@ -15,7 +15,7 @@ from typing import Any
 from .config import ROOT, Settings
 from .models import Case, Run, RunRequest, validate_references
 from .orchestrator import Orchestrator
-from .retrieval import load_policies
+from .corpus_search import load_collection, redact_local_texts, retrieval_info
 from .store import Store
 
 LABELS = ("CLOSE", "MONITOR", "FURTHER_REVIEW", "SEND_TO_COMPLIANCE")
@@ -207,7 +207,7 @@ def run_experiment(settings: Settings, provider: str, split: str, repeats: int,
     if not set(case_ids) <= set(all_cases):
         raise ValueError("Locked manifest references an unavailable case")
     cases = [all_cases[case_id] for case_id in case_ids]
-    policies = load_policies(settings.data_dir / "policies.json")
+    policies, corpus = load_collection(settings)
     store = Store(settings.database_url)
     runs = []
     mechanical_checks = []
@@ -260,6 +260,7 @@ def run_experiment(settings: Settings, provider: str, split: str, repeats: int,
                          "manifest_sha256": manifest_hash, "manifest_content_sha256": sha256_json(manifest),
                          "case_bundle_sha256": sha256_json([c.model_dump(mode="json") for c in cases]),
                          "policy_collection_sha256": sha256_json([p.model_dump(mode="json") for p in policies]),
+                         "retrieval": retrieval_info(corpus),
                          "reference_labels_exposed_to_models": False,
                          "main_variants_same_evidence": equal_information,
                          "main_variants_all_succeeded": all(r.status == "SUCCEEDED" for r in runs if r.ablation is None),
@@ -279,6 +280,9 @@ def run_experiment(settings: Settings, provider: str, split: str, repeats: int,
             and all(r.status == "SUCCEEDED" for r in runs if r.ablation is None)
             and all(check["reference_valid"] for check in mechanical_checks)
         )
+        # Reports are committed to a public repo: local-only passage texts (MASAK) are replaced.
+        report, redacted = redact_local_texts(report, corpus)
+        report["protocol"]["retrieval"]["local_texts_redacted"] = redacted
         return report
     finally:
         store.engine.dispose()

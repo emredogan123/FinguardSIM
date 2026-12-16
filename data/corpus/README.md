@@ -36,6 +36,19 @@ python scripts/build_corpus.py build     # doğrulanmış dosyalardan pasajları
 
 Bir site otomatik indirmeyi engellerse dosyayı tarayıcıdan indirip `raw/<source_id>.pdf` adıyla kaydedin. Hash kontrolü aynı şekilde çalışır. fatf-gafi.org otomatik indirmeyi engelliyor (HTTP 403); FATF dosyaları bu yolla alınır. Engeli aşmaya (tarayıcı taklidi vb.) çalışılmaz.
 
+## Aramaya bağlama
+
+Varsayılan arama hâlâ `data/policies.json` üzerindeki anahtar kelime aramasıdır. Korpusu açmak için `.env` dosyasına `RETRIEVAL_COLLECTION=corpus` yazın (önce `build` çalışmış olmalı). Kod: `backend/finguardsim/corpus_search.py`.
+
+- **Koleksiyon:** Korpus pasajları, `policies.json`'daki kısa FATF özetlerinin yerini alır; yerel rubrik yerinde kalır.
+- **Sorgu:** Yalnız araç göstergelerinden kurulur: giriş-çıkış oranı, 24 saat içinde çıkış, tekrarlanan tutarlar, profil uyumsuzluğu, eksik bilgi, fan-in, fan-out, döngü, kiralık hesap örüntüsü. Vaka açıklamaları ve işlem notları sorguya girmez.
+- **Sıralama:** BM25. Ulusal kaynaklar (kanun, yönetmelik, MASAK) Türkçe terimlerle, FATF İngilizce terimlerle aranır. Kelimeler ilk 3-6 harflerinden eşleşir; böylece Türkçe ekler ve çoğullar yakalanır.
+- **Kota:** Vaka başına en çok 3 ulusal ve 2 uluslararası pasaj gelir, tek bir belgeden en çok 2 pasaj alınır.
+- **Tarih filtresi:** Vakanın inceleme tarihinden sonra yayımlanan pasaj getirilmez.
+- **Bütünlük:** `sources.json` ya da `passages.jsonl` derlemeden sonra değiştiyse yükleme durur; korpusu yeniden derleyin.
+- **Deney raporu:** Raporda korpus sürümü, `passages_sha256` ve CC BY atıf satırları yer alır. Raporlar herkese açık repoya girdiği için yeniden yayımlanamayan pasajların (MASAK, FATF CEF) metni rapora yazılırken yer tutucuyla değiştirilir. Kaçışlı bir kopya bile kalırsa rapor yazılmaz.
+- **Henüz yok:** Gömme (embedding) ile anlamsal arama ve retrieval değerlendirme seti (roadmap 6). Gömme modeli ekipçe seçilecek; ikinci bir sıralama olarak bu sıralamayla birleştirilecek.
+
 ## Yeni kaynak ekleme
 
 1. `sources.json`'a `"status": "pending"` ile bir kayıt ekleyin: URL, lisans, parçalayıcı (`parser`) ve ayarları.

@@ -10,7 +10,7 @@ from .adapters import load_cases
 from .config import ROOT, Settings
 from .models import AuditEvent, Case, Run, RunRequest
 from .orchestrator import Orchestrator, now
-from .retrieval import load_policies
+from .corpus_search import load_collection
 from .store import Store
 from .workflow import Workflow, PERSONAS, DecisionInput, ReviewInput, ReopenInput
 from .aggregation import aggregate
@@ -19,7 +19,7 @@ from .aggregation import aggregate
 def create_app(settings: Settings | None = None):
     settings = settings or Settings.from_env()
     store = Store(settings.database_url)
-    policies = load_policies(settings.data_dir / "policies.json")
+    policies = load_collection(settings)[0]
     orchestrator = Orchestrator(store, settings, policies)
     workflow = Workflow(store)
 

@@ -31,6 +31,7 @@ class Settings:
     input_price: str = ""
     output_price: str = ""
     data_dir: Path = ROOT / "data"
+    retrieval_collection: str = "keyword"  # "corpus": data/corpus/build passages (roadmap 6)
 
     def credentials(self, provider: str) -> tuple[str, str]:
         if provider == "gemini":
@@ -60,4 +61,5 @@ class Settings:
                    max_input_chars=int(os.getenv("LLM_MAX_INPUT_CHARS", "120000")),
                    timeout_seconds=float(os.getenv("LLM_TIMEOUT_SECONDS", "60")),
                    input_price=os.getenv("LLM_INPUT_USD_PER_MILLION", ""),
-                   output_price=os.getenv("LLM_OUTPUT_USD_PER_MILLION", ""))
+                   output_price=os.getenv("LLM_OUTPUT_USD_PER_MILLION", ""),
+                   retrieval_collection=os.getenv("RETRIEVAL_COLLECTION", "keyword"))
